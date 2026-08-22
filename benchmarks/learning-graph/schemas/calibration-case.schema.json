@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://weknora.example/schemas/learning-graph/calibration-case.schema.json",
+  "title": "Learning Graph synthetic calibration case",
+  "type": "object",
+  "additionalProperties": false,
+    "required": [
+      "schema_version",
+      "id",
+      "synthetic",
+      "prediction",
+      "outcome",
+      "baseline_read_count",
+      "baseline_prediction",
+      "notes"
+    ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^cal-[0-9]{3}$"
+    },
+    "synthetic": {
+      "const": true
+    },
+    "prediction": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "outcome": {
+      "type": "integer",
+      "enum": [
+        0,
+        1
+      ]
+    },
+      "baseline_read_count": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "baseline_prediction": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+      },
+    "notes": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

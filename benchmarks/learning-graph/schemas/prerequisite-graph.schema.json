@@ -1,0 +1,200 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://weknora.example/schemas/learning-graph/prerequisite-graph.schema.json",
+  "title": "Learning Graph prerequisite and recommendation fixture",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "description",
+    "algorithm",
+    "nodes",
+    "expectations"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "algorithm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "mmr_lambda",
+        "readiness_mastery",
+        "readiness_confidence",
+        "tie_break"
+      ],
+      "properties": {
+        "version": {
+          "type": "string"
+        },
+        "mmr_lambda": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "readiness_mastery": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "readiness_confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "tie_break": {
+          "const": "slug_ascending"
+        }
+      }
+    },
+    "nodes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "slug",
+          "branch",
+          "prerequisites",
+          "visible",
+          "archived",
+          "blocked",
+          "mastery",
+          "confidence",
+          "components"
+        ],
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "branch": {
+            "type": "string"
+          },
+          "prerequisites": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          },
+          "visible": {
+            "type": "boolean"
+          },
+          "archived": {
+            "type": "boolean"
+          },
+          "blocked": {
+            "type": "boolean"
+          },
+          "mastery": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "components": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "graph_importance",
+              "interest_affinity",
+              "difficulty_fit",
+              "novelty"
+            ],
+            "properties": {
+              "graph_importance": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "interest_affinity": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "difficulty_fit": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "novelty": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "expectations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "eligible",
+        "ineligible",
+        "hard_violation_counts",
+        "top_k",
+        "minimum_distinct_branches"
+      ],
+      "properties": {
+        "eligible": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "ineligible": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "hard_violation_counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "prerequisite",
+            "permission",
+            "archived_or_blocked",
+            "cycle"
+          ],
+          "properties": {
+            "prerequisite": {
+              "const": 0
+            },
+            "permission": {
+              "const": 0
+            },
+            "archived_or_blocked": {
+              "const": 0
+            },
+            "cycle": {
+              "const": 0
+            }
+          }
+        },
+        "top_k": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "minimum_distinct_branches": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

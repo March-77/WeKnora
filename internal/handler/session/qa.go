@@ -1453,30 +1453,34 @@ func (h *Handler) completeAssistantMessage(
 func (h *Handler) recordTurnMemory(
 	ctx context.Context, assistantMessage *types.Message, userQuery, userMessageID string,
 ) {
-	if h.memoryService == nil {
+	if h.memoryService == nil && h.learningService == nil {
 		return
 	}
 	// An explicit "remember ..." directive is stored verbatim and immediately,
 	// with no model in the loop. This is what makes the default explicit_only
 	// mode useful rather than merely safe.
-	if statement, ok := types.DetectExplicitMemory(userQuery); ok {
-		if _, err := h.memoryService.Remember(ctx, types.MemoryItem{
-			Kind:            types.MemoryKindFact,
-			Content:         statement,
-			Importance:      4,
-			Origin:          types.MemoryOriginExplicit,
-			SourceSessionID: assistantMessage.SessionID,
-			// Attribute to the user's own message, not the answer. Background
-			// distillation reads that same message, so the two paths must
-			// agree on provenance or a memory deleted from one can be
-			// re-derived by the other.
-			SourceMessageID: userMessageID,
-		}); err != nil {
-			logger.Warnf(ctx, "memory: explicit remember failed for message %s: %v", assistantMessage.ID, err)
+	if h.memoryService != nil {
+		if statement, ok := types.DetectExplicitMemory(userQuery); ok {
+			if _, err := h.memoryService.Remember(ctx, types.MemoryItem{
+				Kind:            types.MemoryKindFact,
+				Content:         statement,
+				Importance:      4,
+				Origin:          types.MemoryOriginExplicit,
+				SourceSessionID: assistantMessage.SessionID,
+				// Attribute to the user's own message, not the answer. Background
+				// distillation reads that same message, so the two paths must
+				// agree on provenance or a memory deleted from one can be
+				// re-derived by the other.
+				SourceMessageID: userMessageID,
+			}); err != nil {
+				logger.Warnf(ctx, "memory: explicit remember failed for message %s: %v", assistantMessage.ID, err)
+			}
 		}
 	}
 	h.recordAnswerSources(ctx, assistantMessage)
-	h.memoryService.ScheduleExtraction(ctx, assistantMessage.SessionID, assistantMessage.ID, assistantMessage.ModelID)
+	if h.memoryService != nil {
+		h.memoryService.ScheduleExtraction(ctx, assistantMessage.SessionID, assistantMessage.ID, assistantMessage.ModelID)
+	}
 }
 
 // recordAnswerSources notes which documents this answer drew on, so the
@@ -1507,5 +1511,10 @@ func (h *Handler) recordAnswerSources(ctx context.Context, assistantMessage *typ
 			Title:           ref.KnowledgeTitle,
 		})
 	}
-	h.memoryService.RecordAnswerSources(ctx, refs)
+	if h.memoryService != nil {
+		h.memoryService.RecordAnswerSources(ctx, refs)
+	}
+	if h.learningService != nil {
+		h.learningService.ObserveAnswerSources(ctx, assistantMessage.ID, refs)
+	}
 }

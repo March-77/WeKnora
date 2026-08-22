@@ -1,4 +1,4 @@
-.PHONY: help build run test clean docker-build-app docker-build-docreader docker-build-frontend docker-build-all docker-run migrate-up migrate-down docker-restart docker-stop start-all stop-all start-ollama stop-ollama build-images build-images-app build-images-docreader build-images-frontend clean-images check-env list-containers pull-images show-platform dev-start dev-stop dev-restart dev-logs dev-status dev-app dev-frontend docs install-swagger build-lite run-lite package-lite anydoc-lib build-anydoc
+.PHONY: help build run test clean docker-build-app docker-build-docreader docker-build-frontend docker-build-all docker-run migrate-up migrate-down docker-restart docker-stop start-all stop-all start-ollama stop-ollama build-images build-images-app build-images-docreader build-images-frontend clean-images check-env list-containers pull-images show-platform dev-start dev-stop dev-restart dev-logs dev-status dev-app dev-frontend docs install-swagger build-lite run-lite package-lite anydoc-lib build-anydoc learning-graph-test learning-graph-eval learning-graph-docs-check learning-graph-demo-check learning-graph-acceptance
 
 # Show help
 help:
@@ -43,6 +43,13 @@ help:
 	@echo "  deps              安装依赖"
 	@echo "  docs              生成 Swagger API 文档"
 	@echo "  install-swagger   安装 swag 工具"
+	@echo ""
+	@echo "Learning Graph 验收:"
+	@echo "  learning-graph-test       运行后端、作用域、迁移测试与 Lite 编译"
+	@echo "  learning-graph-eval       运行固定离线夹具 evaluator"
+	@echo "  learning-graph-docs-check 校验文档/夹具并构建 VitePress"
+	@echo "  learning-graph-demo-check 校验演示模板不含秘密且步骤齐备"
+	@echo "  learning-graph-acceptance 运行全部工程验收门禁"
 	@echo ""
 	@echo "环境检查:"
 	@echo "  check-env         检查环境配置"
@@ -106,6 +113,26 @@ run: build
 # Run tests
 test:
 	go test -v ./...
+
+# Learning Graph engineering gates. Fixed fixtures are synthetic regression
+# data; these targets do not claim real-world learning-effect results.
+learning-graph-test:
+	go test -count=1 ./internal/application/service/learning ./internal/application/repository ./internal/database ./internal/handler ./internal/middleware ./internal/router ./internal/types
+	go build -tags sqlite_fts5 -o /tmp/weknora-learning-graph-lite ./cmd/server
+
+learning-graph-eval:
+	go run ./cmd/learning-graph-eval -fixtures benchmarks/learning-graph/fixtures -check
+
+learning-graph-docs-check:
+	python3 scripts/check-learning-graph-assets.py
+	go test -count=1 ./docs
+	cd website-docs && npm ci --prefer-offline --no-audit --no-fund && npm run check && npm run build
+
+learning-graph-demo-check:
+	python3 scripts/check-learning-graph-assets.py
+
+learning-graph-acceptance: learning-graph-test learning-graph-eval learning-graph-docs-check learning-graph-demo-check
+	cd frontend && npm ci --prefer-offline --no-audit --no-fund && npm test && npm run check-i18n && npm run type-check && npm run build
 
 # Clean build artifacts
 clean:
@@ -346,5 +373,4 @@ dev-app:
 
 dev-frontend:
 	./scripts/dev.sh frontend
-
 

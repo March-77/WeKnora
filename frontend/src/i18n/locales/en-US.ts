@@ -1556,6 +1556,138 @@ export default {
       errorGeneric: 'An error occurred. Please try again.'
     }
   },
+  learningGraph: {
+    title: 'Learning Graph',
+    subtitle: 'Your evolving knowledge profile',
+    expandPanel: 'Expand Learning Graph panel',
+    collapsePanel: 'Collapse Learning Graph panel',
+    unavailable: 'Learning profile is unavailable. The regular Wiki graph is still available.',
+    profileSummary: 'Learning profile summary',
+    status: {
+      unknown: 'Unknown',
+      learning: 'Learning',
+      mastered: 'Mastered',
+      blind_spot: 'Blind spot'
+    },
+    legend: {
+      learningStatus: 'Learning status',
+      pageTypes: 'Page types'
+    },
+    nodeAria: '{title}, {status}, mastery {mastery}%, confidence {confidence}%. Press Enter or Space to open.',
+    nodeAriaUnavailable: '{title}, {type}. Press Enter or Space to open.',
+    actions: {
+      sync: 'Sync memory',
+      syncHint: 'Map useful long-term memory signals into learning evidence',
+      recompute: 'Recompute',
+      recomputeHint: 'Rebuild all node states from current evidence',
+      export: 'Export JSON',
+      clear: 'Clear profile',
+      clearConfirm: 'Clear this learning profile and its evidence? This cannot be undone.'
+    },
+    nodeDetail: {
+      kicker: 'Selected node',
+      mastery: 'Mastery',
+      confidence: 'Confidence',
+      posterior: 'Posterior',
+      evidenceCount: '{count} evidence items'
+    },
+    evidence: {
+      title: 'Evidence timeline',
+      loadFailed: 'Could not load evidence.',
+      empty: 'No evidence is mapped to this node yet.',
+      delete: 'Delete this evidence',
+      deleteConfirm: 'Delete this evidence and recompute the node state?',
+      unknownMapping: 'unknown',
+      mapping: 'Mapped by {method} · {score}% · {version}',
+      loadMore: 'Load more ({remaining} remaining)',
+      direction: {
+        positive: 'Positive evidence',
+        negative: 'Negative evidence',
+        neutral: 'Neutral evidence'
+      },
+      types: {
+        unknown: 'Evidence',
+		document_view: 'Wiki page view',
+		recommendation_open: 'Recommendation opened',
+		source_used: 'Answer source used',
+		quiz_answer: 'Structured check answer',
+		explanation: 'Feynman explanation',
+		self_assessment: 'Self assessment',
+        browse: 'Page viewed',
+        click: 'Page opened',
+        repeated_reference: 'Repeated reference',
+        retrieval_reference: 'Retrieval reference',
+        memory_source_ref: 'Memory source',
+        document_affinity: 'Document affinity',
+        self_report_mastered: 'Self-reported mastery',
+        self_report_confused: 'Self-reported confusion',
+        recommendation_feedback: 'Recommendation feedback',
+        feynman_explanation: 'Feynman explanation',
+        quiz_correct: 'Correct check answer',
+        quiz_incorrect: 'Incorrect check answer'
+      }
+    },
+    recommendations: {
+      kicker: 'Adaptive path',
+      title: 'Recommended next',
+      loadFailed: 'Could not load recommendations.',
+      empty: 'No recommendations right now.',
+      defaultExplanation: 'Recommended from your current mastery and graph context.',
+      why: 'Why this recommendation?'
+    },
+    factors: {
+      prerequisite_readiness: 'Prerequisite readiness',
+      mastery_gap: 'Mastery gap',
+      graph_importance: 'Graph importance',
+      interest_affinity: 'Interest affinity',
+      difficulty_fit: 'Difficulty fit',
+      novelty: 'Novelty'
+    },
+    feedback: {
+      mastered: 'I know this',
+      later: 'Later',
+      notInterested: 'Not interested',
+      start: 'Start learning'
+    },
+    check: {
+      title: '3-minute Feynman check',
+      subtitle: 'Explain the idea in your own words. The timer is a guide, not a cutoff.',
+      material: 'Source material',
+      keyPoints: 'Key points to cover',
+      explanationPrompt: 'How would you explain this to someone new to the topic?',
+      explanationPlaceholder: 'Write a clear explanation in your own words…',
+      rubricTitle: 'Explanation coverage',
+      matched: 'Covered',
+      missing: 'Still missing',
+      noneMatched: 'No key points matched yet.',
+      noneMissing: 'All key points were covered.',
+      submit: 'Submit explanation',
+      loading: 'Preparing source material…',
+      start: 'Start 3-minute check'
+    },
+    messages: {
+      synced: 'Memory signals synced.',
+      syncFailed: 'Could not sync memory signals.',
+      recomputed: 'Learning profile recomputed.',
+      recomputeFailed: 'Could not recompute the learning profile.',
+      exported: 'Learning profile exported.',
+      exportFailed: 'Could not export the learning profile.',
+      cleared: 'Learning profile cleared.',
+      clearFailed: 'Could not clear the learning profile.',
+      evidenceDeleted: 'Evidence deleted and state updated.',
+      evidenceDeleteFailed: 'Could not delete this evidence.',
+      feedbackFailed: 'Could not save recommendation feedback.',
+      sessionStartFailed: 'Could not start the Feynman check.',
+      sessionCompleteFailed: 'Could not grade the explanation.',
+      sessionCompleted: 'Explanation graded and learning state updated.',
+      feedback: {
+        mastered: 'Self-report saved as evidence. Mastery is determined by the updated profile.',
+        later: 'Saved for later.',
+        not_interested: 'Recommendation dismissed.',
+        start: 'Learning session started.'
+      }
+    }
+  },
   memorySettings: {
     title: 'My memory',
     description: 'What the assistant remembers about you across conversations. You can review, edit and delete anything here; deleted memories are never used again.',

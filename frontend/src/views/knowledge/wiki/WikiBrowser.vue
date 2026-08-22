@@ -5,6 +5,20 @@
       <div class="wiki-graph">
         <div ref="graphRef" class="wiki-graph-canvas"></div>
 
+        <LearningGraphPanel
+          v-if="graphReady"
+          ref="learningPanelRef"
+          :knowledge-base-id="knowledgeBaseId"
+          :selected-slug="graphSelectedSlug || undefined"
+          :selected-title="graphSelectedTitle"
+          @focus-node="handleGraphSearchSelect"
+          @open-source="emit('open-source-doc', $event)"
+          @profile-update="handleLearningProfileUpdate"
+          @profile-cleared="handleLearningProfileCleared"
+          @availability-change="handleLearningAvailability"
+          @state-update="handleLearningStateUpdate"
+        />
+
         <!-- Graph Search Overlay -->
         <div v-if="graphReady" class="wiki-graph-search-container">
           <div class="wiki-graph-search-row">
@@ -48,6 +62,19 @@
 
         <!-- Legend Overlay -->
         <div v-if="graphReady" class="wiki-graph-legend" :class="{ 'legend-shifted': graphDrawerVisible }">
+          <template v-if="learningAvailable">
+            <div class="legend-section-title">{{ $t('learningGraph.legend.learningStatus') }}</div>
+            <div class="legend-items learning-legend-items">
+              <div v-for="status in learningLegendStatuses" :key="status" class="legend-item">
+                <span class="legend-learning-symbol" :class="`status-${status}`">
+                  {{ learningNodeVisual(status).icon }}
+                </span>
+                {{ $t(`learningGraph.status.${status}`) }}
+              </div>
+            </div>
+            <div class="legend-divider"></div>
+            <div class="legend-section-title">{{ $t('learningGraph.legend.pageTypes') }}</div>
+          </template>
           <div class="legend-items">
             <div class="legend-item clickable" :class="{ disabled: !graphFilterTypes.has('summary') }"
               @click="toggleGraphFilterType('summary')">
@@ -804,12 +831,14 @@ import type { ProtectedFileAccessContext } from '@/utils/protectedFileAccess'
 import picturePreview from '@/components/picture-preview.vue'
 import WikiFolderActions from './WikiFolderActions.vue'
 import WikiRevisionDrawer from './WikiRevisionDrawer.vue'
+import LearningGraphPanel from './LearningGraphPanel.vue'
 import {
   expandedWikiDirectoryPaths,
   expandWikiDirectoryPath,
 } from './wikiDirectoryState'
 import { getKnowledgeDetails } from '@/api/knowledge-base'
 import { createSessions } from '@/api/chat'
+import { recordLearningEvidence } from '@/api/learning'
 import ChatView from '@/views/chat/index.vue'
 import {
   listWikiPages,
@@ -836,6 +865,14 @@ import {
   type WikiIndexGroup,
   type WikiIndexEntryDTO,
 } from '@/api/wiki'
+import type { LearningNodeState, LearningNodeStatus, LearningProfile } from '@/types/learning'
+import {
+  learningNodeVisual,
+  learningPatternId,
+  learningPercent,
+  learningStateMap,
+  replaceLearningState,
+} from './learningGraphVisual'
 
 const router = useRouter()
 const route = useRoute()
@@ -993,6 +1030,16 @@ const loading = ref(false)
 const graphLoading = ref(false)
 const graphReady = ref(false)
 const showArrows = ref(true)
+const learningPanelRef = ref<InstanceType<typeof LearningGraphPanel> | null>(null)
+const learningProfile = ref<LearningProfile | null>(null)
+const learningAvailable = ref(false)
+const learningLegendStatuses: LearningNodeStatus[] = ['unknown', 'learning', 'mastered', 'blind_spot']
+const learningStates = computed(() => learningStateMap(learningProfile.value))
+
+watch(() => props.knowledgeBaseId, () => {
+  learningProfile.value = null
+  learningAvailable.value = false
+})
 
 // Graph filtering
 const graphFilterTypes = ref<Set<string>>(new Set(['summary', 'entity', 'concept', 'synthesis', 'comparison', 'index']))
@@ -3712,6 +3759,9 @@ interface GNode {
   slug: string; title: string; type: string
   linkCount: number; pinned: boolean
   familiar: boolean
+  learningStatus: LearningNodeStatus
+  learningMastery: number
+  learningConfidence: number
 }
 
 // Persistent graph state so it survives re-renders
@@ -3733,11 +3783,66 @@ let graphPanZoomRef: {
 
 const graphHighlightSlug = ref<string | null>(null)
 const graphSelectedSlug = ref<string | null>(null)
+const graphSelectedTitle = computed(() => {
+  if (!graphSelectedSlug.value) return ''
+  return graphData.value?.nodes.find((node) => node.slug === graphSelectedSlug.value)?.title
+    || graphDrawerPage.value?.title
+    || graphSelectedSlug.value
+})
+
+function rerenderLearningOverlay() {
+  if (!graphReady.value || props.view !== 'graph') return
+  nextTick(() => renderGraph({ preserveLayout: true }))
+}
+
+function handleLearningProfileUpdate(profile: LearningProfile) {
+  learningProfile.value = profile
+  learningAvailable.value = true
+  rerenderLearningOverlay()
+}
+
+function handleLearningProfileCleared() {
+  learningProfile.value = null
+  rerenderLearningOverlay()
+}
+
+function handleLearningAvailability(available: boolean) {
+  const changed = learningAvailable.value !== available
+  learningAvailable.value = available
+  if (!available) learningProfile.value = null
+  if (changed) rerenderLearningOverlay()
+}
+
+function handleLearningStateUpdate(state: LearningNodeState) {
+  learningProfile.value = replaceLearningState(learningProfile.value, state)
+  rerenderLearningOverlay()
+}
+
+async function observeLearningNodeView(nodeSlug: string) {
+  if (!learningAvailable.value || !nodeSlug) return
+  try {
+    const response: any = await recordLearningEvidence(props.knowledgeBaseId, {
+      node_slug: nodeSlug,
+      evidence_type: 'document_view',
+    })
+    if (response?.state) handleLearningStateUpdate(response.state)
+    await learningPanelRef.value?.refresh()
+  } catch {
+    // Learning evidence is an optional personal overlay and must never make
+    // the underlying permission-checked Wiki navigation fail.
+  }
+}
 
 // Color map for node types
 const nodeColorMap: Record<string, string> = {
   summary: '#0052d9', entity: '#2ba471', concept: '#e37318',
   synthesis: '#0594fa', comparison: '#d54941', index: '#8c8c8c',
+}
+
+function graphNodeDisplayColor(node: GNode): string {
+  return learningAvailable.value
+    ? learningNodeVisual(node.learningStatus).color
+    : (nodeColorMap[node.type] || '#8c8c8c')
 }
 
 // RenderGraphOpts tweaks how renderGraph initializes node positions when
@@ -3824,6 +3929,7 @@ function renderGraph(opts: RenderGraphOpts = {}) {
   // Build nodes
   const nodeMap = new Map<string, GNode>()
   graphNodes = graph.nodes.map((n, i) => {
+    const learningState = learningStates.value.get(n.slug)
     const prior = opts.preserveLayout ? priorCoords.get(n.slug) : undefined
     let x: number
     let y: number
@@ -3864,6 +3970,9 @@ function renderGraph(opts: RenderGraphOpts = {}) {
       slug: n.slug, title: n.title, type: n.page_type,
       linkCount: n.link_count || 0, pinned,
       familiar: !!n.familiar,
+      learningStatus: learningState?.status || 'unknown',
+      learningMastery: learningState?.mastery || 0,
+      learningConfidence: learningState?.confidence || 0,
     }
     nodeMap.set(n.slug, node)
     return node
@@ -3876,6 +3985,46 @@ function renderGraph(opts: RenderGraphOpts = {}) {
 
   // Define arrow markers in SVG <defs>
   const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs')
+
+  // Learning state textures deliberately remain distinct without colour.
+  // The glyph rendered inside each node provides a second, textual cue.
+  for (const status of learningLegendStatuses) {
+    const visual = learningNodeVisual(status)
+    const pattern = document.createElementNS('http://www.w3.org/2000/svg', 'pattern')
+    pattern.setAttribute('id', learningPatternId(status))
+    pattern.setAttribute('patternUnits', 'userSpaceOnUse')
+    pattern.setAttribute('width', '8')
+    pattern.setAttribute('height', '8')
+
+    const background = document.createElementNS('http://www.w3.org/2000/svg', 'rect')
+    background.setAttribute('width', '8')
+    background.setAttribute('height', '8')
+    background.setAttribute('fill', status === 'mastered' ? visual.color : visual.softColor)
+    pattern.appendChild(background)
+
+    if (visual.pattern === 'dots') {
+      const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
+      dot.setAttribute('cx', '2')
+      dot.setAttribute('cy', '2')
+      dot.setAttribute('r', '1.2')
+      dot.setAttribute('fill', visual.color)
+      pattern.appendChild(dot)
+    } else if (visual.pattern === 'diagonal' || visual.pattern === 'crosshatch') {
+      const diagonal = document.createElementNS('http://www.w3.org/2000/svg', 'path')
+      diagonal.setAttribute('d', 'M-2,2 L2,-2 M0,8 L8,0 M6,10 L10,6')
+      diagonal.setAttribute('stroke', visual.color)
+      diagonal.setAttribute('stroke-width', '1.5')
+      pattern.appendChild(diagonal)
+      if (visual.pattern === 'crosshatch') {
+        const reverse = document.createElementNS('http://www.w3.org/2000/svg', 'path')
+        reverse.setAttribute('d', 'M-2,6 L2,10 M0,0 L8,8 M6,-2 L10,2')
+        reverse.setAttribute('stroke', visual.color)
+        reverse.setAttribute('stroke-width', '1.5')
+        pattern.appendChild(reverse)
+      }
+    }
+    defs.appendChild(pattern)
+  }
 
   // Single-direction arrow (at end)
   const markerEnd = document.createElementNS('http://www.w3.org/2000/svg', 'marker')
@@ -3972,6 +4121,25 @@ function renderGraph(opts: RenderGraphOpts = {}) {
   for (const n of graphNodes) {
     const g = document.createElementNS('http://www.w3.org/2000/svg', 'g')
     g.style.cursor = 'pointer'
+    g.classList.add('graph-node-accessible')
+    g.setAttribute('role', 'button')
+    g.setAttribute('tabindex', '0')
+
+    const ariaLabel = learningAvailable.value
+      ? t('learningGraph.nodeAria', {
+          title: n.title,
+          status: t(`learningGraph.status.${n.learningStatus}`),
+          mastery: learningPercent(n.learningMastery),
+          confidence: learningPercent(n.learningConfidence),
+        })
+      : t('learningGraph.nodeAriaUnavailable', {
+          title: n.title,
+          type: getTypeLabel(n.type),
+        })
+    g.setAttribute('aria-label', ariaLabel)
+    const accessibleTitle = document.createElementNS('http://www.w3.org/2000/svg', 'title')
+    accessibleTitle.textContent = ariaLabel
+    g.appendChild(accessibleTitle)
 
     const r = nodeRadius(n)
 
@@ -3997,7 +4165,7 @@ function renderGraph(opts: RenderGraphOpts = {}) {
     const expansionRing = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
     expansionRing.setAttribute('r', String(r + 3))
     expansionRing.setAttribute('fill', 'none')
-    expansionRing.setAttribute('stroke', nodeColorMap[n.type] || '#8c8c8c')
+    expansionRing.setAttribute('stroke', graphNodeDisplayColor(n))
     expansionRing.setAttribute('stroke-width', '1.5')
     expansionRing.setAttribute('stroke-dasharray', '3 3')
     expansionRing.setAttribute('pointer-events', 'none')
@@ -4025,7 +4193,7 @@ function renderGraph(opts: RenderGraphOpts = {}) {
     const activeRing = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
     activeRing.setAttribute('r', String(r + 5))
     activeRing.setAttribute('fill', 'none')
-    activeRing.setAttribute('stroke', nodeColorMap[n.type] || '#8c8c8c')
+    activeRing.setAttribute('stroke', graphNodeDisplayColor(n))
     activeRing.setAttribute('stroke-width', '2')
     activeRing.style.opacity = '0'
     activeRing.style.transition = 'opacity 0.2s'
@@ -4034,12 +4202,30 @@ function renderGraph(opts: RenderGraphOpts = {}) {
 
     const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
     circle.setAttribute('r', String(r))
-    circle.setAttribute('fill', nodeColorMap[n.type] || '#8c8c8c')
-    circle.setAttribute('stroke', '#fff')
-    circle.setAttribute('stroke-width', '2')
+    circle.setAttribute('fill', learningAvailable.value
+      ? `url(#${learningPatternId(n.learningStatus)})`
+      : (nodeColorMap[n.type] || '#8c8c8c'))
+    circle.setAttribute('stroke', learningAvailable.value
+      ? learningNodeVisual(n.learningStatus).strokeColor
+      : '#fff')
+    circle.setAttribute('stroke-width', n.learningStatus === 'blind_spot' && learningAvailable.value ? '3' : '2')
+    circle.classList.add('node-core')
     // circle.setAttribute('filter', 'url(#node-shadow)')
     circle.style.transition = 'r 0.2s, stroke-width 0.2s, opacity 0.2s'
     g.appendChild(circle)
+
+    if (learningAvailable.value) {
+      const statusGlyph = document.createElementNS('http://www.w3.org/2000/svg', 'text')
+      statusGlyph.setAttribute('text-anchor', 'middle')
+      statusGlyph.setAttribute('dominant-baseline', 'central')
+      statusGlyph.setAttribute('font-size', String(Math.max(10, Math.min(14, r))))
+      statusGlyph.setAttribute('font-weight', '700')
+      statusGlyph.setAttribute('fill', n.learningStatus === 'mastered' ? '#fff' : graphNodeDisplayColor(n))
+      statusGlyph.setAttribute('pointer-events', 'none')
+      statusGlyph.classList.add('node-learning-glyph')
+      statusGlyph.textContent = learningNodeVisual(n.learningStatus).icon
+      g.appendChild(statusGlyph)
+    }
 
     // Text label wrapper for better readability
     const textBg = document.createElementNS('http://www.w3.org/2000/svg', 'rect')
@@ -4178,6 +4364,25 @@ function renderGraph(opts: RenderGraphOpts = {}) {
     // timer and runs expand instead. `event.detail` (click count) is
     // less portable across synthetic events, so we track state explicitly.
     let pendingSingleClick: ReturnType<typeof setTimeout> | null = null
+    const activateNode = () => {
+      graphSelectedSlug.value = n.slug
+      applyHighlight(n.slug, adjacency, nodeEls, edgeEls)
+
+      if (graphPanZoomRef) {
+        const container = graphRef.value
+        if (container) {
+          const width = container.clientWidth
+          const height = container.clientHeight
+          graphPanZoomRef.flyTo(
+            width / 2 - n.x * graphPanZoomRef.getScale() - 240,
+            height / 2 - n.y * graphPanZoomRef.getScale()
+          )
+        }
+      }
+
+      openGraphDrawer(n.slug)
+      void observeLearningNodeView(n.slug)
+    }
     g.addEventListener('click', (e) => {
       e.stopPropagation()
 
@@ -4194,27 +4399,24 @@ function renderGraph(opts: RenderGraphOpts = {}) {
       if (pendingSingleClick) clearTimeout(pendingSingleClick)
       pendingSingleClick = setTimeout(() => {
         pendingSingleClick = null
-
-        // Select and highlight
-        graphSelectedSlug.value = n.slug
-        applyHighlight(n.slug, adjacency, nodeEls, edgeEls)
-
-        // Auto pan to center the node, shifted left for drawer
-        if (graphPanZoomRef) {
-          const container = graphRef.value
-          if (container) {
-            const width = container.clientWidth
-            const height = container.clientHeight
-            graphPanZoomRef.flyTo(
-              width / 2 - n.x * graphPanZoomRef.getScale() - 240,
-              height / 2 - n.y * graphPanZoomRef.getScale()
-            )
-          }
-        }
-
-        // Open drawer (it will handle drawer visibility and fetching content)
-        openGraphDrawer(n.slug)
+        activateNode()
       }, 220)
+    })
+
+    g.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' && event.key !== ' ') return
+      event.preventDefault()
+      event.stopPropagation()
+      if (pendingSingleClick) { clearTimeout(pendingSingleClick); pendingSingleClick = null }
+      activateNode()
+    })
+    g.addEventListener('focus', () => {
+      activeRing.style.opacity = '1'
+      activeRing.setAttribute('stroke-dasharray', '2 2')
+    })
+    g.addEventListener('blur', () => {
+      activeRing.style.opacity = graphSelectedSlug.value === n.slug ? '1' : '0'
+      activeRing.removeAttribute('stroke-dasharray')
     })
 
     g.addEventListener('dblclick', (e) => {
@@ -4400,8 +4602,8 @@ function setupDrag(
     const p = getPoint(e)
     startX = p.x - node.x
     startY = p.y - node.y
-    g.querySelector('circle')?.setAttribute('stroke', nodeColorMap[node.type] || '#8c8c8c')
-    g.querySelector('circle')?.setAttribute('stroke-width', '3')
+    g.querySelector('.node-core')?.setAttribute('stroke', graphNodeDisplayColor(node))
+    g.querySelector('.node-core')?.setAttribute('stroke-width', '3')
     window.addEventListener('mousemove', onMove)
     window.addEventListener('mouseup', onEnd)
   }
@@ -4426,8 +4628,14 @@ function setupDrag(
   function onEnd() {
     dragging = false
     // Keep pinned after drag so the node stays where user placed it
-    g.querySelector('circle')?.setAttribute('stroke', '#fff')
-    g.querySelector('circle')?.setAttribute('stroke-width', '2')
+    g.querySelector('.node-core')?.setAttribute(
+      'stroke',
+      learningAvailable.value ? learningNodeVisual(node.learningStatus).strokeColor : '#fff',
+    )
+    g.querySelector('.node-core')?.setAttribute(
+      'stroke-width',
+      learningAvailable.value && node.learningStatus === 'blind_spot' ? '3' : '2',
+    )
     window.removeEventListener('mousemove', onMove)
     window.removeEventListener('mouseup', onEnd)
   }
@@ -4601,9 +4809,8 @@ function applyHighlight(
 
       // Determine which node is driving the highlight color
       const focusSlug = (hoverSlug && (e.source === hoverSlug || e.target === hoverSlug)) ? hoverSlug : slug
-      const hlColor = nodeColorMap[
-        nodeEls.find(n => n.node.slug === focusSlug)?.node.type || ''
-      ] || '#0052d9'
+      const focusNode = nodeEls.find(n => n.node.slug === focusSlug)?.node
+      const hlColor = focusNode ? graphNodeDisplayColor(focusNode) : '#0052d9'
 
       e.line.setAttribute('stroke', hlColor)
       e.line.setAttribute('marker-end', 'url(#arrow-end-hl)')
@@ -6174,6 +6381,11 @@ onUnmounted(() => {
   min-height: 500px;
 }
 
+.wiki-graph-canvas :deep(.graph-node-accessible:focus-visible .node-core) {
+  filter: drop-shadow(0 0 3px var(--td-brand-color));
+  stroke-width: 4;
+}
+
 .wiki-graph-search-row {
   display: flex;
   align-items: center;
@@ -6235,6 +6447,62 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+.legend-section-title {
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 14px;
+  letter-spacing: 0.04em;
+  color: var(--td-text-color-placeholder);
+  text-transform: uppercase;
+}
+
+.learning-legend-items {
+  gap: 6px;
+}
+
+.legend-learning-symbol {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+
+  &.status-unknown {
+    color: #8c8c8c;
+    background-color: #e7e7e7;
+    background-image: radial-gradient(#8c8c8c 1px, transparent 1px);
+    background-size: 4px 4px;
+  }
+
+  &.status-learning {
+    color: #0052d9;
+    background: repeating-linear-gradient(135deg, #d9e7ff 0 3px, #8db7ff 3px 4px);
+  }
+
+  &.status-mastered {
+    color: #fff;
+    border-color: #2ba471;
+    background: #2ba471;
+  }
+
+  &.status-blind_spot {
+    color: #d54941;
+    border-width: 2px;
+    background-color: #fde2e0;
+    background-image:
+      linear-gradient(45deg, transparent 45%, #d54941 46% 54%, transparent 55%),
+      linear-gradient(-45deg, transparent 45%, #d54941 46% 54%, transparent 55%);
+    background-size: 6px 6px;
+  }
 }
 
 .legend-item {

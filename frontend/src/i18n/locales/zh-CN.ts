@@ -4611,6 +4611,138 @@ export default {
       saveFailed: '保存配置失败: {message}'
     }
   },
+  learningGraph: {
+    title: '学习图谱',
+    subtitle: '随学习持续演进的个人知识画像',
+    expandPanel: '展开学习图谱面板',
+    collapsePanel: '收起学习图谱面板',
+    unavailable: '学习画像暂不可用，普通 Wiki 图谱仍可正常使用。',
+    profileSummary: '学习画像概览',
+    status: {
+      unknown: '未知',
+      learning: '学习中',
+      mastered: '已掌握',
+      blind_spot: '盲点'
+    },
+    legend: {
+      learningStatus: '学习状态',
+      pageTypes: '页面类型'
+    },
+    nodeAria: '{title}，{status}，掌握度 {mastery}%，置信度 {confidence}%。按 Enter 或空格打开。',
+    nodeAriaUnavailable: '{title}，{type}。按 Enter 或空格打开。',
+    actions: {
+      sync: '同步记忆',
+      syncHint: '把长期记忆中的有效信号映射为学习证据',
+      recompute: '重新计算',
+      recomputeHint: '基于当前证据重建全部节点状态',
+      export: '导出 JSON',
+      clear: '清空画像',
+      clearConfirm: '确定清空学习画像及全部证据吗？此操作无法撤销。'
+    },
+    nodeDetail: {
+      kicker: '当前节点',
+      mastery: '掌握度',
+      confidence: '置信度',
+      posterior: '后验参数',
+      evidenceCount: '{count} 条证据'
+    },
+    evidence: {
+      title: '证据时间线',
+      loadFailed: '证据加载失败。',
+      empty: '该节点暂未映射到证据。',
+      delete: '删除这条证据',
+      deleteConfirm: '删除这条证据并重新计算节点状态？',
+      unknownMapping: '未知',
+      mapping: '映射方式 {method} · {score}% · {version}',
+      loadMore: '加载更多（剩余 {remaining} 条）',
+      direction: {
+        positive: '正向证据',
+        negative: '负向证据',
+        neutral: '中性证据'
+      },
+      types: {
+        unknown: '学习证据',
+		document_view: '浏览 Wiki 页面',
+		recommendation_open: '打开学习推荐',
+		source_used: '回答引用来源',
+		quiz_answer: '结构化检查回答',
+		explanation: '费曼式解释',
+		self_assessment: '自我评估',
+        browse: '浏览页面',
+        click: '打开页面',
+        repeated_reference: '重复引用',
+        retrieval_reference: '检索引用',
+        memory_source_ref: '记忆来源',
+        document_affinity: '文档亲和度',
+        self_report_mastered: '自报已掌握',
+        self_report_confused: '自报困惑',
+        recommendation_feedback: '推荐反馈',
+        feynman_explanation: '费曼讲解',
+        quiz_correct: '检查回答正确',
+        quiz_incorrect: '检查回答错误'
+      }
+    },
+    recommendations: {
+      kicker: '自适应路径',
+      title: '下一步推荐',
+      loadFailed: '推荐加载失败。',
+      empty: '当前暂无推荐。',
+      defaultExplanation: '依据当前掌握情况和图谱上下文推荐。',
+      why: '为什么推荐？'
+    },
+    factors: {
+      prerequisite_readiness: '前置知识就绪度',
+      mastery_gap: '掌握差距',
+      graph_importance: '图谱重要性',
+      interest_affinity: '兴趣亲和度',
+      difficulty_fit: '难度匹配度',
+      novelty: '新颖度'
+    },
+    feedback: {
+      mastered: '我已掌握',
+      later: '稍后再看',
+      notInterested: '不感兴趣',
+      start: '开始学习'
+    },
+    check: {
+      title: '3 分钟费曼检查',
+      subtitle: '请用自己的话讲清楚概念；计时仅作引导，不会强制截止。',
+      material: '来源材料',
+      keyPoints: '应覆盖的要点',
+      explanationPrompt: '你会怎样向第一次接触这个主题的人解释？',
+      explanationPlaceholder: '请用自己的话写出清晰的解释…',
+      rubricTitle: '讲解覆盖度',
+      matched: '已覆盖',
+      missing: '尚未覆盖',
+      noneMatched: '暂未匹配到关键要点。',
+      noneMissing: '已覆盖全部关键要点。',
+      submit: '提交讲解',
+      loading: '正在准备来源材料…',
+      start: '开始 3 分钟检查'
+    },
+    messages: {
+      synced: '记忆信号已同步。',
+      syncFailed: '记忆信号同步失败。',
+      recomputed: '学习画像已重新计算。',
+      recomputeFailed: '学习画像重新计算失败。',
+      exported: '学习画像已导出。',
+      exportFailed: '学习画像导出失败。',
+      cleared: '学习画像已清空。',
+      clearFailed: '学习画像清空失败。',
+      evidenceDeleted: '证据已删除，节点状态已更新。',
+      evidenceDeleteFailed: '这条证据删除失败。',
+      feedbackFailed: '推荐反馈保存失败。',
+      sessionStartFailed: '费曼检查启动失败。',
+      sessionCompleteFailed: '讲解评分失败。',
+      sessionCompleted: '讲解已评分，学习状态已更新。',
+      feedback: {
+        mastered: '自报结果已记录为证据，是否掌握以服务端更新后的画像为准。',
+        later: '已加入稍后学习。',
+        not_interested: '已忽略这条推荐。',
+        start: '学习会话已开始。'
+      }
+    }
+  },
   memorySettings: {
     title: '我的记忆',
     description: '这里是助手跨会话记住的关于你的内容。你可以随时查看、修改和删除，删除后不会再被使用。',

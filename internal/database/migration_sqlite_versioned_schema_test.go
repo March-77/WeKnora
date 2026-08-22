@@ -12,28 +12,39 @@ import (
 // versionedSQLiteTables is the set of tables that SQLite migrations must
 // create to stay in sync with the versioned (PostgreSQL) migrations:
 // 000041 task queue, 000053 system settings, 000055 processing spans,
-// 000063 knowledge multi-tags.
+// 000063 knowledge multi-tags, 000085 Learning Graph.
 var versionedSQLiteTables = []string{
 	"task_pending_ops",
 	"task_dead_letters",
 	"system_settings",
 	"knowledge_processing_spans",
 	"knowledge_tag_relations",
+	"learning_profiles",
+	"learning_node_states",
+	"learning_evidence",
+	"learning_evidence_tombstones",
+	"learning_recommendations",
+	"learning_sessions",
 }
 
 // versionedSQLiteColumns maps each existing table to the columns that the
 // versioned migrations add and the SQLite baseline was missing.
 var versionedSQLiteColumns = map[string][]string{
-	"tenants":            {"api_principal_config"},           // 000064
-	"users":              {"is_system_admin"},                // 000053
-	"knowledges":         {"pending_subtasks_count"},         // 000056
-	"messages":           {"attachments"},                    // 000034
-	"tenant_invitations": {"token", "accepted_count"},        // 000054
-	"embed_channels":     {"allow_memory"},                   // 000060
-	"mcp_oauth_tokens":   {"principal_type", "principal_id"}, // 000064
+	"tenants":                  {"api_principal_config"},           // 000064
+	"users":                    {"is_system_admin"},                // 000053
+	"knowledges":               {"pending_subtasks_count"},         // 000056
+	"messages":                 {"attachments"},                    // 000034
+	"tenant_invitations":       {"token", "accepted_count"},        // 000054
+	"embed_channels":           {"allow_memory"},                   // 000060
+	"mcp_oauth_tokens":         {"principal_type", "principal_id"}, // 000064
+	"learning_profiles":        {"generation", "state_revision", "algorithm_version", "cleared_at"},
+	"learning_node_states":     {"node_slug", "alpha", "beta", "mastery", "confidence", "status"},
+	"learning_evidence":        {"mapping_method", "mapping_score", "mapping_version", "occurred_at", "half_life_days", "fingerprint"},
+	"learning_recommendations": {"title", "prerequisite_readiness", "interest_affinity", "reason_codes", "state_revision"},
+	"learning_sessions":        {"source_material", "key_points", "response", "rubric", "profile_generation"},
 }
 
-const expectedSQLiteMigrationVersion = 11
+const expectedSQLiteMigrationVersion = 12
 
 func TestSQLiteMigrationsCreateVersionedSchema(t *testing.T) {
 	repoRoot := sqliteRepoRoot(t)
@@ -64,6 +75,7 @@ func TestSQLiteMigrationsCreateVersionedSchema(t *testing.T) {
 
 	assertSQLiteShareLinkInvitationsWork(t, db)
 	assertSQLiteMCPOAuthPrincipalUpsertWorks(t, db)
+	assertSQLiteLearningGraphScopeIndexes(t, db)
 	require.False(t, sqliteColumnExists(t, db, "knowledges", "tag_id"),
 		"SQLite migrations must drop legacy knowledges.tag_id after multi-tag migration")
 }
@@ -128,6 +140,7 @@ func TestSQLiteMigrationsUpgradeV4PreservesData(t *testing.T) {
 	).Scan(&relationCount))
 	require.Equal(t, 1, relationCount)
 	require.False(t, sqliteColumnExists(t, db, "knowledges", "tag_id"))
+	assertSQLiteLearningGraphScopeIndexes(t, db)
 }
 
 func sqliteRepoRoot(t *testing.T) string {
@@ -178,6 +191,32 @@ func sqliteColumnExists(t *testing.T, db *sql.DB, table, column string) bool {
 		column,
 	).Scan(&n))
 	return n == 1
+}
+
+func assertSQLiteLearningGraphScopeIndexes(t *testing.T, db *sql.DB) {
+	t.Helper()
+	expected := map[string][]string{
+		"idx_lrn_profile_scope": {"tenant_id", "subject_id", "knowledge_base_id"},
+		"idx_lrn_state_scope":   {"tenant_id", "subject_id", "knowledge_base_id", "node_slug"},
+		"idx_lrn_evidence_fp":   {"tenant_id", "subject_id", "knowledge_base_id", "fingerprint"},
+		"idx_lrn_evidence_node": {"tenant_id", "subject_id", "knowledge_base_id", "node_slug", "occurred_at"},
+		"idx_lrn_tombstone_fp":  {"tenant_id", "subject_id", "knowledge_base_id", "fingerprint"},
+		"idx_lrn_rec_scope":     {"tenant_id", "subject_id", "knowledge_base_id", "status", "rank"},
+		"idx_lrn_session_scope": {"tenant_id", "subject_id", "knowledge_base_id", "status", "created_at"},
+	}
+	for index, want := range expected {
+		rows, err := db.Query("SELECT name FROM pragma_index_info(?) ORDER BY seqno", index)
+		require.NoError(t, err)
+		var got []string
+		for rows.Next() {
+			var column string
+			require.NoError(t, rows.Scan(&column))
+			got = append(got, column)
+		}
+		require.NoError(t, rows.Err())
+		require.NoError(t, rows.Close())
+		require.Equalf(t, want, got, "SQLite Learning Graph index %s must retain complete scope", index)
+	}
 }
 
 func assertSQLiteShareLinkInvitationsWork(t *testing.T, db *sql.DB) {

@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "description": "Synthetic deterministic evidence sequences; no real user observations.",
+  "algorithm": {
+    "version": "learning-graph/v1",
+    "prior_alpha": 1,
+    "prior_beta": 1,
+    "confidence_k": 4,
+    "browse_positive_cap": 0.3,
+    "float_tolerance": 0.000001
+  },
+  "cases": [
+    {
+      "id": "ev-empty-prior",
+      "as_of": "2026-08-22T00:00:00Z",
+      "evidence": [],
+      "expected": {"alpha":1,"beta":1,"mastery":0.5,"confidence":0,"status":"unknown"}
+    },
+    {
+      "id": "ev-positive-now",
+      "as_of": "2026-08-22T00:00:00Z",
+      "evidence": [{"id":"e1","type":"quiz_correct","direction":"positive","raw_weight":2,"half_life_days":30,"occurred_at":"2026-08-22T00:00:00Z","revoked":false}],
+      "expected": {"alpha":3,"beta":1,"mastery":0.75,"confidence":0.3934693402873666}
+    },
+    {
+      "id": "ev-negative-now",
+      "as_of": "2026-08-22T00:00:00Z",
+      "evidence": [{"id":"e1","type":"quiz_incorrect","direction":"negative","raw_weight":2,"half_life_days":30,"occurred_at":"2026-08-22T00:00:00Z","revoked":false}],
+      "expected": {"alpha":1,"beta":3,"mastery":0.25,"confidence":0.3934693402873666}
+    },
+    {
+      "id": "ev-mixed-now",
+      "as_of": "2026-08-22T00:00:00Z",
+      "evidence": [
+        {"id":"e1","type":"quiz_correct","direction":"positive","raw_weight":2,"half_life_days":30,"occurred_at":"2026-08-22T00:00:00Z","revoked":false},
+        {"id":"e2","type":"quiz_incorrect","direction":"negative","raw_weight":1,"half_life_days":30,"occurred_at":"2026-08-22T00:00:00Z","revoked":false}
+      ],
+      "expected": {"alpha":3,"beta":2,"mastery":0.6,"confidence":0.5276334472589853}
+    },
+    {
+      "id": "ev-half-life",
+      "as_of": "2026-08-22T00:00:00Z",
+      "evidence": [{"id":"e1","type":"quiz_correct","direction":"positive","raw_weight":2,"half_life_days":30,"occurred_at":"2026-07-23T00:00:00Z","revoked":false}],
+      "expected": {"effective_positive":1,"alpha":2,"beta":1,"mastery":0.6666666666666666,"confidence":0.22119921692859512}
+    },
+    {
+      "id": "ev-revoked-ignored",
+      "as_of": "2026-08-22T00:00:00Z",
+      "evidence": [
+        {"id":"e1","type":"quiz_correct","direction":"positive","raw_weight":1.5,"half_life_days":30,"occurred_at":"2026-08-22T00:00:00Z","revoked":false},
+        {"id":"e2","type":"quiz_incorrect","direction":"negative","raw_weight":2,"half_life_days":30,"occurred_at":"2026-08-22T00:00:00Z","revoked":true}
+      ],
+      "expected": {"alpha":2.5,"beta":1,"mastery":0.7142857142857143,"confidence":0.31271072120902776,"same_as_without":["e2"]}
+    },
+    {
+      "id": "ev-browse-cap",
+      "as_of": "2026-08-22T00:00:00Z",
+      "evidence": [
+        {"id":"b1","type":"browse","direction":"positive","raw_weight":0.1,"half_life_days":7,"occurred_at":"2026-08-22T00:00:00Z","revoked":false},
+        {"id":"b2","type":"browse","direction":"positive","raw_weight":0.1,"half_life_days":7,"occurred_at":"2026-08-22T00:00:00Z","revoked":false},
+        {"id":"b3","type":"browse","direction":"positive","raw_weight":0.1,"half_life_days":7,"occurred_at":"2026-08-22T00:00:00Z","revoked":false},
+        {"id":"b4","type":"browse","direction":"positive","raw_weight":0.1,"half_life_days":7,"occurred_at":"2026-08-22T00:00:00Z","revoked":false},
+        {"id":"b5","type":"browse","direction":"positive","raw_weight":0.1,"half_life_days":7,"occurred_at":"2026-08-22T00:00:00Z","revoked":false}
+      ],
+      "expected": {"effective_positive":0.3,"alpha":1.3,"beta":1,"must_not_status":"mastered"}
+    },
+    {
+      "id": "ev-self-report-weak",
+      "as_of": "2026-08-22T00:00:00Z",
+      "evidence": [{"id":"s1","type":"self_report_mastered","direction":"positive","raw_weight":0.2,"half_life_days":14,"occurred_at":"2026-08-22T00:00:00Z","revoked":false}],
+      "expected": {"alpha":1.2,"beta":1,"mastery":0.5454545454545454,"must_not_status":"mastered"}
+    },
+    {
+      "id": "ev-future-clamped",
+      "as_of": "2026-08-22T00:00:00Z",
+      "evidence": [{"id":"f1","type":"quiz_correct","direction":"positive","raw_weight":1,"half_life_days":30,"occurred_at":"2026-08-23T00:00:00Z","revoked":false}],
+      "expected": {"effective_positive":1,"alpha":2,"beta":1,"future_age_clamped_to_days":0}
+    },
+    {
+      "id": "ev-order-a",
+      "equivalence_group": "order-invariant-1",
+      "as_of": "2026-08-22T00:00:00Z",
+      "evidence": [
+        {"id":"o1","type":"citation_reuse","direction":"positive","raw_weight":0.5,"half_life_days":14,"occurred_at":"2026-08-20T00:00:00Z","revoked":false},
+        {"id":"o2","type":"quiz_incorrect","direction":"negative","raw_weight":1.5,"half_life_days":30,"occurred_at":"2026-08-21T00:00:00Z","revoked":false},
+        {"id":"o3","type":"quiz_correct","direction":"positive","raw_weight":2,"half_life_days":30,"occurred_at":"2026-08-22T00:00:00Z","revoked":false}
+      ],
+      "expected": {"equal_to_case":"ev-order-b"}
+    },
+    {
+      "id": "ev-order-b",
+      "equivalence_group": "order-invariant-1",
+      "as_of": "2026-08-22T00:00:00Z",
+      "evidence": [
+        {"id":"o3","type":"quiz_correct","direction":"positive","raw_weight":2,"half_life_days":30,"occurred_at":"2026-08-22T00:00:00Z","revoked":false},
+        {"id":"o1","type":"citation_reuse","direction":"positive","raw_weight":0.5,"half_life_days":14,"occurred_at":"2026-08-20T00:00:00Z","revoked":false},
+        {"id":"o2","type":"quiz_incorrect","direction":"negative","raw_weight":1.5,"half_life_days":30,"occurred_at":"2026-08-21T00:00:00Z","revoked":false}
+      ],
+      "expected": {"equal_to_case":"ev-order-a"}
+    },
+    {
+      "id": "ev-generation-reject",
+      "as_of": "2026-08-22T00:00:00Z",
+      "profile_generation": 4,
+      "evidence": [{"id":"g1","type":"quiz_correct","direction":"positive","raw_weight":2,"half_life_days":30,"occurred_at":"2026-08-22T00:00:00Z","revoked":false,"source_generation":3}],
+      "expected": {"accepted_evidence":0,"rejected_reason":"stale_profile_generation","alpha":1,"beta":1}
+    }
+  ]
+}

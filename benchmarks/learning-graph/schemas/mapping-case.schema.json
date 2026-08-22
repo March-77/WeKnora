@@ -1,0 +1,162 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://weknora.example/schemas/learning-graph/mapping-case.schema.json",
+  "title": "Learning Graph mapping regression case",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "synthetic",
+    "stratum",
+    "input",
+    "candidates",
+    "expected",
+    "notes"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^map-[a-z]+-[0-9]{3}$"
+    },
+    "synthetic": {
+      "const": true
+    },
+    "stratum": {
+      "enum": [
+        "source_ref_exact",
+        "title_alias_exact",
+        "lexical",
+        "ambiguous_reject",
+        "unrelated_reject"
+      ]
+    },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "knowledge_base_id",
+        "source_ref",
+        "title",
+        "aliases",
+        "text"
+      ],
+      "properties": {
+        "knowledge_base_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "title": {
+          "type": "string"
+        },
+        "aliases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "candidates": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "slug",
+          "title",
+          "aliases",
+          "source_refs",
+          "lexical_score"
+        ],
+        "properties": {
+          "slug": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "aliases": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          },
+          "source_refs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          },
+          "lexical_score": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        }
+      }
+    },
+    "expected": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decision",
+        "slug",
+        "method",
+        "reason"
+      ],
+      "properties": {
+        "decision": {
+          "enum": [
+            "map",
+            "reject"
+          ]
+        },
+        "slug": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "method": {
+          "enum": [
+            "source_ref_exact",
+            "title_alias_exact",
+            "lexical",
+            null
+          ]
+        },
+        "reason": {
+          "enum": [
+            "ambiguous",
+            "no_relevant_candidate",
+            null
+          ]
+        }
+      }
+    },
+    "notes": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

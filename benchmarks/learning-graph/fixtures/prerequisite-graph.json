@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "description": "Synthetic prerequisite and recommendation regression graph; not user data.",
+  "algorithm": {
+    "version": "learning-graph/v1",
+    "mmr_lambda": 0.75,
+    "readiness_mastery": 0.7,
+    "readiness_confidence": 0.6,
+    "tie_break": "slug_ascending"
+  },
+  "nodes": [
+    {"slug":"concept/foundations","branch":"core","prerequisites":[],"visible":true,"archived":false,"blocked":false,"mastery":0.82,"confidence":0.78,"components":{"graph_importance":0.9,"interest_affinity":0.7,"difficulty_fit":1.0,"novelty":0.4}},
+    {"slug":"concept/vectors","branch":"math","prerequisites":["concept/foundations"],"visible":true,"archived":false,"blocked":false,"mastery":0.76,"confidence":0.7,"components":{"graph_importance":0.88,"interest_affinity":0.82,"difficulty_fit":0.95,"novelty":0.5}},
+    {"slug":"concept/cosine-similarity","branch":"math","prerequisites":["concept/vectors"],"visible":true,"archived":false,"blocked":false,"mastery":0.25,"confidence":0.55,"components":{"graph_importance":0.86,"interest_affinity":0.84,"difficulty_fit":0.92,"novelty":0.9}},
+    {"slug":"concept/vector-index","branch":"retrieval","prerequisites":["concept/vectors"],"visible":true,"archived":false,"blocked":false,"mastery":0.2,"confidence":0.5,"components":{"graph_importance":0.94,"interest_affinity":0.9,"difficulty_fit":0.88,"novelty":0.86}},
+    {"slug":"concept/hnsw","branch":"retrieval","prerequisites":["concept/vector-index","concept/cosine-similarity"],"visible":true,"archived":false,"blocked":false,"mastery":0.1,"confidence":0.2,"components":{"graph_importance":0.9,"interest_affinity":0.88,"difficulty_fit":0.7,"novelty":0.95}},
+    {"slug":"concept/reranking","branch":"ranking","prerequisites":["concept/foundations"],"visible":true,"archived":false,"blocked":false,"mastery":0.32,"confidence":0.48,"components":{"graph_importance":0.82,"interest_affinity":0.75,"difficulty_fit":0.9,"novelty":0.82}},
+    {"slug":"concept/calibration","branch":"evaluation","prerequisites":["concept/foundations"],"visible":true,"archived":false,"blocked":false,"mastery":0.15,"confidence":0.35,"components":{"graph_importance":0.78,"interest_affinity":0.62,"difficulty_fit":0.82,"novelty":0.91}},
+    {"slug":"concept/private-node","branch":"security","prerequisites":[],"visible":false,"archived":false,"blocked":false,"mastery":0.0,"confidence":0.0,"components":{"graph_importance":1.0,"interest_affinity":1.0,"difficulty_fit":1.0,"novelty":1.0}},
+    {"slug":"concept/archived-node","branch":"legacy","prerequisites":[],"visible":true,"archived":true,"blocked":false,"mastery":0.0,"confidence":0.0,"components":{"graph_importance":1.0,"interest_affinity":1.0,"difficulty_fit":1.0,"novelty":1.0}},
+    {"slug":"concept/not-interested","branch":"legacy","prerequisites":[],"visible":true,"archived":false,"blocked":true,"mastery":0.0,"confidence":0.0,"components":{"graph_importance":1.0,"interest_affinity":1.0,"difficulty_fit":1.0,"novelty":1.0}},
+    {"slug":"concept/missing-prerequisite","branch":"invalid","prerequisites":["concept/does-not-exist"],"visible":true,"archived":false,"blocked":false,"mastery":0.0,"confidence":0.0,"components":{"graph_importance":1.0,"interest_affinity":1.0,"difficulty_fit":1.0,"novelty":1.0}},
+    {"slug":"concept/cycle-a","branch":"invalid","prerequisites":["concept/cycle-b"],"visible":true,"archived":false,"blocked":false,"mastery":0.0,"confidence":0.0,"components":{"graph_importance":1.0,"interest_affinity":1.0,"difficulty_fit":1.0,"novelty":1.0}},
+    {"slug":"concept/cycle-b","branch":"invalid","prerequisites":["concept/cycle-a"],"visible":true,"archived":false,"blocked":false,"mastery":0.0,"confidence":0.0,"components":{"graph_importance":1.0,"interest_affinity":1.0,"difficulty_fit":1.0,"novelty":1.0}}
+  ],
+  "expectations": {
+    "eligible": ["concept/cosine-similarity","concept/vector-index","concept/reranking","concept/calibration"],
+    "ineligible": {
+      "concept/foundations": "already_mastered",
+      "concept/vectors": "already_mastered",
+      "concept/hnsw": "prerequisites_not_ready",
+      "concept/private-node": "permission_denied",
+      "concept/archived-node": "archived",
+      "concept/not-interested": "blocked",
+      "concept/missing-prerequisite": "missing_prerequisite",
+      "concept/cycle-a": "prerequisite_cycle",
+      "concept/cycle-b": "prerequisite_cycle"
+    },
+    "hard_violation_counts": {
+      "prerequisite": 0,
+      "permission": 0,
+      "archived_or_blocked": 0,
+      "cycle": 0
+    },
+    "top_k": 3,
+    "minimum_distinct_branches": 2
+  }
+}

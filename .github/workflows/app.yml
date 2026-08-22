@@ -17,6 +17,7 @@ on:
       - "Makefile"
       - "config/**"
       - "migrations/**"
+      - "benchmarks/learning-graph/**"
       - "skills/preloaded/**"
       - "testdata/**"
       - "docker/Dockerfile.app"
@@ -33,6 +34,7 @@ on:
       - "Makefile"
       - "config/**"
       - "migrations/**"
+      - "benchmarks/learning-graph/**"
       - "skills/preloaded/**"
       - "testdata/**"
       - "docker/Dockerfile.app"
@@ -58,6 +60,25 @@ jobs:
     name: Format, vet, test, and build
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: weknora_test
+          POSTGRES_PASSWORD: weknora_test
+          POSTGRES_DB: weknora_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U weknora_test -d weknora_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      # Stock PostgreSQL does not ship the pg_search/vector extensions used by
+      # optional retrieval migrations. The session flag exercises every core
+      # migration, including Learning Graph, while taking their supported skip path.
+      WEKNORA_TEST_POSTGRES_DSN: postgres://weknora_test:weknora_test@127.0.0.1:5432/weknora_test?sslmode=disable&options=-c%20app.skip_embedding%3Dtrue
     steps:
       - uses: actions/checkout@v6
         with:

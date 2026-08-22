@@ -40,6 +40,12 @@ func TestApplyAuthSessionSetsBothSurfaces(t *testing.T) {
 	if got, ok := c.Get(types.TenantIDContextKey.String()); !ok || got.(uint64) != 7 {
 		t.Fatalf("keys tenant id = %v, ok=%v", got, ok)
 	}
+	if got, ok := types.CallerTenantIDFromContext(ctx); !ok || got != 7 {
+		t.Fatalf("ctx caller tenant id = %d, ok=%v", got, ok)
+	}
+	if got, ok := c.Get(types.CallerTenantIDContextKey.String()); !ok || got.(uint64) != 7 {
+		t.Fatalf("keys caller tenant id = %v, ok=%v", got, ok)
+	}
 	if got, ok := types.TenantInfoFromContext(ctx); !ok || got.ID != 7 {
 		t.Fatalf("ctx tenant info = %#v, ok=%v", got, ok)
 	}
@@ -86,6 +92,9 @@ func TestApplyAuthSessionTenantless(t *testing.T) {
 	ctx := c.Request.Context()
 	if _, ok := types.TenantIDFromContext(ctx); ok {
 		t.Fatal("tenantless session must not carry a tenant id")
+	}
+	if _, ok := ctx.Value(types.CallerTenantIDContextKey).(uint64); ok {
+		t.Fatal("tenantless session must not carry a caller tenant id")
 	}
 	if _, ok := c.Get(types.TenantRoleContextKey.String()); ok {
 		t.Fatal("tenantless session must not carry a role key")

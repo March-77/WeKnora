@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://weknora.example/schemas/learning-graph/calibration-expected.schema.json",
+  "title": "Learning Graph calibration golden metrics",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "description",
+    "binning",
+    "sample_count",
+    "learning_model",
+    "read_count_baseline",
+    "float_tolerance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "description": {
+      "type": "string"
+    },
+    "binning": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "bin_count",
+        "lower_inclusive",
+        "upper_inclusive_last_only"
+      ],
+      "properties": {
+        "bin_count": {
+          "const": 10
+        },
+        "lower_inclusive": {
+          "const": true
+        },
+        "upper_inclusive_last_only": {
+          "const": true
+        }
+      }
+    },
+    "sample_count": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "learning_model": {
+      "$ref": "#/$defs/metrics"
+    },
+    "read_count_baseline": {
+      "$ref": "#/$defs/metrics"
+    },
+    "float_tolerance": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    }
+  },
+  "$defs": {
+    "metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "brier_score",
+        "ece",
+        "bins"
+      ],
+      "properties": {
+        "brier_score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "ece": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "bins": {
+          "type": "array",
+          "minItems": 10,
+          "maxItems": 10,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "lower",
+              "upper",
+              "upper_inclusive",
+              "count",
+              "mean_confidence",
+              "empirical_accuracy"
+            ],
+            "properties": {
+              "lower": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "upper": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "upper_inclusive": {
+                "type": "boolean"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "mean_confidence": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "empirical_accuracy": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

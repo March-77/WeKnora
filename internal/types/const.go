@@ -6,6 +6,11 @@ type ContextKey string
 const (
 	// TenantIDContextKey is the context key for tenant ID
 	TenantIDContextKey ContextKey = "TenantID"
+	// CallerTenantIDContextKey is the immutable workspace of the authenticated
+	// caller. Resource guards may rewrite TenantIDContextKey to a shared
+	// resource owner's workspace, but caller-owned data such as memory and a
+	// Learning Graph profile must remain in this original workspace.
+	CallerTenantIDContextKey ContextKey = "CallerTenantID"
 	// TenantInfoContextKey is the context key for tenant information
 	TenantInfoContextKey ContextKey = "TenantInfo"
 	// RequestIDContextKey is the context key for request ID

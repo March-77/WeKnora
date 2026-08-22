@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://weknora.example/schemas/learning-graph/evaluation-result.schema.json",
+  "title": "Learning Graph offline evaluation result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "generated_at",
+    "commit_sha",
+    "synthetic_fixture",
+    "versions",
+    "fixture_sha256",
+    "command",
+    "environment",
+    "metrics",
+    "cases"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "commit_sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "synthetic_fixture": {
+      "const": true
+    },
+    "versions": {
+      "type": "object",
+      "required": [
+        "algorithm",
+        "mapping",
+        "rubric"
+      ],
+      "properties": {
+        "algorithm": {
+          "type": "string"
+        },
+        "mapping": {
+          "type": "string"
+        },
+        "rubric": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "fixture_sha256": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      }
+    },
+    "command": {
+      "type": "string",
+      "minLength": 1
+    },
+    "environment": {
+      "type": "object",
+      "required": [
+        "go",
+        "os",
+        "arch"
+      ],
+      "properties": {
+        "go": {
+          "type": "string"
+        },
+        "os": {
+          "type": "string"
+        },
+        "arch": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "metrics": {
+      "type": "object"
+    },
+    "cases": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    }
+  }
+}

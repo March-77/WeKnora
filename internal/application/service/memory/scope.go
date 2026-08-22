@@ -26,7 +26,7 @@ var ErrNoMemoryScope = errors.New("memory: no principal in context")
 // alike, and it is paired with the workspace so the same person's memories do
 // not leak between workspaces.
 func ResolveScope(ctx context.Context) (interfaces.MemoryScope, error) {
-	tenantID, ok := types.TenantIDFromContext(ctx)
+	tenantID, ok := types.CallerTenantIDFromContext(ctx)
 	if !ok || tenantID == 0 {
 		return interfaces.MemoryScope{}, ErrNoMemoryScope
 	}

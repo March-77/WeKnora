@@ -23,8 +23,34 @@ func DefaultLanguage() string {
 // TenantIDFromContext extracts the tenant ID from ctx.
 // Returns (0, false) when the key is absent or the value is not uint64.
 func TenantIDFromContext(ctx context.Context) (uint64, bool) {
+	if ctx == nil {
+		return 0, false
+	}
 	v, ok := ctx.Value(TenantIDContextKey).(uint64)
 	return v, ok
+}
+
+// WithCallerTenantID records the authenticated caller's immutable workspace.
+// It is separate from TenantIDContextKey because KB access may temporarily
+// rewrite that key to the owner of a shared resource.
+func WithCallerTenantID(ctx context.Context, tenantID uint64) context.Context {
+	if ctx == nil || tenantID == 0 {
+		return ctx
+	}
+	return context.WithValue(ctx, CallerTenantIDContextKey, tenantID)
+}
+
+// CallerTenantIDFromContext returns the caller's immutable workspace and
+// falls back to TenantIDContextKey for tests and trusted background contexts
+// created before the caller key was introduced.
+func CallerTenantIDFromContext(ctx context.Context) (uint64, bool) {
+	if ctx == nil {
+		return 0, false
+	}
+	if v, ok := ctx.Value(CallerTenantIDContextKey).(uint64); ok && v != 0 {
+		return v, true
+	}
+	return TenantIDFromContext(ctx)
 }
 
 // MustTenantIDFromContext extracts the tenant ID from ctx, panicking if missing.

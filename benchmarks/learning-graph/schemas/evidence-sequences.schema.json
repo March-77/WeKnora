@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://weknora.example/schemas/learning-graph/evidence-sequences.schema.json",
+  "title": "Learning Graph evidence sequence fixture",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "description",
+    "algorithm",
+    "cases"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "description": {
+      "type": "string"
+    },
+    "algorithm": {
+      "type": "object",
+      "required": [
+        "version",
+        "prior_alpha",
+        "prior_beta",
+        "confidence_k",
+        "browse_positive_cap",
+        "float_tolerance"
+      ],
+      "properties": {
+        "version": {
+          "type": "string"
+        },
+        "prior_alpha": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "prior_beta": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "confidence_k": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "browse_positive_cap": {
+          "type": "number",
+          "minimum": 0
+        },
+        "float_tolerance": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "as_of",
+          "evidence",
+          "expected"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "equivalence_group": {
+            "type": "string"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "profile_generation": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "type",
+                "direction",
+                "raw_weight",
+                "half_life_days",
+                "occurred_at",
+                "revoked"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string"
+                },
+                "direction": {
+                  "enum": [
+                    "positive",
+                    "negative"
+                  ]
+                },
+                "raw_weight": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "half_life_days": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "occurred_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "revoked": {
+                  "type": "boolean"
+                },
+                "source_generation": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "expected": {
+            "type": "object",
+            "minProperties": 1
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}

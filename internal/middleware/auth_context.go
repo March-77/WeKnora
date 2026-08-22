@@ -56,6 +56,7 @@ func applyAuthSession(c *gin.Context, s authSession) {
 
 	if s.TenantID != 0 {
 		set(types.TenantIDContextKey, s.TenantID)
+		set(types.CallerTenantIDContextKey, s.TenantID)
 	}
 	if s.Tenant != nil {
 		set(types.TenantInfoContextKey, s.Tenant)

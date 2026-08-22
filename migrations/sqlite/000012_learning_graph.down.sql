@@ -1,0 +1,13 @@
+DROP INDEX IF EXISTS idx_lrn_session_scope;
+DROP TABLE IF EXISTS learning_sessions;
+DROP INDEX IF EXISTS idx_lrn_rec_scope;
+DROP TABLE IF EXISTS learning_recommendations;
+DROP INDEX IF EXISTS idx_lrn_tombstone_fp;
+DROP TABLE IF EXISTS learning_evidence_tombstones;
+DROP INDEX IF EXISTS idx_lrn_evidence_node;
+DROP INDEX IF EXISTS idx_lrn_evidence_fp;
+DROP TABLE IF EXISTS learning_evidence;
+DROP INDEX IF EXISTS idx_lrn_state_scope;
+DROP TABLE IF EXISTS learning_node_states;
+DROP INDEX IF EXISTS idx_lrn_profile_scope;
+DROP TABLE IF EXISTS learning_profiles;

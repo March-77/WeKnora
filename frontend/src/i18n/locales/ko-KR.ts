@@ -4609,6 +4609,138 @@ export default {
       saveFailed: '설정 저장 실패: {message}'
     }
   },
+  learningGraph: {
+    title: '학습 그래프',
+    subtitle: '학습에 따라 발전하는 개인 지식 프로필',
+    expandPanel: '학습 그래프 패널 펼치기',
+    collapsePanel: '학습 그래프 패널 접기',
+    unavailable: '학습 프로필을 사용할 수 없습니다. 일반 Wiki 그래프는 계속 사용할 수 있습니다.',
+    profileSummary: '학습 프로필 요약',
+    status: {
+      unknown: '알 수 없음',
+      learning: '학습 중',
+      mastered: '습득함',
+      blind_spot: '취약 지점'
+    },
+    legend: {
+      learningStatus: '학습 상태',
+      pageTypes: '페이지 유형'
+    },
+    nodeAria: '{title}, {status}, 숙련도 {mastery}%, 신뢰도 {confidence}%. Enter 또는 Space로 엽니다.',
+    nodeAriaUnavailable: '{title}, {type}. Enter 또는 Space로 엽니다.',
+    actions: {
+      sync: '메모리 동기화',
+      syncHint: '장기 메모리 신호를 학습 증거에 매핑합니다',
+      recompute: '다시 계산',
+      recomputeHint: '현재 증거로 모든 노드 상태를 다시 계산합니다',
+      export: 'JSON 내보내기',
+      clear: '프로필 지우기',
+      clearConfirm: '학습 프로필과 모든 증거를 지우시겠습니까? 되돌릴 수 없습니다.'
+    },
+    nodeDetail: {
+      kicker: '선택한 노드',
+      mastery: '숙련도',
+      confidence: '신뢰도',
+      posterior: '사후 매개변수',
+      evidenceCount: '증거 {count}개'
+    },
+    evidence: {
+      title: '증거 타임라인',
+      loadFailed: '증거를 불러오지 못했습니다.',
+      empty: '이 노드에 매핑된 증거가 아직 없습니다.',
+      delete: '이 증거 삭제',
+      deleteConfirm: '이 증거를 삭제하고 노드 상태를 다시 계산할까요?',
+      unknownMapping: '알 수 없음',
+      mapping: '{method} 매핑 · {score}% · {version}',
+      loadMore: '더 보기(남은 항목 {remaining}개)',
+      direction: {
+        positive: '긍정적 증거',
+        negative: '부정적 증거',
+        neutral: '중립 증거'
+      },
+      types: {
+        unknown: '학습 증거',
+		document_view: 'Wiki 페이지 조회',
+		recommendation_open: '학습 추천 열기',
+		source_used: '답변 출처 사용',
+		quiz_answer: '구조화된 확인 답변',
+		explanation: '파인만식 설명',
+		self_assessment: '자기 평가',
+        browse: '페이지 조회',
+        click: '페이지 열기',
+        repeated_reference: '반복 참조',
+        retrieval_reference: '검색 참조',
+        memory_source_ref: '메모리 출처',
+        document_affinity: '문서 친화도',
+        self_report_mastered: '습득 자기 보고',
+        self_report_confused: '혼란 자기 보고',
+        recommendation_feedback: '추천 피드백',
+        feynman_explanation: '파인만 설명',
+        quiz_correct: '확인 답변 정답',
+        quiz_incorrect: '확인 답변 오답'
+      }
+    },
+    recommendations: {
+      kicker: '적응형 경로',
+      title: '다음 추천',
+      loadFailed: '추천을 불러오지 못했습니다.',
+      empty: '현재 추천이 없습니다.',
+      defaultExplanation: '현재 숙련도와 그래프 맥락을 바탕으로 추천했습니다.',
+      why: '왜 추천되었나요?'
+    },
+    factors: {
+      prerequisite_readiness: '선행 지식 준비도',
+      mastery_gap: '숙련도 격차',
+      graph_importance: '그래프 중요도',
+      interest_affinity: '관심 친화도',
+      difficulty_fit: '난이도 적합도',
+      novelty: '새로움'
+    },
+    feedback: {
+      mastered: '이미 알고 있어요',
+      later: '나중에',
+      notInterested: '관심 없음',
+      start: '학습 시작'
+    },
+    check: {
+      title: '3분 파인만 확인',
+      subtitle: '자신의 말로 개념을 설명해 보세요. 타이머는 안내일 뿐 마감이 아닙니다.',
+      material: '출처 자료',
+      keyPoints: '다룰 핵심 사항',
+      explanationPrompt: '이 주제를 처음 접하는 사람에게 어떻게 설명하시겠어요?',
+      explanationPlaceholder: '자신의 말로 명확하게 설명해 주세요…',
+      rubricTitle: '설명 포함률',
+      matched: '포함됨',
+      missing: '아직 빠짐',
+      noneMatched: '아직 일치하는 핵심 사항이 없습니다.',
+      noneMissing: '모든 핵심 사항을 포함했습니다.',
+      submit: '설명 제출',
+      loading: '출처 자료를 준비하는 중…',
+      start: '3분 확인 시작'
+    },
+    messages: {
+      synced: '메모리 신호를 동기화했습니다.',
+      syncFailed: '메모리 신호를 동기화하지 못했습니다.',
+      recomputed: '학습 프로필을 다시 계산했습니다.',
+      recomputeFailed: '학습 프로필을 다시 계산하지 못했습니다.',
+      exported: '학습 프로필을 내보냈습니다.',
+      exportFailed: '학습 프로필을 내보내지 못했습니다.',
+      cleared: '학습 프로필을 지웠습니다.',
+      clearFailed: '학습 프로필을 지우지 못했습니다.',
+      evidenceDeleted: '증거를 삭제하고 상태를 업데이트했습니다.',
+      evidenceDeleteFailed: '이 증거를 삭제하지 못했습니다.',
+      feedbackFailed: '추천 피드백을 저장하지 못했습니다.',
+      sessionStartFailed: '파인만 확인을 시작하지 못했습니다.',
+      sessionCompleteFailed: '설명을 채점하지 못했습니다.',
+      sessionCompleted: '설명을 채점하고 학습 상태를 업데이트했습니다.',
+      feedback: {
+        mastered: '자기 보고를 증거로 저장했습니다. 습득 상태는 업데이트된 프로필로 결정됩니다.',
+        later: '나중을 위해 저장했습니다.',
+        not_interested: '추천을 숨겼습니다.',
+        start: '학습 세션을 시작했습니다.'
+      }
+    }
+  },
   memorySettings: {
     title: '내 기억',
     description: '어시스턴트가 대화를 넘어 기억하고 있는 내용입니다. 언제든지 확인, 수정, 삭제할 수 있으며 삭제한 기억은 다시 사용되지 않습니다.',

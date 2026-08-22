@@ -25,12 +25,13 @@ var contextCloneAcrossDetach = map[ContextKey]bool{
 	// principal in the same workspace, so all of this has to survive; a
 	// detached goroutine that loses its tenant reads another tenant's rows or
 	// none at all.
-	TenantIDContextKey:    true,
-	TenantInfoContextKey:  true,
-	UserContextKey:        true,
-	UserIDContextKey:      true,
-	PrincipalContextKey:   true,
-	SystemAdminContextKey: true,
+	TenantIDContextKey:       true,
+	CallerTenantIDContextKey: true,
+	TenantInfoContextKey:     true,
+	UserContextKey:           true,
+	UserIDContextKey:         true,
+	PrincipalContextKey:      true,
+	SystemAdminContextKey:    true,
 	// TenantRoleContextKey: the caller's resolved role in the active tenant
 	// (PR 2 #1303). Must survive for the same reason as TenantIDContextKey —
 	// any handler that does `ctx := logger.CloneContext(c.Request.Context())`
