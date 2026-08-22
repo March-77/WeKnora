@@ -269,3 +269,5 @@ make learning-graph-acceptance
 ```
 
 固定夹具验证工程正确性，不代表真实学习效果。Brier/ECE 改善、推荐接受率及用户实验结果只有在按 `benchmarks/learning-graph/DATA_CARD.md` 采集真实且合规的数据后才能写入报告。小样本研究只报告效应量和置信区间，不宣称普遍显著。
+
+当前实现状态、已知问题、参赛冻结事项和生产化建议见 [`docs/learning-graph-handoff.md`](learning-graph-handoff.md)。
