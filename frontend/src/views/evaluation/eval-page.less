@@ -1,0 +1,69 @@
+.eval-page {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  color: var(--td-text-color-primary);
+  background: var(--td-bg-color-page);
+}
+
+.eval-page__header {
+  min-height: 86px;
+  padding: 20px 32px 16px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  border-bottom: 1px solid var(--td-component-stroke);
+  background: var(--td-bg-color-container);
+  flex: none;
+}
+
+.eval-page__header h2 { margin: 0; font-size: 22px; font-weight: 650; }
+.eval-page__header p { margin: 5px 0 0; color: var(--td-text-color-secondary); font-size: 13px; }
+.eval-page__title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.eval-page__live { display: inline-flex; align-items: center; gap: 5px; color: var(--td-text-color-placeholder); font-size: 11px; }
+.eval-page__live i { width: 7px; height: 7px; border-radius: 50%; background: var(--td-text-color-disabled); }
+.eval-page__live i.active { background: var(--td-success-color); box-shadow: 0 0 0 3px color-mix(in srgb, var(--td-success-color) 18%, transparent); }
+.eval-page__actions { display: flex; align-items: center; gap: 8px; flex: none; }
+.eval-page__body { flex: 1; min-height: 0; overflow: auto; padding: 24px 32px 40px; box-sizing: border-box; }
+
+.eval-summary-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+.eval-summary-grid article { padding: 16px 18px; border: 1px solid var(--td-component-stroke); border-radius: 10px; background: var(--td-bg-color-container); }
+.eval-summary-grid span { display: block; color: var(--td-text-color-secondary); font-size: 12px; }
+.eval-summary-grid strong { display: block; margin-top: 6px; color: var(--td-text-color-primary); font-size: 25px; font-variant-numeric: tabular-nums; }
+.eval-summary-grid .success strong { color: var(--td-success-color); }
+.eval-summary-grid .danger strong { color: var(--td-error-color); }
+
+.eval-insight-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 16px 0; }
+.eval-panel { min-width: 0; padding: 18px; border: 1px solid var(--td-component-stroke); border-radius: 12px; background: var(--td-bg-color-container); box-shadow: 0 1px 2px rgba(0, 0, 0, .02); }
+.eval-panel > header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.eval-panel > header h3 { margin: 0; font-size: 15px; }
+.eval-panel > header span { color: var(--td-text-color-placeholder); font-size: 11px; }
+
+.eval-toolbar { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.eval-toolbar__search { width: min(360px, 45%); }
+.eval-toolbar__select { width: 170px; }
+.eval-toolbar__selection { margin-left: auto; color: var(--td-text-color-placeholder); font-size: 11px; }
+.eval-table-shell { overflow: auto; border: 1px solid var(--td-component-stroke); border-radius: 8px; }
+.eval-table-shell :deep(.t-table) { min-width: 980px; }
+.eval-loading { min-height: 240px; display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--td-text-color-secondary); }
+
+.eval-breadcrumb { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; color: var(--td-text-color-placeholder); font-size: 12px; }
+.eval-breadcrumb button { padding: 0; border: 0; background: none; color: var(--td-brand-color); cursor: pointer; }
+.eval-code { margin: 0; max-height: 440px; overflow: auto; padding: 14px; border-radius: 8px; background: var(--td-bg-color-secondarycontainer); white-space: pre-wrap; word-break: break-word; color: var(--td-text-color-primary); font-size: 11px; line-height: 1.55; }
+
+@media (max-width: 1100px) {
+  .eval-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .eval-insight-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 720px) {
+  .eval-page__header { padding: 18px 20px; }
+  .eval-page__body { padding: 18px 20px 32px; }
+  .eval-page__actions { flex-wrap: wrap; justify-content: flex-end; }
+  .eval-toolbar { flex-wrap: wrap; }
+  .eval-toolbar__search { width: 100%; }
+  .eval-toolbar__selection { margin-left: 0; }
+}

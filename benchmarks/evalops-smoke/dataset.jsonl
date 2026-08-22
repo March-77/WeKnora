@@ -1,0 +1,3 @@
+{"case_key":"evalops-definition","question":"What does EvalOps make reproducible?","expected_answer":"EvalOps makes evaluation inputs, execution, metrics, gates, and artifacts reproducible.","relevant_passage_ids":["evalops-overview"],"metadata":{"language":"en"}}
+{"case_key":"gate-separation","question":"Is a quality gate the same as execution status?","expected_answer":"No. Execution status and gate status are independent.","relevant_passage_ids":["gate-semantics"],"metadata":{"language":"en"}}
+{"case_key":"unknown-usage","question":"How should unavailable provider usage be reported?","expected_answer":"It must be reported as unknown, never fabricated as provider-reported usage.","relevant_passage_ids":["ledger-semantics"],"metadata":{"language":"en"}}

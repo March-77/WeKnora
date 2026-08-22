@@ -70,6 +70,20 @@ func RegisterEvaluationRoutes(r *gin.RouterGroup, handler *handler.EvaluationHan
 	{
 		evaluationRoutes.POST("", g.Admin(), handler.Evaluation)
 		evaluationRoutes.GET("", g.Viewer(), handler.GetEvaluationResult)
+		evaluationRoutes.POST("/runs", g.Admin(), handler.CreateRun)
+		evaluationRoutes.GET("/runs", g.Viewer(), handler.ListRuns)
+		evaluationRoutes.GET("/compare", g.Viewer(), handler.CompareRuns)
+		evaluationRoutes.POST("/experiments/wiki-prompt-cache", g.Admin(), handler.RunWikiPromptCacheExperiment)
+		evaluationRoutes.GET("/model-calls/summary", g.Viewer(), handler.ModelCallSummary)
+		evaluationRoutes.GET("/model-calls/timeseries", g.Viewer(), handler.ModelCallTimeSeries)
+		evaluationRoutes.GET("/model-calls/recorder", g.Viewer(), handler.ModelCallRecorderHealth)
+		evaluationRoutes.GET("/model-calls", g.Viewer(), handler.ListModelCalls)
+		evaluationRoutes.POST("/model-prices", g.Admin(), handler.CreateModelPrice)
+		evaluationRoutes.GET("/model-prices", g.Viewer(), handler.ListModelPrices)
+		evaluationRoutes.GET("/runs/:id", g.Viewer(), handler.GetRun)
+		evaluationRoutes.GET("/runs/:id/cases", g.Viewer(), handler.ListCases)
+		evaluationRoutes.GET("/runs/:id/cases/:caseId", g.Viewer(), handler.GetCase)
+		evaluationRoutes.POST("/runs/:id/cancel", g.Admin(), handler.CancelRun)
 	}
 }
 

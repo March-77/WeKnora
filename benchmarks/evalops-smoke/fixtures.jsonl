@@ -1,0 +1,3 @@
+{"id":"evalops-overview","content":"EvalOps makes benchmark inputs, model and environment snapshots, durable execution, metric calculation, regression gates, and acceptance artifacts reproducible.","metadata":{"title":"EvalOps overview"}}
+{"id":"gate-semantics","content":"A run can execute successfully while its independent quality gate fails or remains inconclusive. Lifecycle state must not be overloaded with the gate decision.","metadata":{"title":"Gate semantics"}}
+{"id":"ledger-semantics","content":"Model usage has an explicit source: reported, estimated, or unknown. Missing provider usage must remain unknown, and cache hit rates exclude unsupported or unreported calls.","metadata":{"title":"Ledger semantics"}}

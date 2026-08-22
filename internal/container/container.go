@@ -6,6 +6,7 @@ package container
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -83,6 +84,7 @@ import (
 	"github.com/Tencent/WeKnora/internal/models/chat"
 	"github.com/Tencent/WeKnora/internal/models/embedding"
 	"github.com/Tencent/WeKnora/internal/models/limiter"
+	"github.com/Tencent/WeKnora/internal/models/modelcall"
 	"github.com/Tencent/WeKnora/internal/models/utils/ollama"
 	"github.com/Tencent/WeKnora/internal/router"
 	"github.com/Tencent/WeKnora/internal/storageallowlist"
@@ -179,6 +181,13 @@ func BuildContainer(container *dig.Container) *dig.Container {
 	must(container.Provide(repository.NewMemoryRepository))
 	must(container.Provide(repository.NewTaskPendingOpsRepository))
 	must(container.Provide(repository.NewTaskDeadLetterRepository))
+	must(container.Provide(repository.NewEvaluationRepository))
+	must(container.Provide(repository.NewModelCallRepository))
+	must(container.Invoke(loadModelPriceCatalog))
+	must(container.Provide(func(repo interfaces.ModelCallRepository) interfaces.ModelCallRecorder {
+		return service.NewModelCallRecorder(repo, service.ModelCallRecorderConfig{})
+	}))
+	must(container.Invoke(registerModelCallRecorder))
 
 	// MCP manager for managing MCP client connections
 	logger.Debugf(ctx, "[Container] Registering MCP manager...")
@@ -214,6 +223,7 @@ func BuildContainer(container *dig.Container) *dig.Container {
 	must(container.Provide(embedding.NewBatchEmbedder))
 	must(container.Provide(service.NewModelService))
 	must(container.Provide(service.NewDatasetService))
+	must(container.Provide(service.NewModelCallQueryService))
 	must(container.Provide(service.NewEvaluationService))
 	must(container.Provide(service.NewUserService))
 	must(container.Provide(service.NewSystemSettingService))
@@ -442,9 +452,50 @@ func BuildContainer(container *dig.Container) *dig.Container {
 	// persistence succeeded immediately before trigger enqueue failed). Re-arm
 	// them only after the matching handlers are ready.
 	must(container.Invoke(recoverPendingWikiTasks))
+	must(container.Invoke(recoverEvaluationRuns))
 
 	logger.Infof(ctx, "[Container] Container initialization completed successfully")
 	return container
+}
+
+func recoverEvaluationRuns(evaluation interfaces.EvaluationService) {
+	if evaluation == nil {
+		return
+	}
+	if err := evaluation.RecoverRuns(context.Background()); err != nil {
+		logger.Errorf(context.Background(), "[EvalOps] recovery scan failed: %v", err)
+	}
+}
+
+func registerModelCallRecorder(recorder interfaces.ModelCallRecorder, cleaner interfaces.ResourceCleaner) {
+	modelcall.SetDefaultRecorder(recorder)
+	cleaner.RegisterWithName("ModelCallRecorder", func() error {
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		modelcall.SetDefaultRecorder(nil)
+		return recorder.Close(ctx)
+	})
+}
+
+func loadModelPriceCatalog(repo interfaces.ModelCallRepository) {
+	versions, err := repo.ListEffectivePriceVersionsForStartup(context.Background(), time.Now().UTC())
+	if err != nil {
+		logger.Errorf(context.Background(), "[EvalOps] loading model price catalog failed: %v", err)
+		return
+	}
+	for _, version := range versions {
+		if version == nil {
+			continue
+		}
+		var rates []modelcall.PriceRate
+		if err := json.Unmarshal(version.Rates, &rates); err != nil {
+			logger.Errorf(context.Background(), "[EvalOps] invalid model price version %s: %v", version.ID, err)
+			continue
+		}
+		modelcall.SetPriceSnapshot(version.TenantID, version.ModelID, modelcall.PriceSnapshot{
+			Version: version.Version, Currency: version.Currency, Rates: rates,
+		})
+	}
 }
 
 // registerChatLocalImageResolver wires the chat package's LocalImageResolver

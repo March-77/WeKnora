@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"sort"
 
 	"github.com/Tencent/WeKnora/internal/logger"
 	"github.com/Tencent/WeKnora/internal/types"
@@ -110,9 +111,16 @@ type dataset struct {
 
 // Iterate generates QA pairs from the dataset
 func (d *dataset) Iterate() []*types.QAPair {
-	var pairs []*types.QAPair
+	qids := make([]int64, 0, len(d.queries))
+	for qid := range d.queries {
+		qids = append(qids, qid)
+	}
+	sort.Slice(qids, func(i, j int) bool { return qids[i] < qids[j] })
 
-	for qid, question := range d.queries {
+	pairs := make([]*types.QAPair, 0, len(qids))
+
+	for _, qid := range qids {
+		question := d.queries[qid]
 		// Get answer info
 		aid, hasAnswer := d.qas[qid]
 		answer := ""
@@ -121,7 +129,8 @@ func (d *dataset) Iterate() []*types.QAPair {
 		}
 
 		// Get related passages
-		pids := d.qrels[qid]
+		pids := append([]int64(nil), d.qrels[qid]...)
+		sort.Slice(pids, func(i, j int) bool { return pids[i] < pids[j] })
 		var pidStr []int
 		for _, pid := range pids {
 			pidStr = append(pidStr, int(pid))

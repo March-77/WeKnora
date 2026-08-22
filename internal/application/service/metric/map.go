@@ -33,9 +33,13 @@ func (m *MAPMetric) Compute(metricInput *types.MetricInput) float64 {
 	for _, gtSet := range gtSets {
 		// Mark which predicted documents are relevant
 		predHits := make([]bool, len(ids))
+		seenRelevant := make(map[int]struct{}, len(gtSet))
 		for i, predID := range ids {
-			if _, ok := gtSet[predID]; ok {
+			_, relevant := gtSet[predID]
+			_, duplicate := seenRelevant[predID]
+			if relevant && !duplicate {
 				predHits[i] = true
+				seenRelevant[predID] = struct{}{}
 			} else {
 				predHits[i] = false
 			}
@@ -55,8 +59,8 @@ func (m *MAPMetric) Compute(metricInput *types.MetricInput) float64 {
 			}
 		}
 		// Normalize by number of relevant documents
-		if hitCount > 0 {
-			ap /= float64(hitCount)
+		if len(gtSet) > 0 {
+			ap /= float64(len(gtSet))
 		}
 		apSum += ap
 	}

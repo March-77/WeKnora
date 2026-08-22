@@ -2,7 +2,8 @@ package service
 
 import (
 	"context"
-	"strings"
+	"encoding/json"
+	"strconv"
 	"sync"
 
 	"github.com/Tencent/WeKnora/internal/application/service/metric"
@@ -139,31 +140,24 @@ func (h *HookMetric) recordFinish(index int) {
 		retrievalSource = h.qaPairMetricList[index].searchResult
 	}
 
-	// Map retrieved chunks back to original passage IDs via content matching.
-	// ChunkIndex is the chunk's ordinal position in the knowledge base, which
-	// does NOT correspond to the dataset's passage IDs. Instead, we match each
-	// retrieved chunk's content against the ground truth passages to determine
-	// which passage it came from.
+	// Keep every retrieved result in rank order. Dropping non-relevant results
+	// before metric calculation would move a relevant result from (say) rank 5
+	// to rank 1 and inflate MRR, AP, precision and NDCG. EvalOps workers attach a
+	// stable eval_passage_id; the legacy passage ingestion path preserves the
+	// original PID as ChunkIndex, which is the compatibility fallback.
 	qaPair := h.qaPairMetricList[index].qaPair
 	retrievalIDs := make([]int, 0, len(retrievalSource))
 	seen := make(map[int]struct{})
-	for _, r := range retrievalSource {
-		if r.Content == "" {
+	for _, result := range retrievalSource {
+		if result == nil {
 			continue
 		}
-		for i, passage := range qaPair.Passages {
-			if passage == "" {
-				continue
-			}
-			if strings.Contains(passage, r.Content) || strings.Contains(r.Content, passage) {
-				pid := qaPair.PIDs[i]
-				if _, ok := seen[pid]; !ok {
-					seen[pid] = struct{}{}
-					retrievalIDs = append(retrievalIDs, pid)
-				}
-				break
-			}
+		pid := evaluationPassageID(result)
+		if _, duplicate := seen[pid]; duplicate {
+			continue
 		}
+		seen[pid] = struct{}{}
+		retrievalIDs = append(retrievalIDs, pid)
 	}
 
 	// Get generated text if available
@@ -184,6 +178,32 @@ func (h *HookMetric) recordFinish(index int) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	h.metricResults.Append(metricInput)
+}
+
+func evaluationPassageID(result *types.SearchResult) int {
+	if value := result.Metadata["eval_passage_id"]; value != "" {
+		if id, err := strconv.Atoi(value); err == nil {
+			return id
+		}
+	}
+	if len(result.ChunkMetadata) > 0 {
+		var metadata map[string]json.RawMessage
+		if json.Unmarshal(result.ChunkMetadata, &metadata) == nil {
+			if raw := metadata["eval_passage_id"]; len(raw) > 0 {
+				var id int
+				if json.Unmarshal(raw, &id) == nil {
+					return id
+				}
+				var encoded string
+				if json.Unmarshal(raw, &encoded) == nil {
+					if id, err := strconv.Atoi(encoded); err == nil {
+						return id
+					}
+				}
+			}
+		}
+	}
+	return result.ChunkIndex
 }
 
 // MetricResult returns the averaged metric results

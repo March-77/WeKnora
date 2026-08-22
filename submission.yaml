@@ -1,0 +1,38 @@
+project:
+  topic: 3
+  name: "EvalOps——可复现评测与成本可观测平台"
+  branch: codex/rhino-evalops
+  baseline_commit: 412dcc41
+entrypoints:
+  canonical: "weknora eval run --config benchmark.yaml --wait --output artifacts/eval"
+  clean_environment: "./scripts/evalops-acceptance.sh"
+benchmarks:
+  smoke: benchmarks/evalops-smoke/benchmark.yaml
+  degraded: benchmarks/evalops-smoke/benchmark.degraded.yaml
+  wiki_ab_fixture: evaldata/wiki-prompt-cache/main.go
+  wiki_ab_command: "weknora eval wiki-cache-ab --request wiki-cache-ab.json --output artifacts/wiki-cache-ab.json"
+evidence:
+  acceptance_matrix: docs/acceptance-matrix.md
+  architecture: docs/evalops-architecture.md
+  operator_guide: docs/evalops-operator-guide.md
+  demo_runbook: demo/runbook.md
+  editable_diagram: docs/rhino-2026/assets/evalops-implementation.drawio
+  artifact_files:
+    - run.json
+    - gate.json
+    - cases.jsonl
+    - junit.xml
+    - summary.md
+    - provenance.json
+    - benchmark.resolved.json
+    - manifest.json
+claims:
+  embedding_fixture_warm_provider_call_reduction: "100%"
+  embedding_target: ">=80%"
+  wiki_fake_report_chain_delta: "100pp"
+  wiki_live_provider_result: "pending provider-credentialed rerun; inconclusive until reported"
+  cost_semantics: "integer nanos estimate from immutable runtime price snapshot; not a provider bill"
+limitations:
+  - "Embedding cache is bounded process-local TTL state; multi-replica hit rates are per instance."
+  - "Live model values and Wiki provider-cache gains require a fixed credentialed environment."
+  - "The pre-existing Feishu wiki log-summary test is the only known root-module baseline failure."

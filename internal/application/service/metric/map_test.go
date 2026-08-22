@@ -46,6 +46,23 @@ func TestMAPMetric_Compute(t *testing.T) {
 			expected: 0.0,
 		},
 		{
+			name: "missing relevant documents remain in denominator",
+			input: &types.MetricInput{
+				RetrievalGT:  [][]int{{1, 2, 3}},
+				RetrievalIDs: []int{1},
+			},
+			expected: 1.0 / 3.0,
+		},
+		{
+			name: "duplicate relevant result is counted once",
+			input: &types.MetricInput{
+				RetrievalGT:  [][]int{{1, 2}},
+				RetrievalIDs: []int{1, 1, 2},
+			},
+			// The duplicate at rank 2 is ignored. AP = (1/1 + 2/3) / 2.
+			expected: 0.8333333333333333,
+		},
+		{
 			name: "multiple queries",
 			input: &types.MetricInput{
 				RetrievalGT: [][]int{

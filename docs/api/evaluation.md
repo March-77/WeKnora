@@ -1,161 +1,88 @@
-# 评估功能 API
+# EvalOps API
 
 [返回目录](./README.md)
 
-| 方法 | 路径           | 描述                  |
-| ---- | -------------- | --------------------- |
-| GET  | `/evaluation/` | 获取评估任务结果       |
-| POST | `/evaluation/` | 创建评估任务          |
+所有端点位于 `/api/v1/evaluation`，需要 tenant 身份；API Key 必须有 `run_evaluations` capability。Viewer 可读取，Admin 才能创建、取消或发布价格。
 
-> 注：服务端路由带尾斜杠（Gin 会自动从 `/evaluation` 重定向到 `/evaluation/`），下方示例为方便阅读用了 `/evaluation`。
+## 运行
 
-## GET `/evaluation` - 获取评估任务结果
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| POST | `/runs` | 创建 durable run，返回 202 |
+| GET | `/runs?status=&limit=&offset=` | 分页列出 run 和真实总数 |
+| GET | `/runs/:id` | run、aggregate metrics、gate、progress |
+| GET | `/runs/:id/cases?status=&classification=&q=&limit=&offset=` | case 分页筛选 |
+| GET | `/runs/:id/cases/:caseId` | case、stage attempts、case metrics、model calls |
+| POST | `/runs/:id/cancel` | 请求取消 |
+| GET | `/compare?baseline_run_id=&candidate_run_id=` | 指标 delta、gate CI、worst cases、指纹差异 |
+| POST | `/experiments/wiki-prompt-cache` | 用保存的 chat 模型执行固定页面 legacy/stable Prompt Cache A/B（Admin） |
 
-**参数说明（查询参数）**:
-
-| 字段     | 类型   | 必填 | 说明                                                |
-| -------- | ------ | ---- | --------------------------------------------------- |
-| task_id  | string | 是   | 从 `POST /evaluation` 返回的任务 ID                  |
-
-**请求**:
-
-```bash
-curl --location 'http://localhost:8080/api/v1/evaluation?task_id=c34563ad-b09f-4858-b72e-e92beb80becb' \
---header 'X-API-Key: sk-xxxxx' \
---header 'Content-Type: application/json'
-```
-
-**响应**:
+创建体是：
 
 ```json
 {
-    "data": {
-        "task": {
-            "id": "c34563ad-b09f-4858-b72e-e92beb80becb",
-            "tenant_id": 1,
-            "dataset_id": "default",
-            "start_time": "2025-08-12T14:54:26.221804768+08:00",
-            "status": 2,
-            "total": 1,
-            "finished": 1
-        },
-        "params": {
-            "session_id": "",
-            "knowledge_base_id": "2ef57434-8c8d-4442-b967-2f7fc578a2fc",
-            "vector_threshold": 0.5,
-            "keyword_threshold": 0.3,
-            "embedding_top_k": 10,
-            "vector_database": "",
-            "rerank_model_id": "b30171a1-787b-426e-a293-735cd5ac16c0",
-            "rerank_top_k": 5,
-            "rerank_threshold": 0.7,
-            "chat_model_id": "8aea788c-bb30-4898-809e-e40c14ffb48c",
-            "summary_config": {
-                "max_tokens": 0,
-                "repeat_penalty": 1,
-                "top_k": 0,
-                "top_p": 0,
-                "frequency_penalty": 0,
-                "presence_penalty": 0,
-                "prompt": "这是用户和助手之间的对话。",
-                "context_template": "你是一个专业的智能信息检索助手",
-                "no_match_prefix": "<think>\n</think>\nNO_MATCH",
-                "temperature": 0.3,
-                "seed": 0,
-                "max_completion_tokens": 2048
-            },
-            "fallback_strategy": "",
-            "fallback_response": "抱歉，我无法回答这个问题。"
-        },
-        "metric": {
-            "retrieval_metrics": {
-                "precision": 0,
-                "recall": 0,
-                "ndcg3": 0,
-                "ndcg10": 0,
-                "mrr": 0,
-                "map": 0
-            },
-            "generation_metrics": {
-                "bleu1": 0.037656734016532384,
-                "bleu2": 0.04067392145167686,
-                "bleu4": 0.048963321289052536,
-                "rouge1": 0,
-                "rouge2": 0,
-                "rougel": 0
-            }
-        }
-    },
-    "success": true
+  "config": {"version":1,"name":"smoke","knowledge_base":{"embedding_ref":"…"},"generation":{"model_ref":"…"},"retrieval":{"top_k":5},"metrics":["mrr"]},
+  "dataset_cases": [{"case_key":"q1","question":"…","expected_answer":"…","relevant_passage_ids":["p1"]}],
+  "fixtures": [{"id":"p1","content":"…","metadata":{}}],
+  "dataset_hash": "64-hex-sha256",
+  "fixture_hash": "64-hex-sha256",
+  "baseline_run_id": "optional-run-id"
 }
 ```
 
-## POST `/evaluation` - 创建评估任务
+推荐由 `weknora eval run --config benchmark.yaml` 构造请求。execution `status` 是 `queued/preparing/running/cancelling/cancelled/succeeded/failed`；独立 `gate_status` 是 `not_evaluated/pass/fail/inconclusive`。
 
-**参数说明（请求体）**:
+## Wiki Prompt Cache A/B
 
-| 字段              | 类型   | 必填 | 说明                                            |
-| ----------------- | ------ | ---- | ----------------------------------------------- |
-| dataset_id        | string | 是   | 评估数据集，目前仅支持 `default`（官方测试集）   |
-| knowledge_base_id | string | 是   | 评估使用的知识库 ID                              |
-| chat_id           | string | 是   | 评估使用的对话模型 ID                            |
-| rerank_id         | string | 是   | 评估使用的重排序模型 ID                          |
-
-**请求**:
-
-```bash
-curl --location 'http://localhost:8080/api/v1/evaluation' \
---header 'X-API-Key: sk-xxxxx' \
---header 'Content-Type: application/json' \
---data '{
-    "dataset_id": "default",
-    "knowledge_base_id": "kb-00000001",
-    "chat_id": "8aea788c-bb30-4898-809e-e40c14ffb48c",
-    "rerank_id": "b30171a1-787b-426e-a293-735cd5ac16c0"
-}'
-```
-
-**响应**:
+使用仓库渲染器生成严格 JSON，再通过 `weknora eval wiki-cache-ab --request ... --output ...` 调用。请求最多 25 个 case、10 轮、4 MiB，至少 2 个 case/2 轮；服务会产生 `case × repetition × 2` 次真实模型调用，因此仅 Admin 可执行。
 
 ```json
 {
-    "data": {
-        "task": {
-            "id": "c34563ad-b09f-4858-b72e-e92beb80becb",
-            "tenant_id": 1,
-            "dataset_id": "default",
-            "start_time": "2025-08-12T14:54:26.221804768+08:00",
-            "status": 1
-        },
-        "params": {
-            "session_id": "",
-            "knowledge_base_id": "2ef57434-8c8d-4442-b967-2f7fc578a2fc",
-            "vector_threshold": 0.5,
-            "keyword_threshold": 0.3,
-            "embedding_top_k": 10,
-            "vector_database": "",
-            "rerank_model_id": "b30171a1-787b-426e-a293-735cd5ac16c0",
-            "rerank_top_k": 5,
-            "rerank_threshold": 0.7,
-            "chat_model_id": "8aea788c-bb30-4898-809e-e40c14ffb48c",
-            "summary_config": {
-                "max_tokens": 0,
-                "repeat_penalty": 1,
-                "top_k": 0,
-                "top_p": 0,
-                "frequency_penalty": 0,
-                "presence_penalty": 0,
-                "prompt": "这是用户和助手之间的对话。",
-                "context_template": "你是一个专业的智能信息检索助手，xxx",
-                "no_match_prefix": "<think>\n</think>\nNO_MATCH",
-                "temperature": 0.3,
-                "seed": 0,
-                "max_completion_tokens": 2048
-            },
-            "fallback_strategy": "",
-            "fallback_response": "抱歉，我无法回答这个问题。"
-        }
-    },
-    "success": true
+  "model_id": "saved-chat-model-id",
+  "system_rules": "stable system prompt",
+  "shared_context": "byte-identical shared prefix",
+  "repetitions": 3,
+  "temperature": 0,
+  "seed": 2026,
+  "max_tokens": 768,
+  "cases": [
+    {"case_key":"page-a","legacy_rendered_prompt":"...","page_local":"..."},
+    {"case_key":"page-b","legacy_rendered_prompt":"...","page_local":"..."}
+  ]
 }
 ```
+
+响应包含输入指纹、模型、时间窗、价格版本/币种、总调用数、逐 case/轮次的 prefix hash、cache token、命中状态、TTFT、总延迟和费用，以及变体聚合。provider 未报告 cache 时 `conclusion=inconclusive`，不会用延迟推断命中。
+
+## 模型调用台账
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| GET | `/model-calls/summary` | 调用、错误、token、已知 cache 命中率、P95、分币种成本、by-model |
+| GET | `/model-calls/timeseries?bucket=hour\|day` | DB 聚合时间序列 |
+| GET | `/model-calls` | payload-free 原始调用分页 |
+| GET | `/model-calls/recorder` | 异步 recorder queue/drop/error 健康 |
+
+通用过滤参数为 `start_time/end_time`（RFC3339）、`model`、`provider`、`purpose`、`status`、`cache_status`、`run_id`、`request_id`、`limit/offset`。cache 命中率只使用 provider 明确报告的 `hit/miss`；`unsupported/unreported` 不进入分母。多币种 summary 的标量 cost 为 `null`，使用 `cost_by_currency_nanos`。
+
+## 价格版本
+
+`POST /model-prices` 发布当前生效的 append-only 版本，`GET /model-prices?model_id=…` 列出历史版本：
+
+```json
+{
+  "model_id":"model-id",
+  "version":"vendor-2026-08-22",
+  "currency":"USD",
+  "rates":[
+    {"meter":"input_uncached_token","unit_nanos":100000000,"per_units":1000000},
+    {"meter":"output_token","unit_nanos":400000000,"per_units":1000000}
+  ]
+}
+```
+
+meter 支持 `request`、`input_uncached_token`、`output_token`、`cache_read_token`、`cache_write_token`、`embedding_input_token`、`rerank_item`、`image`、`audio_second`。金额是基于调用时快照的估算，不是 provider 账单。
+
+## Legacy 兼容
+
+`POST /evaluation` 和 `GET /evaluation?task_id=…` 保留旧 Parquet 数据集及旧响应形状，但执行已适配到 durable run/queue/repository，不再使用进程内任务 map。新客户端应使用 `/runs`。

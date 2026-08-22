@@ -1,0 +1,38 @@
+version: 1
+name: evalops-smoke-degraded-v1
+dataset:
+  path: dataset.jsonl
+  sha256: 0817447dbbb14ac4d931569108852f8f1b7d821fcc10831e70930eb332c72a55
+  format: jsonl
+knowledgeBase:
+  fixtures: fixtures.jsonl
+  fixtureSha256: d48186c1a287aa5e20509be135f57bfd5420734f5cd453cdda06380e64759441
+  embeddingRef: REPLACE_WITH_EMBEDDING_MODEL_ID
+  chunking:
+    size: 512
+    overlap: 64
+    strategy: recursive
+    separators: ["\n\n", "\n", ". "]
+retrieval:
+  topK: 1
+  vectorThreshold: 0.99
+  keyword: false
+  keywordThreshold: 0.99
+  rerank: false
+generation:
+  modelRef: REPLACE_WITH_CHAT_MODEL_ID
+  temperature: 0
+  seed: 2026
+  maxTokens: 512
+  promptVersion: rag-default-v1
+metrics: [hit_rate, recall, mrr, ndcg10, context_coverage, bleu1, rouge1, total_latency_ms]
+thresholds:
+  hit_rate: {min: 0.66, comparator: higher_is_better}
+  mrr: {min: 0.50, maxRegression: 0.05, comparator: higher_is_better}
+  total_latency_ms: {maxRegression: 0.20, comparator: lower_is_better}
+compare:
+  bootstrapSamples: 10000
+  confidenceLevel: 0.95
+  minPairedCases: 3
+  failOnInconclusive: false
+seed: 2026

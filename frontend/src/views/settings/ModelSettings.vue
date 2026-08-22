@@ -7,7 +7,7 @@
           <p class="section-description">{{ $t('modelSettings.description') }}</p>
         </div>
         <t-button
-          v-if="authStore.hasRole('admin')"
+          v-if="settingsView === 'catalog' && authStore.hasRole('admin')"
           type="button"
           theme="primary"
           variant="text"
@@ -20,7 +20,7 @@
         </t-button>
       </div>
 
-      <div class="builtin-models-hint" role="note">
+      <div v-if="settingsView === 'catalog'" class="builtin-models-hint" role="note">
         <p class="builtin-hint-label">{{ $t('modelSettings.builtinModels.title') }}</p>
         <p class="builtin-hint-text">
           {{ $t(authStore.isSystemAdmin
@@ -35,6 +35,12 @@
       </div>
     </div>
 
+    <t-tabs v-model="settingsView" class="model-view-tabs">
+      <t-tab-panel value="catalog" :label="$t('evalOps.ledger.catalogTab')" />
+      <t-tab-panel value="usage" :label="$t('evalOps.ledger.usageTab')" />
+    </t-tabs>
+
+    <template v-if="settingsView === 'catalog'">
     <t-tabs v-model="activeTypeFilter" class="model-type-tabs" data-guide="settings-models">
       <t-tab-panel value="all" :label="`${$t('common.all')}(${allLegacyModels.length})`" />
       <t-tab-panel value="chat" :label="`${$t('modelSettings.typeShort.chat')}(${countByType('chat')})`" />
@@ -136,17 +142,23 @@
     <ModelEditorDialog v-model:visible="showDialog" :model-type="currentModelType" :model-data="editingModel"
       @confirm="handleModelSave" />
     <ModelDebugDrawer v-model:visible="showDebugDrawer" :models="allModels" />
+    </template>
+
+    <ModelUsageDashboard v-else :models="allModels" />
 
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import type { LocationQueryRaw } from 'vue-router'
 import { MessagePlugin } from 'tdesign-vue-next'
 import { AddIcon, PlayCircleIcon } from 'tdesign-icons-vue-next'
 import { useI18n } from 'vue-i18n'
 import ModelEditorDialog from '@/components/ModelEditorDialog.vue'
 import ModelDebugDrawer from '@/components/ModelDebugDrawer.vue'
+import ModelUsageDashboard from './model/ModelUsageDashboard.vue'
 import { listModels, createModel, updateModel as updateModelAPI, deleteModel as deleteModelAPI, type ModelConfig } from '@/api/model'
 import { useAuthStore } from '@/stores/auth'
 import { useUIStore } from '@/stores/ui'
@@ -154,8 +166,11 @@ import { useUIStore } from '@/stores/ui'
 const { t, te } = useI18n()
 const authStore = useAuthStore()
 const uiStore = useUIStore()
+const route = useRoute()
+const router = useRouter()
 type ModelType = 'chat' | 'embedding' | 'rerank' | 'vllm' | 'asr'
 type FilterType = 'all' | ModelType
+type SettingsView = 'catalog' | 'usage'
 
 const showDialog = ref(false)
 const showDebugDrawer = ref(false)
@@ -163,17 +178,45 @@ const currentModelType = ref<ModelType>('chat')
 const editingModel = ref<any>(null)
 const loading = ref(true)
 const activeTypeFilter = ref<FilterType>('all')
+const settingsView = ref<SettingsView>(
+  route.query.view === 'usage' || uiStore.settingsInitialSubSection === 'usage'
+    ? 'usage'
+    : 'catalog',
+)
 
 const MODEL_TAB_TYPES: FilterType[] = ['chat', 'embedding', 'rerank', 'vllm', 'asr']
 watch(
   () => uiStore.settingsInitialSubSection,
   (sub) => {
+    if (sub === 'usage') {
+      settingsView.value = 'usage'
+      return
+    }
     if (sub && MODEL_TAB_TYPES.includes(sub as FilterType)) {
+      settingsView.value = 'catalog'
       activeTypeFilter.value = sub as FilterType
     }
   },
   { immediate: true },
 )
+
+watch(
+  () => route.query.view,
+  (view) => {
+    settingsView.value = view === 'usage' ? 'usage' : 'catalog'
+  },
+)
+
+watch(settingsView, (view) => {
+  if (route.path !== '/platform/settings') return
+  const query: LocationQueryRaw = { ...route.query, section: 'models' }
+  if (view === 'usage') {
+    query.view = 'usage'
+  } else {
+    delete query.view
+  }
+  void router.replace({ path: route.path, query })
+})
 
 // 模型列表数据
 const allModels = ref<ModelConfig[]>([])
@@ -697,6 +740,14 @@ onMounted(() => {
 
 .model-list-loading {
   min-height: 120px;
+}
+
+.model-view-tabs {
+  margin-bottom: 20px;
+
+  :deep(.t-tabs__content) {
+    display: none;
+  }
 }
 
 .model-type-tabs {

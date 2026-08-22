@@ -60,6 +60,8 @@ func ConfigFromModel(m *types.Model) *Config {
 // NewASR creates an ASR instance based on the provided configuration.
 // All ASR vendors use the OpenAI-compatible /v1/audio/transcriptions API.
 func NewASR(config *Config) (ASR, error) {
-	a, err := NewOpenAIASR(config)
-	return wrapASRLangfuse(a, err)
+	concrete, err := NewOpenAIASR(config)
+	var a ASR = concrete
+	a, err = wrapASRLangfuse(a, err)
+	return wrapASRLedger(a, config, err)
 }

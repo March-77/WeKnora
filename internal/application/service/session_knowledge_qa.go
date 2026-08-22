@@ -9,6 +9,7 @@ import (
 	"github.com/Tencent/WeKnora/internal/agent/tools"
 	chatpipeline "github.com/Tencent/WeKnora/internal/application/service/chat_pipeline"
 	"github.com/Tencent/WeKnora/internal/common"
+	"github.com/Tencent/WeKnora/internal/evalops"
 	"github.com/Tencent/WeKnora/internal/event"
 	"github.com/Tencent/WeKnora/internal/logger"
 	"github.com/Tencent/WeKnora/internal/modelcontext"
@@ -752,6 +753,7 @@ func (s *sessionService) KnowledgeQAByEvent(ctx context.Context,
 				"duration_ms": stageDuration.Milliseconds(),
 			}, nil, spanErr)
 		}
+		evalops.ObserveStage(stageCtx, evalops.StageObservation{Name: string(eventType), StartedAt: stageStart, Duration: stageDuration, Err: spanErr})
 
 		// If the user stopped generation, the context is cancelled. A cancelled
 		// retrieval stage surfaces as ErrSearchNothing (the search goroutines

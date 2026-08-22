@@ -139,6 +139,30 @@ const router = createRouter({
           meta: { requiresInit: true, requiresAuth: true, requiredCapability: 'agents' }
         },
         {
+          path: "evaluations",
+          name: "evaluationRuns",
+          component: () => import("../views/evaluation/EvaluationRuns.vue"),
+          meta: { requiresInit: true, requiresAuth: true }
+        },
+        {
+          path: "evaluations/compare",
+          name: "evaluationCompare",
+          component: () => import("../views/evaluation/EvaluationCompare.vue"),
+          meta: { requiresInit: true, requiresAuth: true }
+        },
+        {
+          path: "evaluations/:runId/cases/:caseId",
+          name: "evaluationCaseDetail",
+          component: () => import("../views/evaluation/EvaluationCaseDetail.vue"),
+          meta: { requiresInit: true, requiresAuth: true }
+        },
+        {
+          path: "evaluations/:runId",
+          name: "evaluationRunDetail",
+          component: () => import("../views/evaluation/EvaluationRunDetail.vue"),
+          meta: { requiresInit: true, requiresAuth: true }
+        },
+        {
           path: "integrations",
           redirect: (to) => ({
             path: "/platform/settings",
@@ -203,12 +227,26 @@ const router = createRouter({
       ],
     },
     // Dev-only markdown rendering test page
-    ...(import.meta.env.DEV ? [{
-      path: '/platform/dev/markdown',
-      name: 'markdownTest',
-      component: () => import('../views/dev/MarkdownTestPage.vue'),
-      meta: { requiresAuth: false, requiresInit: false }
-    }] : []),
+    ...(import.meta.env.DEV ? [
+      {
+        path: '/platform/dev/markdown',
+        name: 'markdownTest',
+        component: () => import('../views/dev/MarkdownTestPage.vue'),
+        meta: { requiresAuth: false, requiresInit: false },
+      },
+      {
+        path: '/platform/dev/evalops-runs',
+        name: 'evalopsRunsPreview',
+        component: () => import('../views/evaluation/EvaluationRuns.vue'),
+        meta: { requiresAuth: false, requiresInit: false },
+      },
+      {
+        path: '/platform/dev/evalops-model-usage',
+        name: 'evalopsModelUsagePreview',
+        component: () => import('../views/settings/model/ModelUsageDashboard.vue'),
+        meta: { requiresAuth: false, requiresInit: false },
+      },
+    ] : []),
   ],
 });
 

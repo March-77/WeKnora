@@ -22,24 +22,25 @@ var dryRunExpectation = map[string]bool{
 	// --- mutations: MUST have --dry-run ---
 	"kb create": true, "kb update": true, "kb delete": true, "kb pin": true, "kb unpin": true,
 	"kb config set": true, // binds models to a KB (state change)
-	"model create": true, "model update": true, "model delete": true,
+	"model create":  true, "model update": true, "model delete": true,
 	"doc create": true, "doc upload": true, "doc fetch": true, "doc delete": true,
-	"doc reparse": true, // re-triggers server-side parsing (a state change)
-	"doc update":  true, // edits title/description server-side
+	"doc reparse":  true, // re-triggers server-side parsing (a state change)
+	"doc update":   true, // edits title/description server-side
 	"chunk delete": true, "message delete": true,
 	"session delete": true, "session stop": true, "session tool-approval resolve": true,
 	"agent create": true, "agent update": true, "agent delete": true,
 	"profile add": true, "profile use": true, "profile remove": true,
 	"skills install": true, // writes skill files to a local dir (state change)
-	"auth logout": true, "auth refresh": true,
+	"auth logout":    true, "auth refresh": true,
 	"link": true, "unlink": true,
-	"api": true, // passthrough: dry-run previews write methods, rejected on GET
+	"api":      true, // passthrough: dry-run previews write methods, rejected on GET
+	"eval run": true, "eval cancel": true,
 
 	// --- exempt: no state change to preview ---
 	// reads
 	"kb list": false, "kb view": false, "kb status": false, "kb check": false,
 	"kb config": false, // read-only inspection of a KB's model config
-	"doc list": false, "doc view": false, "doc download": false,
+	"doc list":  false, "doc view": false, "doc download": false,
 	"doc wait":   false, // polling read, no mutation
 	"chunk list": false, "chunk view": false,
 	"message list": false, "message search": false,
@@ -52,7 +53,11 @@ var dryRunExpectation = map[string]bool{
 	"skills list":  false, // read-only: lists the embedded skills
 	// read-only inspection of the resolved config; no mutation, no network.
 	"config view": false,
-	"doctor":      false, "version": false,
+	"eval list":   false, "eval view": false, "eval compare": false, "eval gate": false,
+	// Live experiment stream: explicit request file fixes the call count; a
+	// no-provider dry-run would not validate cache accounting or TTFT.
+	"eval wiki-cache-ab": false,
+	"doctor":             false, "version": false,
 	// generate / stream ops — the session-creation side effect is incidental,
 	// not a CRUD write; a no-SDK-call preview would be meaningless.
 	"chat": false, "session ask": false, "session resume": false,

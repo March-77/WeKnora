@@ -71,7 +71,7 @@
             <div class="settings-content">
               <div class="content-wrapper" :class="{
                 'content-wrapper--wide': currentSection === 'members',
-                'content-wrapper--full': SYSTEM_ADMIN_SECTIONS.has(currentSection) || isIntegrationSection(currentSection),
+                'content-wrapper--full': currentSection === 'models' || SYSTEM_ADMIN_SECTIONS.has(currentSection) || isIntegrationSection(currentSection),
               }">
                 <!-- 角色不允许访问当前 section（deep-link 进来 / 跨空间切换后角色降级）—— 优先于具体 section 渲染。
                      正常导航走 navItems filter 不会到这里，但 watch(navItems) 的 fallback 会在角色降级
@@ -469,9 +469,10 @@ const handleNavClick = (item: any) => {
         tab: integrationTabFromSection(item.key),
       },
     })
-  } else if (route.path === '/platform/settings' && SYSTEM_ADMIN_SECTIONS.has(item.key)) {
+  } else if (route.path === '/platform/settings' && (item.key === 'models' || SYSTEM_ADMIN_SECTIONS.has(item.key))) {
     const query = { ...route.query }
     delete query.tab
+    if (item.key !== 'models') delete query.view
     router.replace({
       path: '/platform/settings',
       query: { ...query, section: item.key },
