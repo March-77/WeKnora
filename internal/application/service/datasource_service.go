@@ -608,6 +608,10 @@ func (s *DataSourceService) ProcessSync(ctx context.Context, task *asynq.Task) e
 		}
 		return nil
 	}
+	// Connector resolution may be tenant-scoped (KnoraPlug runs one isolated
+	// runtime per tenant). Asynq contexts do not carry request middleware values,
+	// so restore the durable tenant id before any connector RPC.
+	ctx = context.WithValue(ctx, types.TenantIDContextKey, ds.TenantID)
 
 	// Get sync log
 	syncLog, err := s.syncLogRepo.FindByID(ctx, payload.SyncLogID)
@@ -987,6 +991,7 @@ type streamSyncHandler struct {
 	tagIDs  []string
 	result  *types.SyncResult
 	syncLog *types.SyncLog
+	strict  bool
 }
 
 // Emit ingests one streamed item. A canceled context aborts the stream so the
@@ -998,7 +1003,11 @@ func (h *streamSyncHandler) Emit(ctx context.Context, item types.FetchedItem) er
 		return err
 	}
 	h.result.Total++
+	failedBefore := h.result.Failed
 	h.svc.applyFetchedItem(withKBActivitySuppressed(ctx), h.ds, &item, h.tagIDs, h.result)
+	if h.strict && h.result.Failed > failedBefore {
+		return fmt.Errorf("strict streaming ingest failed for external_id %q", item.ExternalID)
+	}
 	return nil
 }
 
@@ -1054,6 +1063,11 @@ func (s *DataSourceService) processSyncStreaming(
 	autoTagIDs := s.resolveAutoTagIDs(ctx, ds)
 
 	forceFull := payload.ForceFull || ds.SyncMode == types.SyncModeFull
+	requestedMode := datasource.RequestedSyncModeIncremental
+	if forceFull {
+		requestedMode = datasource.RequestedSyncModeFull
+	}
+	ctx = datasource.WithRequestedSyncMode(ctx, requestedMode)
 	attempt, _ := asynq.GetRetryCount(ctx)
 	startCursor, err := streamStartCursor(ds, forceFull, attempt)
 	if err != nil {
@@ -1064,7 +1078,13 @@ func (s *DataSourceService) processSyncStreaming(
 	}
 
 	result := &types.SyncResult{}
-	handler := &streamSyncHandler{svc: s, ds: ds, tagIDs: autoTagIDs, result: result, syncLog: syncLog}
+	strict := false
+	if atomicConnector, ok := sc.(datasource.AtomicCheckpointConnector); ok {
+		strict = atomicConnector.RequiresAtomicCheckpoints()
+	}
+	handler := &streamSyncHandler{
+		svc: s, ds: ds, tagIDs: autoTagIDs, result: result, syncLog: syncLog, strict: strict,
+	}
 
 	nextCursor, fetchErr := sc.FetchStream(ctx, config, startCursor, handler)
 	if fetchErr != nil {

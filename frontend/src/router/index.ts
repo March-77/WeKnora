@@ -200,6 +200,12 @@ const router = createRouter({
           redirect: { path: "/platform/settings", query: { section: "runtime-queues" } },
           meta: { requiresInit: true, requiresAuth: true, requiresSystemAdmin: true },
         },
+		{
+		  path: "system/plugins",
+		  name: "systemPlugins",
+		  redirect: { path: "/platform/settings", query: { section: "plugins" } },
+		  meta: { requiresInit: true, requiresAuth: true, requiresSystemAdmin: true, requiredCapability: 'settings.plugins' },
+		},
       ],
     },
     // Dev-only markdown rendering test page

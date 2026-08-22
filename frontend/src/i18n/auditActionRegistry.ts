@@ -42,6 +42,14 @@ export const SYSTEM_GLOBAL_AUDIT_ACTIONS = [
   'system.queue_task_run_now',
   'system.queue_task_cancelled',
   'system.queue_archived_purged',
+  'plugin.catalog_installed',
+  'plugin.instance_installed',
+  'plugin.started',
+  'plugin.stopped',
+  'plugin.upgraded',
+  'plugin.rolled_back',
+  'plugin.config_updated',
+  'plugin.removed',
 ] as const
 
 /** Knowledge-base activity feed (KB settings → activity). */

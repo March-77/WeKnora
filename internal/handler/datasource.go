@@ -16,6 +16,13 @@ import (
 type DataSourceHandler struct {
 	service   interfaces.DataSourceService
 	kbService interfaces.KnowledgeBaseService
+	registry  *datasource.ConnectorRegistry
+}
+
+// BindConnectorRegistry switches connector discovery from the legacy static
+// metadata map to the live registry, including healthy KnoraPlug adapters.
+func (h *DataSourceHandler) BindConnectorRegistry(registry *datasource.ConnectorRegistry) {
+	h.registry = registry
 }
 
 // NewDataSourceHandler creates a new data source handler
@@ -608,5 +615,8 @@ func (h *DataSourceHandler) GetSyncLog(c *gin.Context) {
 // @Router /datasource/types [get]
 func (h *DataSourceHandler) GetAvailableConnectors(c *gin.Context) {
 	connectors := datasource.ListAvailableConnectors()
+	if h.registry != nil {
+		connectors = h.registry.ListMetadata()
+	}
 	c.JSON(http.StatusOK, connectors)
 }

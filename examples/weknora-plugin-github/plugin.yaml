@@ -1,0 +1,35 @@
+apiVersion: weknora.io/plugin/v1alpha1
+kind: DatasourcePlugin
+metadata:
+  id: io.weknora.github
+  name: GitHub Repository
+  version: 1.0.0
+  description: Incrementally syncs GitHub repository blobs by immutable Git object SHA.
+spec:
+  protocol: grpc
+  # Release automation replaces this example digest with the pushed image's
+  # immutable sha256 digest before installation.
+  image: ghcr.io/tencent/weknora-plugin-github@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  entrypoint: /weknora-plugin-github
+  connector:
+    type: github_plugin
+    authType: token
+    capabilities: [incremental, deletion_sync]
+  compatibility:
+    weknora: ">=0.1.0 <2.0.0"
+  permissions:
+    network:
+      mode: allowlist
+      hosts: [api.github.com]
+    filesystem:
+      read: [/workspace/state]
+      write: [/workspace/state]
+    secrets: [token]
+  resources:
+    cpu: "0.5"
+    memory: 256MiB
+    timeout: 5m
+    pids: 64
+    outputBytes: 16777216
+  configSchema: config.schema.json
+  capabilities: [incremental, deletion_sync]

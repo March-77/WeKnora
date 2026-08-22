@@ -2,6 +2,10 @@ package datasource
 
 import (
 	"context"
+	"encoding/json"
+	"sort"
+	"strings"
+	"sync"
 
 	"github.com/Tencent/WeKnora/internal/types"
 )
@@ -93,32 +97,121 @@ type StreamingConnector interface {
 	) (*types.SyncCursor, error)
 }
 
-// ConnectorRegistry manages the registration and lookup of available connectors
-type ConnectorRegistry struct {
-	connectors map[string]Connector
+// ConnectorResolver is the smallest dependency needed by services that dispatch
+// work to a connector. Keeping this contract separate from ConnectorRegistry
+// allows dynamically managed connectors to provide their own resolution layer
+// without coupling application services to a concrete registry implementation.
+type ConnectorResolver interface {
+	Get(connectorType string) (Connector, error)
 }
+
+// ConnectorRegistry manages the registration and lookup of available connectors
+// and their presentation metadata. All returned collection and metadata values
+// are snapshots: callers may sort or mutate them without affecting the registry.
+type ConnectorRegistry struct {
+	mu         sync.RWMutex
+	connectors map[string]Connector
+	metadata   map[string]ConnectorMetadata
+}
+
+var _ ConnectorResolver = (*ConnectorRegistry)(nil)
 
 // NewConnectorRegistry creates a new connector registry
 func NewConnectorRegistry() *ConnectorRegistry {
 	return &ConnectorRegistry{
 		connectors: make(map[string]Connector),
+		metadata:   make(map[string]ConnectorMetadata),
 	}
 }
 
-// Register registers a connector with the registry
+// Register registers a connector with the registry. A connector type has a
+// single owner: callers must explicitly unregister it before registering a new
+// implementation. Built-in metadata is copied into the registry when present.
 func (r *ConnectorRegistry) Register(connector Connector) error {
-	if connector == nil {
-		return ErrConnectorNil
+	connectorType, err := validateConnector(connector)
+	if err != nil {
+		return err
 	}
-	if connector.Type() == "" {
-		return ErrConnectorTypeEmpty
+
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.ensureInitializedLocked()
+	if _, exists := r.connectors[connectorType]; exists {
+		return ErrConnectorAlreadyRegistered
 	}
-	r.connectors[connector.Type()] = connector
+
+	r.connectors[connectorType] = connector
+	if meta, ok := ConnectorMetadataRegistry[connectorType]; ok {
+		meta.Available = true
+		r.metadata[connectorType] = cloneConnectorMetadata(meta)
+	}
 	return nil
 }
 
-// Get retrieves a connector by type
+// RegisterWithMetadata atomically registers a connector and its metadata. This
+// is the preferred path for dynamically discovered connectors because readers
+// can never observe a connector without its catalog entry.
+func (r *ConnectorRegistry) RegisterWithMetadata(connector Connector, metadata ConnectorMetadata) error {
+	connectorType, err := validateConnector(connector)
+	if err != nil {
+		return err
+	}
+	if err := validateConnectorMetadata(metadata, connectorType); err != nil {
+		return err
+	}
+
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.ensureInitializedLocked()
+	if _, exists := r.connectors[connectorType]; exists {
+		return ErrConnectorAlreadyRegistered
+	}
+
+	r.connectors[connectorType] = connector
+	metadata.Available = true
+	r.metadata[connectorType] = cloneConnectorMetadata(metadata)
+	return nil
+}
+
+// RegisterMetadata atomically installs or replaces metadata for an existing
+// connector. Replacing metadata is intentional: a healthy dynamic plugin may
+// publish updated display information without replacing its connector adapter.
+func (r *ConnectorRegistry) RegisterMetadata(metadata ConnectorMetadata) error {
+	if err := validateConnectorMetadata(metadata, ""); err != nil {
+		return err
+	}
+
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.ensureInitializedLocked()
+	if _, exists := r.connectors[metadata.Type]; !exists {
+		return ErrConnectorNotFound
+	}
+	metadata.Available = true
+	r.metadata[metadata.Type] = cloneConnectorMetadata(metadata)
+	return nil
+}
+
+// Unregister removes a connector and its dynamic metadata atomically.
+func (r *ConnectorRegistry) Unregister(connectorType string) error {
+	if strings.TrimSpace(connectorType) == "" {
+		return ErrConnectorTypeEmpty
+	}
+
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if _, exists := r.connectors[connectorType]; !exists {
+		return ErrConnectorNotFound
+	}
+	delete(r.connectors, connectorType)
+	delete(r.metadata, connectorType)
+	return nil
+}
+
+// Get retrieves a connector by type.
 func (r *ConnectorRegistry) Get(connectorType string) (Connector, error) {
+	r.mu.RLock()
+	defer r.mu.RUnlock()
 	connector, exists := r.connectors[connectorType]
 	if !exists {
 		return nil, ErrConnectorNotFound
@@ -126,28 +219,109 @@ func (r *ConnectorRegistry) Get(connectorType string) (Connector, error) {
 	return connector, nil
 }
 
-// List returns all registered connector types
+// List returns a deterministic snapshot of all registered connector types.
 func (r *ConnectorRegistry) List() []string {
+	r.mu.RLock()
 	types := make([]string, 0, len(r.connectors))
 	for t := range r.connectors {
 		types = append(types, t)
 	}
+	r.mu.RUnlock()
+
+	sort.Strings(types)
 	return types
+}
+
+// GetMetadata returns a detached snapshot of a connector's registered metadata.
+func (r *ConnectorRegistry) GetMetadata(connectorType string) (ConnectorMetadata, error) {
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+	metadata, exists := r.metadata[connectorType]
+	if !exists {
+		return ConnectorMetadata{}, ErrConnectorMetadataNotFound
+	}
+	return cloneConnectorMetadata(metadata), nil
+}
+
+// ListMetadata returns registered metadata ordered by priority and then type.
+// Metadata-less connectors are intentionally omitted until they publish an
+// entry, while Register automatically seeds metadata for known built-ins.
+func (r *ConnectorRegistry) ListMetadata() []ConnectorMetadata {
+	r.mu.RLock()
+	metadata := make([]ConnectorMetadata, 0, len(r.metadata))
+	for _, meta := range r.metadata {
+		metadata = append(metadata, cloneConnectorMetadata(meta))
+	}
+	r.mu.RUnlock()
+
+	sortConnectorMetadata(metadata)
+	return metadata
+}
+
+func (r *ConnectorRegistry) ensureInitializedLocked() {
+	if r.connectors == nil {
+		r.connectors = make(map[string]Connector)
+	}
+	if r.metadata == nil {
+		r.metadata = make(map[string]ConnectorMetadata)
+	}
+}
+
+func validateConnector(connector Connector) (string, error) {
+	if connector == nil {
+		return "", ErrConnectorNil
+	}
+	connectorType := connector.Type()
+	if strings.TrimSpace(connectorType) == "" {
+		return "", ErrConnectorTypeEmpty
+	}
+	return connectorType, nil
+}
+
+func validateConnectorMetadata(metadata ConnectorMetadata, connectorType string) error {
+	if strings.TrimSpace(metadata.Type) == "" {
+		return ErrConnectorMetadataTypeEmpty
+	}
+	if connectorType != "" && metadata.Type != connectorType {
+		return ErrConnectorMetadataTypeMismatch
+	}
+	return nil
+}
+
+func cloneConnectorMetadata(metadata ConnectorMetadata) ConnectorMetadata {
+	metadata.Capabilities = append([]string(nil), metadata.Capabilities...)
+	metadata.SecretFields = append([]string(nil), metadata.SecretFields...)
+	metadata.ConfigSchema = append(json.RawMessage(nil), metadata.ConfigSchema...)
+	return metadata
+}
+
+func sortConnectorMetadata(metadata []ConnectorMetadata) {
+	sort.Slice(metadata, func(i, j int) bool {
+		if metadata[i].Priority != metadata[j].Priority {
+			return metadata[i].Priority < metadata[j].Priority
+		}
+		return metadata[i].Type < metadata[j].Type
+	})
 }
 
 // ConnectorMetadata provides metadata about available connectors
 type ConnectorMetadata struct {
-	Type         string   `json:"type"`
-	Name         string   `json:"name"`
-	Description  string   `json:"description"`
-	Icon         string   `json:"icon,omitempty"`
-	Priority     int      `json:"priority"`     // Priority order for UI display (lower = higher priority)
-	AuthType     string   `json:"auth_type"`    // "oauth2", "api_key", "token", etc.
-	Capabilities []string `json:"capabilities"` // "incremental", "webhook", "deletion_sync", etc.
+	Type         string          `json:"type"`
+	Name         string          `json:"name"`
+	Description  string          `json:"description"`
+	Icon         string          `json:"icon,omitempty"`
+	Priority     int             `json:"priority"`     // Priority order for UI display (lower = higher priority)
+	AuthType     string          `json:"auth_type"`    // "oauth2", "api_key", "token", etc.
+	Capabilities []string        `json:"capabilities"` // "incremental", "webhook", "deletion_sync", etc.
+	Available    bool            `json:"available"`
+	ConfigSchema json.RawMessage `json:"config_schema,omitempty"`
+	SecretFields []string        `json:"secret_fields,omitempty"`
 }
 
-// GetConnectorMetadata returns metadata for all available connectors
-// This is used by the frontend to display connector options
+// ConnectorMetadataRegistry is the legacy catalog for built-in and planned
+// connectors. It remains exported for source compatibility; treat it as
+// read-only after process initialization. Runtime extensions should use the
+// concurrency-safe ConnectorRegistry metadata methods instead.
 var ConnectorMetadataRegistry = map[string]ConnectorMetadata{
 	types.ConnectorTypeFeishu: {
 		Type:         types.ConnectorTypeFeishu,
@@ -287,24 +461,16 @@ var ConnectorMetadataRegistry = map[string]ConnectorMetadata{
 	},
 }
 
-// ListAvailableConnectors returns all available connector metadata
-// sorted by priority
+// ListAvailableConnectors returns a detached snapshot of the legacy built-in
+// catalog, sorted deterministically by priority and then type. New code that
+// needs the currently registered runtime catalog should use
+// ConnectorRegistry.ListMetadata.
 func ListAvailableConnectors() []ConnectorMetadata {
 	metadata := make([]ConnectorMetadata, 0, len(ConnectorMetadataRegistry))
 	for _, meta := range ConnectorMetadataRegistry {
-		metadata = append(metadata, meta)
+		meta.Available = true
+		metadata = append(metadata, cloneConnectorMetadata(meta))
 	}
-
-	// Sort by priority (insertion sort for simplicity)
-	for i := 1; i < len(metadata); i++ {
-		key := metadata[i]
-		j := i - 1
-		for j >= 0 && metadata[j].Priority > key.Priority {
-			metadata[j+1] = metadata[j]
-			j--
-		}
-		metadata[j+1] = key
-	}
-
+	sortConnectorMetadata(metadata)
 	return metadata
 }

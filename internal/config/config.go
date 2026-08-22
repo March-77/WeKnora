@@ -23,6 +23,7 @@ type Config struct {
 	Tenant          *TenantConfig          `yaml:"tenant"           json:"tenant"`
 	Auth            *AuthConfig            `yaml:"auth"             json:"auth"`
 	Audit           *AuditConfig           `yaml:"audit"            json:"audit"`
+	Extensions      *ExtensionConfig       `yaml:"extensions"       json:"extensions"`
 	OIDCAuth        *OIDCAuthConfig        `yaml:"oidc_auth"        json:"oidc_auth"`
 	Models          []ModelConfig          `yaml:"models"           json:"models"`
 	VectorDatabase  *VectorDatabaseConfig  `yaml:"vector_database"  json:"vector_database"`
@@ -39,6 +40,30 @@ type Config struct {
 	// against window.location.origin — fine for typical single-origin
 	// deployments. Sourced from FRONTEND_BASE_URL env at startup.
 	FrontendBaseURL string `yaml:"frontend_base_url" json:"frontend_base_url"`
+}
+
+// ExtensionConfig configures KnoraPlug's trusted control plane. The Docker
+// daemon (or a future narrow runner sidecar) is available only to WeKnora;
+// plugin containers never receive the daemon socket or repository mounts.
+type ExtensionConfig struct {
+	Enabled            bool          `yaml:"enabled"              json:"enabled"`
+	Runtime            string        `yaml:"runtime"              json:"runtime"`
+	DockerBinary       string        `yaml:"docker_binary"        json:"docker_binary"`
+	EgressProxyImage   string        `yaml:"egress_proxy_image"   json:"egress_proxy_image"`
+	StateDir           string        `yaml:"state_dir"            json:"state_dir"`
+	RuntimeDir         string        `yaml:"runtime_dir"          json:"runtime_dir"`
+	NodeID             string        `yaml:"node_id"              json:"node_id"`
+	PullImages         bool          `yaml:"pull_images"          json:"pull_images"`
+	SocketReadyTimeout time.Duration `yaml:"socket_ready_timeout" json:"socket_ready_timeout"`
+	StopTimeout        time.Duration `yaml:"stop_timeout"         json:"stop_timeout"`
+	SecretTTL          time.Duration `yaml:"secret_ttl"           json:"secret_ttl"`
+	CallTimeout        time.Duration `yaml:"call_timeout"         json:"call_timeout"`
+	DrainTimeout       time.Duration `yaml:"drain_timeout"        json:"drain_timeout"`
+	MaxCPU             float64       `yaml:"max_cpu"              json:"max_cpu"`
+	MaxMemoryBytes     int64         `yaml:"max_memory_bytes"     json:"max_memory_bytes"`
+	MaxTimeout         time.Duration `yaml:"max_timeout"          json:"max_timeout"`
+	MaxPIDs            int           `yaml:"max_pids"             json:"max_pids"`
+	MaxOutputBytes     int64         `yaml:"max_output_bytes"     json:"max_output_bytes"`
 }
 
 // AgentConfig represents the global agent settings.
@@ -582,6 +607,7 @@ func LoadConfig() (*Config, error) {
 	applyKnowledgeBaseEnvOverrides(&cfg)
 	applyAuthAndTenantDefaults(&cfg)
 	applyAuditDefaults(&cfg)
+	applyExtensionDefaults(&cfg)
 
 	if err := ValidateConfig(&cfg); err != nil {
 		return nil, err
@@ -644,6 +670,16 @@ func ValidateConfig(cfg *Config) error {
 			cfg.Audit.RetentionDays))
 	}
 
+	if cfg.Extensions != nil {
+		if cfg.Extensions.Runtime != "docker" {
+			errs = append(errs, fmt.Sprintf("extensions.runtime must be %q, got %q", "docker", cfg.Extensions.Runtime))
+		}
+		if cfg.Extensions.MaxCPU <= 0 || cfg.Extensions.MaxMemoryBytes <= 0 || cfg.Extensions.MaxTimeout <= 0 ||
+			cfg.Extensions.MaxPIDs <= 0 || cfg.Extensions.MaxOutputBytes <= 0 {
+			errs = append(errs, "extensions resource ceilings must all be positive")
+		}
+	}
+
 	if cfg.Conversation != nil {
 		if cfg.Conversation.EmbeddingTopK < 0 {
 			errs = append(errs, "conversation.embedding_top_k must be >= 0")
@@ -681,6 +717,75 @@ func ValidateConfig(cfg *Config) error {
 		return fmt.Errorf("config validation errors: %s", strings.Join(errs, "; "))
 	}
 	return nil
+}
+
+func applyExtensionDefaults(cfg *Config) {
+	if cfg.Extensions == nil {
+		cfg.Extensions = &ExtensionConfig{}
+	}
+	ext := cfg.Extensions
+	if strings.TrimSpace(ext.Runtime) == "" {
+		ext.Runtime = "docker"
+	}
+	if strings.TrimSpace(ext.DockerBinary) == "" {
+		ext.DockerBinary = "docker"
+	}
+	if strings.TrimSpace(ext.StateDir) == "" {
+		ext.StateDir = filepath.Join("data", "plugins")
+	}
+	if strings.TrimSpace(ext.RuntimeDir) == "" {
+		ext.RuntimeDir = filepath.Join(os.TempDir(), "weknora-plugin-runtime")
+	}
+	if ext.SocketReadyTimeout <= 0 {
+		ext.SocketReadyTimeout = 30 * time.Second
+	}
+	if ext.StopTimeout <= 0 {
+		ext.StopTimeout = 10 * time.Second
+	}
+	if ext.SecretTTL <= 0 {
+		ext.SecretTTL = 2 * time.Minute
+	}
+	if ext.CallTimeout <= 0 {
+		ext.CallTimeout = 30 * time.Second
+	}
+	if ext.DrainTimeout <= 0 {
+		ext.DrainTimeout = 30 * time.Second
+	}
+	if ext.MaxCPU <= 0 {
+		ext.MaxCPU = 2
+	}
+	if ext.MaxMemoryBytes <= 0 {
+		ext.MaxMemoryBytes = 1 << 30
+	}
+	if ext.MaxTimeout <= 0 {
+		ext.MaxTimeout = 10 * time.Minute
+	}
+	if ext.MaxPIDs <= 0 {
+		ext.MaxPIDs = 256
+	}
+	if ext.MaxOutputBytes <= 0 {
+		ext.MaxOutputBytes = 64 << 20
+	}
+	if value := strings.TrimSpace(os.Getenv("WEKNORA_EXTENSIONS_ENABLED")); value != "" {
+		if parsed, err := strconv.ParseBool(value); err == nil {
+			ext.Enabled = parsed
+		}
+	}
+	if value := strings.TrimSpace(os.Getenv("WEKNORA_EXTENSIONS_DOCKER_BINARY")); value != "" {
+		ext.DockerBinary = value
+	}
+	if value := strings.TrimSpace(os.Getenv("WEKNORA_EXTENSIONS_EGRESS_PROXY_IMAGE")); value != "" {
+		ext.EgressProxyImage = value
+	}
+	if value := strings.TrimSpace(os.Getenv("WEKNORA_EXTENSIONS_STATE_DIR")); value != "" {
+		ext.StateDir = value
+	}
+	if value := strings.TrimSpace(os.Getenv("WEKNORA_EXTENSIONS_RUNTIME_DIR")); value != "" {
+		ext.RuntimeDir = value
+	}
+	if value := strings.TrimSpace(os.Getenv("WEKNORA_EXTENSIONS_NODE_ID")); value != "" {
+		ext.NodeID = value
+	}
 }
 
 func applyOIDCEnvOverrides(cfg *Config) {

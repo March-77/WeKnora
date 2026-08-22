@@ -38,4 +38,5 @@ test('only route-backed settings sections require deployment capabilities', () =
   assert.equal(SETTINGS_SECTION_CAPABILITY.storage, 'settings.storage')
   assert.equal(SETTINGS_SECTION_CAPABILITY.parser, undefined)
   assert.equal(SETTINGS_SECTION_CAPABILITY['runtime-queues'], undefined)
+	assert.equal(SETTINGS_SECTION_CAPABILITY.plugins, 'settings.plugins')
 })

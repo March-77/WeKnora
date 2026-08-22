@@ -72,6 +72,9 @@ export interface ConnectorMeta {
   priority: number
   auth_type: string
   capabilities: string[]
+  available: boolean
+  config_schema?: Record<string, unknown>
+  secret_fields?: string[]
 }
 
 export interface Resource {

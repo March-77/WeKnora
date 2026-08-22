@@ -37,7 +37,9 @@ export default {
       settingsManage: '플랫폼 설정을 변경합니다.',
       runtimeRead: '작업 큐와 상세 정보를 조회합니다.',
       runtimeManage: '작업을 재시도, 실행, 취소 또는 삭제합니다.',
-      auditRead: '플랫폼 감사 로그를 조회합니다.'
+      auditRead: '플랫폼 감사 로그를 조회합니다.',
+      pluginsRead: '플러그인 카탈로그, 공간 인스턴스, 상태 및 이벤트 기록을 봅니다.',
+      pluginsManage: '카탈로그를 설치하고 플러그인 인스턴스를 시작, 중지, 업그레이드 또는 롤백합니다.'
     },
     capabilities: {
       tenantsRead: '워크스페이스 조회',
@@ -46,7 +48,9 @@ export default {
       settingsManage: '시스템 설정 관리',
       runtimeRead: '런타임 조회',
       runtimeManage: '런타임 관리',
-      auditRead: '시스템 감사 조회'
+      auditRead: '시스템 감사 조회',
+      pluginsRead: '플러그인 보기',
+      pluginsManage: '플러그인 관리'
     }
   },
   tenantInvitation: {
@@ -2653,7 +2657,15 @@ export default {
           'system.queue_task_deleted': '실패 작업 기록 삭제',
           'system.queue_task_run_now': '큐 작업 즉시 실행',
           'system.queue_task_cancelled': '큐 작업 취소',
-          'system.queue_archived_purged': '실패 작업 모두 지우기'
+          'system.queue_archived_purged': '실패 작업 모두 지우기',
+          'plugin.catalog_installed': '플러그인 카탈로그 설치',
+          'plugin.instance_installed': '플러그인 인스턴스 설치',
+          'plugin.started': '플러그인 시작',
+          'plugin.stopped': '플러그인 중지',
+          'plugin.upgraded': '플러그인 업그레이드',
+          'plugin.rolled_back': '플러그인 롤백',
+          'plugin.config_updated': '플러그인 설정 업데이트',
+          'plugin.removed': '플러그인 제거'
         },
         columns: {
           time: '시간',
@@ -6358,5 +6370,21 @@ export default {
     myChats: '내 대화',
     apiChats: 'API 세션',
     noSessions: '대화가 없습니다'
+  },
+  knoraPlug: {
+    title: 'KnoraPlug 확장', navLabel: '플러그인 관리', description: '이미지 다이제스트가 고정된 프로세스 외부 데이터 소스 플러그인을 설치하고 운영합니다.',
+    refresh: '새로고침', install: '플러그인 설치', disabledTitle: 'KnoraPlug가 비활성화됨', disabledDescription: 'WEKNORA_EXTENSIONS_ENABLED를 활성화하고 신뢰할 수 있는 OCI runner를 구성하세요.',
+    loadFailed: '플러그인을 불러오지 못했습니다', catalogCount: '카탈로그 플러그인', instanceCount: '공간 인스턴스', runningCount: '실행 중', degradedCount: '저하됨',
+    instancesTitle: '플러그인 인스턴스', instancesDescription: '런타임 상태는 공간별로 격리되며 비밀 값은 반환되지 않습니다.', tenantScope: '공간 {id}', empty: '이 공간에 플러그인 인스턴스가 없습니다.',
+    catalogTitle: '설치된 카탈로그', catalogDescription: '시스템 관리자가 등록한 불변 버전 및 이미지 다이제스트입니다.', connector: '커넥터', imageDigest: '이미지 다이제스트',
+    installTitle: 'KnoraPlug 패키지 설치', installWarning: '설치하면 타사 코드가 실행됩니다. 게시자, 권한 및 불변 이미지 다이제스트를 확인하세요.', manifestLabel: 'plugin.yaml', schemaLabel: 'config.schema.json',
+    instanceName: '인스턴스 이름(선택)', instanceNamePlaceholder: '카탈로그 설치 후 현재 공간 인스턴스 생성', tenantId: '공간 ID', instanceConfig: '비민감 런타임 구성(JSON)',
+    manifestRequired: '플러그인 매니페스트를 붙여넣으세요', installSuccess: '플러그인이 설치되었습니다', installFailed: '플러그인 설치 실패', actionSuccess: '플러그인 작업 완료', actionFailed: '플러그인 작업 실패',
+    healthResult: '상태: {state}; 네트워크: {network}', generationPending: '원하는 g{desired}, 관찰된 g{observed}', noUpgrade: '설치된 최신 카탈로그 버전이 없습니다.',
+    stopTitle: '플러그인 런타임을 중지할까요?', stopConfirm: '“{name}”을 중지할까요? 활성 동기화가 종료된 뒤 컨테이너가 종료됩니다.', rollbackTitle: '플러그인을 롤백할까요?', rollbackConfirm: '버전 {revision}을 시작하고 상태 확인 후 트래픽을 전환할까요?',
+    upgradeTitle: '플러그인을 업그레이드할까요?', upgradeConfirm: 'v{version}(버전 {revision})을 시작하고 상태 확인 후 트래픽을 전환할까요?', eventsTitle: '플러그인 이벤트 기록', noEvents: '이벤트가 없습니다.',
+    columns: { plugin: '플러그인', revision: '버전', state: '상태', health: '최근 상태 확인', actions: '작업' },
+    actions: { start: '시작', stop: '중지', health: '상태 확인', upgrade: '업그레이드', rollback: '롤백', events: '이벤트' },
+    states: { installed: '설치됨', starting: '시작 중', running: '실행 중', degraded: '저하됨', stopped: '중지됨' }
   }
 }

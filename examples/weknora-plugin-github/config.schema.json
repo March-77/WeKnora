@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "GitHub datasource configuration",
+  "type": "object",
+  "required": ["type", "settings", "credentials"],
+  "properties": {
+    "type": { "const": "github_plugin" },
+    "resource_ids": {
+      "type": "array",
+      "items": { "type": "string", "maxLength": 512 },
+      "maxItems": 100
+    },
+    "settings": {
+      "type": "object",
+      "required": ["owner", "repository"],
+      "properties": {
+        "owner": { "type": "string", "pattern": "^[A-Za-z0-9_.-]{1,100}$" },
+        "repository": { "type": "string", "pattern": "^[A-Za-z0-9_.-]{1,100}$" },
+        "ref": { "type": "string", "minLength": 1, "maxLength": 255, "default": "HEAD" }
+      },
+      "additionalProperties": false
+    },
+    "credentials": {
+      "type": "object",
+      "required": ["token"],
+      "properties": {
+        "token": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": true
+}

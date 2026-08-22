@@ -3772,7 +3772,15 @@ export default {
           'system.queue_task_deleted': 'Failed task record cleared',
           'system.queue_task_run_now': 'Queue task run now',
           'system.queue_task_cancelled': 'Queue task cancelled',
-          'system.queue_archived_purged': 'All failed tasks cleared'
+          'system.queue_archived_purged': 'All failed tasks cleared',
+          'plugin.catalog_installed': 'Plugin catalog installed',
+          'plugin.instance_installed': 'Plugin instance installed',
+          'plugin.started': 'Plugin started',
+          'plugin.stopped': 'Plugin stopped',
+          'plugin.upgraded': 'Plugin upgraded',
+          'plugin.rolled_back': 'Plugin rolled back',
+          'plugin.config_updated': 'Plugin configuration updated',
+          'plugin.removed': 'Plugin removed'
         },
         outcome: {
           success: 'Success',
@@ -6336,7 +6344,9 @@ export default {
       settingsManage: 'Manage system settings',
       runtimeRead: 'Read runtime',
       runtimeManage: 'Manage runtime',
-      auditRead: 'Read system audit'
+      auditRead: 'Read system audit',
+      pluginsRead: 'Read plugins',
+      pluginsManage: 'Manage plugins'
     },
     capabilityHints: {
       tenantsRead: 'List, search, and inspect every workspace.',
@@ -6345,7 +6355,9 @@ export default {
       settingsManage: 'Update and reset platform runtime settings.',
       runtimeRead: 'Inspect task queues and task details.',
       runtimeManage: 'Retry, run, cancel, or delete runtime tasks.',
-      auditRead: 'Read platform audit events.'
+      auditRead: 'Read platform audit events.',
+      pluginsRead: 'List plugin catalogs, workspace instances, health, and event history.',
+      pluginsManage: 'Install catalogs and start, stop, upgrade, or roll back plugin instances.'
     },
     createdTitle: 'Platform API key created',
     createdDescription: 'Copy and store this key now. The full value will not be shown again.',
@@ -6358,5 +6370,21 @@ export default {
     capabilityRequired: 'Select at least one capability',
     loadFailed: 'Failed to load platform API keys',
     createFailed: 'Failed to create platform API key'
+  },
+  knoraPlug: {
+    title: 'KnoraPlug Extensions', navLabel: 'Plugin Management', description: 'Install and operate digest-pinned process-out datasource plugins.',
+    refresh: 'Refresh', install: 'Install plugin', disabledTitle: 'KnoraPlug is disabled', disabledDescription: 'Enable WEKNORA_EXTENSIONS_ENABLED and configure the trusted OCI runner.',
+    loadFailed: 'Failed to load plugins', catalogCount: 'Catalog plugins', instanceCount: 'Workspace instances', runningCount: 'Running', degradedCount: 'Degraded',
+    instancesTitle: 'Plugin instances', instancesDescription: 'Runtime state is isolated by workspace; secrets are never returned here.', tenantScope: 'Workspace {id}', empty: 'No plugin instance in this workspace.',
+    catalogTitle: 'Installed catalog', catalogDescription: 'Immutable revisions and image digests registered by a SystemAdmin.', connector: 'Connector', imageDigest: 'Image digest',
+    installTitle: 'Install KnoraPlug package', installWarning: 'Installation starts third-party code. Verify the publisher, permissions, and immutable image digest.', manifestLabel: 'plugin.yaml', schemaLabel: 'config.schema.json',
+    instanceName: 'Instance name (optional)', instanceNamePlaceholder: 'Create a workspace instance after catalog installation', tenantId: 'Workspace ID', instanceConfig: 'Non-sensitive runtime config (JSON)',
+    manifestRequired: 'Paste a plugin manifest', installSuccess: 'Plugin installed', installFailed: 'Plugin installation failed', actionSuccess: 'Plugin operation completed', actionFailed: 'Plugin operation failed',
+    healthResult: 'Health: {state}; network: {network}', generationPending: 'Desired g{desired}, observed g{observed}', noUpgrade: 'No newer catalog revision is installed.',
+    stopTitle: 'Stop plugin runtime?', stopConfirm: 'Stop “{name}”? Active sync calls will drain before the container exits.', rollbackTitle: 'Roll back plugin?', rollbackConfirm: 'Start and health-check revision {revision}, then switch traffic?',
+    upgradeTitle: 'Upgrade plugin?', upgradeConfirm: 'Start and health-check v{version} (revision {revision}), then switch traffic?', eventsTitle: 'Plugin event history', noEvents: 'No events.',
+    columns: { plugin: 'Plugin', revision: 'Revision', state: 'State', health: 'Last health', actions: 'Actions' },
+    actions: { start: 'Start', stop: 'Stop', health: 'Health', upgrade: 'Upgrade', rollback: 'Rollback', events: 'Events' },
+    states: { installed: 'Installed', starting: 'Starting', running: 'Running', degraded: 'Degraded', stopped: 'Stopped' }
   }
 }

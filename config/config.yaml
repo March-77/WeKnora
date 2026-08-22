@@ -3,6 +3,30 @@ server:
   port: 8080
   host: "0.0.0.0"
 
+# KnoraPlug process-out extensions. Disabled by default because the trusted
+# control plane needs access to a Docker daemon (prefer a dedicated runner
+# sidecar; never mount docker.sock into plugin containers).
+extensions:
+  enabled: false
+  runtime: docker
+  docker_binary: docker
+  # Build docker/Dockerfile.knoraplug-egress-proxy and pin the trusted image
+  # by digest before installing a manifest with network.mode=allowlist.
+  egress_proxy_image: ""
+  state_dir: data/plugins
+  runtime_dir: /tmp/weknora-plugin-runtime
+  pull_images: true
+  socket_ready_timeout: 30s
+  stop_timeout: 10s
+  secret_ttl: 2m
+  call_timeout: 30s
+  drain_timeout: 30s
+  max_cpu: 2
+  max_memory_bytes: 1073741824
+  max_timeout: 10m
+  max_pids: 256
+  max_output_bytes: 67108864
+
 # Conversation service configuration
 # NOTE: Prompt content is resolved from prompt_templates/ YAML files via xxx_id fields.
 # Set the _id to the template ID you want; the system will load its content at startup.

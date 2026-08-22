@@ -35,6 +35,14 @@ const SYSTEM_GLOBAL_AUDIT_ACTION_LABELS_EN: Record<string, string> = {
   'system.queue_task_run_now': 'Queue task run now',
   'system.queue_task_cancelled': 'Queue task cancelled',
   'system.queue_archived_purged': 'All failed tasks cleared',
+  'plugin.catalog_installed': 'Plugin catalog installed',
+  'plugin.instance_installed': 'Plugin instance installed',
+  'plugin.started': 'Plugin started',
+  'plugin.stopped': 'Plugin stopped',
+  'plugin.upgraded': 'Plugin upgraded',
+  'plugin.rolled_back': 'Plugin rolled back',
+  'plugin.config_updated': 'Plugin configuration updated',
+  'plugin.removed': 'Plugin removed',
 }
 
 const KB_ACTIVITY_ACTION_LABELS_EN: Record<string, string> = {

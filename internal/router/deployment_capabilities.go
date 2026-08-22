@@ -15,5 +15,6 @@ func deploymentCapabilitiesFromRouter(params RouterParams) handler.DeploymentCap
 		VectorStore: params.VectorStoreHandler != nil,
 		Storage:     params.StorageBackendHandler != nil,
 		Sandbox:     params.SandboxConfigHandler != nil,
+		Plugins:     params.PluginHandler != nil && params.Config != nil && params.Config.Extensions != nil && params.Config.Extensions.Enabled,
 	})
 }

@@ -37,7 +37,9 @@ export default {
       settingsManage: '更新和重置平台级运行设置。',
       runtimeRead: '查看任务队列和任务详情。',
       runtimeManage: '重试、立即执行、取消或删除运行时任务。',
-      auditRead: '读取平台级审计日志。'
+      auditRead: '读取平台级审计日志。',
+      pluginsRead: '查看插件目录、空间实例、健康状态和事件历史。',
+      pluginsManage: '安装插件目录，并启动、停止、升级或回滚插件实例。'
     },
     capabilities: {
       tenantsRead: '查看空间',
@@ -46,7 +48,9 @@ export default {
       settingsManage: '管理系统设置',
       runtimeRead: '查看运行时',
       runtimeManage: '管理运行时',
-      auditRead: '查看系统审计'
+      auditRead: '查看系统审计',
+      pluginsRead: '查看插件',
+      pluginsManage: '管理插件'
     }
   },
   tenantInvitation: {
@@ -2655,7 +2659,15 @@ export default {
           'system.queue_task_deleted': '清除失败任务记录',
           'system.queue_task_run_now': '立即执行队列任务',
           'system.queue_task_cancelled': '终止队列任务',
-          'system.queue_archived_purged': '清除全部失败任务'
+          'system.queue_archived_purged': '清除全部失败任务',
+          'plugin.catalog_installed': '安装插件目录',
+          'plugin.instance_installed': '安装插件实例',
+          'plugin.started': '启动插件',
+          'plugin.stopped': '停止插件',
+          'plugin.upgraded': '升级插件',
+          'plugin.rolled_back': '回滚插件',
+          'plugin.config_updated': '更新插件配置',
+          'plugin.removed': '移除插件'
         },
         columns: {
           time: '时间',
@@ -6360,5 +6372,21 @@ export default {
     myChats: '我的对话',
     apiChats: 'API 会话',
     noSessions: '暂无对话'
+  },
+  knoraPlug: {
+    title: 'KnoraPlug 扩展', navLabel: '插件管理', description: '安装并运维固定镜像摘要的进程外数据源插件。',
+    refresh: '刷新', install: '安装插件', disabledTitle: 'KnoraPlug 未启用', disabledDescription: '请启用 WEKNORA_EXTENSIONS_ENABLED 并配置受信 OCI runner。',
+    loadFailed: '加载插件失败', catalogCount: '目录插件', instanceCount: '空间实例', runningCount: '运行中', degradedCount: '异常',
+    instancesTitle: '插件实例', instancesDescription: '运行态按空间隔离；此页面永不返回密钥。', tenantScope: '空间 {id}', empty: '当前空间暂无插件实例。',
+    catalogTitle: '已安装目录', catalogDescription: '由系统管理员注册的不可变版本与镜像摘要。', connector: '连接器', imageDigest: '镜像摘要',
+    installTitle: '安装 KnoraPlug 包', installWarning: '安装会运行第三方代码。请核验发布者、权限声明与不可变镜像摘要。', manifestLabel: 'plugin.yaml', schemaLabel: 'config.schema.json',
+    instanceName: '实例名称（可选）', instanceNamePlaceholder: '目录安装后同时创建当前空间实例', tenantId: '空间 ID', instanceConfig: '非敏感运行配置（JSON）',
+    manifestRequired: '请粘贴插件清单', installSuccess: '插件安装成功', installFailed: '插件安装失败', actionSuccess: '插件操作已完成', actionFailed: '插件操作失败',
+    healthResult: '健康状态：{state}；网络：{network}', generationPending: '期望 g{desired}，已观测 g{observed}', noUpgrade: '没有已安装的更新目录版本。',
+    stopTitle: '停止插件运行时？', stopConfirm: '停止“{name}”？活跃同步调用会排空后再退出容器。', rollbackTitle: '回滚插件？', rollbackConfirm: '先启动并健康检查版本 {revision}，再切换流量？',
+    upgradeTitle: '升级插件？', upgradeConfirm: '先启动并健康检查 v{version}（版本 {revision}），再切换流量？', eventsTitle: '插件事件历史', noEvents: '暂无事件。',
+    columns: { plugin: '插件', revision: '版本', state: '状态', health: '最近健康检查', actions: '操作' },
+    actions: { start: '启动', stop: '停止', health: '健康检查', upgrade: '升级', rollback: '回滚', events: '事件' },
+    states: { installed: '已安装', starting: '启动中', running: '运行中', degraded: '异常', stopped: '已停止' }
   }
 }

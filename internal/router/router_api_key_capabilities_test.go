@@ -78,6 +78,34 @@ func TestPlatformControlPlaneRoutesDeclarePlatformCapabilities(t *testing.T) {
 	}
 }
 
+func TestPluginControlPlaneRoutesDeclarePlatformCapabilities(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	g := &rbacGuards{}
+	v1 := gin.New().Group("/api/v1")
+	RegisterPluginRoutes(v1, &handler.PluginHandler{}, g)
+
+	cases := []struct {
+		method     string
+		path       string
+		capability types.APIKeyCapability
+	}{
+		{http.MethodGet, "/api/v1/system/admin/plugins", types.APIKeyCapabilitySystemPluginsRead},
+		{http.MethodPost, "/api/v1/system/admin/plugins/install", types.APIKeyCapabilitySystemPluginsManage},
+		{http.MethodGet, "/api/v1/system/admin/plugins/:instance_id/health", types.APIKeyCapabilitySystemPluginsRead},
+		{http.MethodPost, "/api/v1/system/admin/plugins/:instance_id/upgrade", types.APIKeyCapabilitySystemPluginsManage},
+		{http.MethodPost, "/api/v1/system/admin/plugins/:instance_id/rollback", types.APIKeyCapabilitySystemPluginsManage},
+	}
+	for _, tc := range cases {
+		policy := mustLookupAPIKeyPolicy(t, g, tc.method, tc.path)
+		if !policy.PlatformOnly {
+			t.Fatalf("%s %s must be platform-only", tc.method, tc.path)
+		}
+		if !policyHasCapability(policy, tc.capability) {
+			t.Fatalf("%s %s capabilities = %#v, want %s", tc.method, tc.path, policy.Capabilities, tc.capability)
+		}
+	}
+}
+
 func TestPlatformTenantLifecycleRoutesDeclarePlatformCapabilities(t *testing.T) {
 	gin.SetMode(gin.TestMode)
 	g := &rbacGuards{}

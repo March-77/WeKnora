@@ -9,9 +9,13 @@ import (
 // Error definitions for datasource operations
 var (
 	// Connector errors
-	ErrConnectorNil       = errors.New("connector is nil")
-	ErrConnectorTypeEmpty = errors.New("connector type is empty")
-	ErrConnectorNotFound  = errors.New("connector type not found in registry")
+	ErrConnectorNil                  = errors.New("connector is nil")
+	ErrConnectorTypeEmpty            = errors.New("connector type is empty")
+	ErrConnectorNotFound             = errors.New("connector type not found in registry")
+	ErrConnectorAlreadyRegistered    = errors.New("connector type already registered")
+	ErrConnectorMetadataTypeEmpty    = errors.New("connector metadata type is empty")
+	ErrConnectorMetadataTypeMismatch = errors.New("connector metadata type does not match connector type")
+	ErrConnectorMetadataNotFound     = errors.New("connector metadata not found in registry")
 
 	// DataSource errors
 	ErrDataSourceNotFound  = errors.New("data source not found")

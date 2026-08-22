@@ -37,7 +37,9 @@ export default {
       settingsManage: 'Изменение настроек платформы.',
       runtimeRead: 'Просмотр очередей и задач.',
       runtimeManage: 'Повтор, запуск, отмена и удаление задач.',
-      auditRead: 'Чтение системного журнала аудита.'
+      auditRead: 'Чтение системного журнала аудита.',
+      pluginsRead: 'Просмотр каталога плагинов, экземпляров пространств, состояния и истории событий.',
+      pluginsManage: 'Установка каталогов и запуск, остановка, обновление или откат экземпляров плагинов.'
     },
     capabilities: {
       tenantsRead: 'Просмотр пространств',
@@ -46,7 +48,9 @@ export default {
       settingsManage: 'Управление системными настройками',
       runtimeRead: 'Просмотр очередей',
       runtimeManage: 'Управление очередями',
-      auditRead: 'Просмотр аудита'
+      auditRead: 'Просмотр аудита',
+      pluginsRead: 'Просмотр плагинов',
+      pluginsManage: 'Управление плагинами'
     }
   },
   tenantInvitation: {
@@ -2653,7 +2657,15 @@ export default {
           'system.queue_task_deleted': 'Удалена запись о сбойной задаче',
           'system.queue_task_run_now': 'Задача очереди запущена сейчас',
           'system.queue_task_cancelled': 'Задача очереди отменена',
-          'system.queue_archived_purged': 'Очищены все сбойные задачи'
+          'system.queue_archived_purged': 'Очищены все сбойные задачи',
+          'plugin.catalog_installed': 'Каталог плагина установлен',
+          'plugin.instance_installed': 'Экземпляр плагина установлен',
+          'plugin.started': 'Плагин запущен',
+          'plugin.stopped': 'Плагин остановлен',
+          'plugin.upgraded': 'Плагин обновлён',
+          'plugin.rolled_back': 'Плагин откачен',
+          'plugin.config_updated': 'Конфигурация плагина обновлена',
+          'plugin.removed': 'Плагин удалён'
         },
         columns: {
           time: 'Время',
@@ -6358,5 +6370,21 @@ export default {
     myChats: 'Мои чаты',
     apiChats: 'Сессии API',
     noSessions: 'Пока нет диалогов'
+  },
+  knoraPlug: {
+    title: 'Расширения KnoraPlug', navLabel: 'Управление плагинами', description: 'Установка и эксплуатация внешних плагинов источников данных с закреплённым digest образа.',
+    refresh: 'Обновить', install: 'Установить плагин', disabledTitle: 'KnoraPlug отключён', disabledDescription: 'Включите WEKNORA_EXTENSIONS_ENABLED и настройте доверенный OCI runner.',
+    loadFailed: 'Не удалось загрузить плагины', catalogCount: 'Плагины каталога', instanceCount: 'Экземпляры пространства', runningCount: 'Работают', degradedCount: 'Сбой',
+    instancesTitle: 'Экземпляры плагинов', instancesDescription: 'Среда изолирована по пространствам; секреты здесь не возвращаются.', tenantScope: 'Пространство {id}', empty: 'В этом пространстве нет экземпляров плагинов.',
+    catalogTitle: 'Установленный каталог', catalogDescription: 'Неизменяемые версии и digest образов, зарегистрированные системным администратором.', connector: 'Коннектор', imageDigest: 'Digest образа',
+    installTitle: 'Установка пакета KnoraPlug', installWarning: 'Установка запускает сторонний код. Проверьте издателя, разрешения и неизменяемый digest образа.', manifestLabel: 'plugin.yaml', schemaLabel: 'config.schema.json',
+    instanceName: 'Имя экземпляра (необязательно)', instanceNamePlaceholder: 'Создать экземпляр текущего пространства после установки каталога', tenantId: 'ID пространства', instanceConfig: 'Несекретная конфигурация среды (JSON)',
+    manifestRequired: 'Вставьте манифест плагина', installSuccess: 'Плагин установлен', installFailed: 'Не удалось установить плагин', actionSuccess: 'Операция выполнена', actionFailed: 'Операция плагина не выполнена',
+    healthResult: 'Состояние: {state}; сеть: {network}', generationPending: 'Желаемое g{desired}, наблюдаемое g{observed}', noUpgrade: 'Более новой версии каталога нет.',
+    stopTitle: 'Остановить среду плагина?', stopConfirm: 'Остановить «{name}»? Контейнер завершится после активных синхронизаций.', rollbackTitle: 'Откатить плагин?', rollbackConfirm: 'Запустить и проверить версию {revision}, затем переключить трафик?',
+    upgradeTitle: 'Обновить плагин?', upgradeConfirm: 'Запустить и проверить v{version} (версия {revision}), затем переключить трафик?', eventsTitle: 'История событий плагина', noEvents: 'Событий нет.',
+    columns: { plugin: 'Плагин', revision: 'Версия', state: 'Состояние', health: 'Последняя проверка', actions: 'Действия' },
+    actions: { start: 'Запустить', stop: 'Остановить', health: 'Проверить', upgrade: 'Обновить', rollback: 'Откатить', events: 'События' },
+    states: { installed: 'Установлен', starting: 'Запускается', running: 'Работает', degraded: 'Сбой', stopped: 'Остановлен' }
   }
 }

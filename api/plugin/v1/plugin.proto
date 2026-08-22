@@ -1,0 +1,199 @@
+syntax = "proto3";
+
+package weknora.plugin.v1;
+
+option go_package = "github.com/Tencent/WeKnora/api/plugin/v1;pluginv1";
+
+// PluginService is the stable, process-out contract between WeKnora and an
+// untrusted datasource plugin. The transport is normally a Unix socket owned
+// by the OCI runner, so plugins can run with network=none while remaining
+// reachable by the host.
+service PluginService {
+  rpc GetInfo(Empty) returns (PluginInfo);
+  rpc ValidateConfig(ValidateConfigRequest) returns (ValidateConfigResponse);
+  rpc Start(StartRequest) returns (LifecycleResponse);
+  rpc Stop(StopRequest) returns (LifecycleResponse);
+  rpc Health(HealthRequest) returns (HealthResponse);
+  rpc ListResources(ListResourcesRequest) returns (ListResourcesResponse);
+  rpc ResolveResourceAncestors(ResolveResourceAncestorsRequest) returns (ResolveResourceAncestorsResponse);
+  rpc FullSync(SyncRequest) returns (stream SyncEvent);
+  rpc IncrementalSync(SyncRequest) returns (stream SyncEvent);
+  rpc GetMetrics(Empty) returns (MetricsResponse);
+}
+
+// HostService is mounted into exactly one plugin runtime. It exchanges opaque,
+// short-lived handles for datasource secrets during a single RPC. Secret bytes
+// never appear in plugin manifests, catalog rows, API responses, or the main
+// PluginService request payload.
+service HostService {
+  rpc ResolveSecret(ResolveSecretRequest) returns (ResolveSecretResponse);
+}
+
+message Empty {}
+
+message PluginInfo {
+  string api_version = 1;
+  string id = 2;
+  string name = 3;
+  string version = 4;
+  string kind = 5;
+  string connector_type = 6;
+  repeated string capabilities = 7;
+  bytes config_schema_json = 8;
+}
+
+message ValidateConfigRequest {
+  bytes config_json = 1;
+  string call_id = 2;
+  repeated SecretReference secrets = 3;
+}
+
+message SecretReference {
+  string name = 1;
+  string handle = 2;
+}
+
+message ResolveSecretRequest {
+  string instance_id = 1;
+  string call_id = 2;
+  string handle = 3;
+}
+
+message ResolveSecretResponse {
+  bytes value = 1;
+}
+
+message FieldViolation {
+  string field = 1;
+  string description = 2;
+}
+
+message ValidateConfigResponse {
+  bool valid = 1;
+  repeated FieldViolation violations = 2;
+}
+
+message StartRequest {
+  string instance_id = 1;
+  uint64 tenant_id = 2;
+  string state_directory = 3;
+  // config_json contains tenant-scoped, non-sensitive runtime settings. Secret
+  // material is available only through HostService call handles.
+  bytes config_json = 4;
+}
+
+message StopRequest {
+  string instance_id = 1;
+  string reason = 2;
+}
+
+message LifecycleResponse {
+  string state = 1;
+  string message = 2;
+}
+
+message HealthRequest {
+  string instance_id = 1;
+}
+
+message HealthResponse {
+  string state = 1;
+  string message = 2;
+  int64 checked_at_unix_ms = 3;
+}
+
+message ListResourcesRequest {
+  bytes config_json = 1;
+  string parent_id = 2;
+  string call_id = 3;
+  repeated SecretReference secrets = 4;
+}
+
+message Resource {
+  string external_id = 1;
+  string name = 2;
+  string type = 3;
+  string description = 4;
+  string url = 5;
+  int64 modified_at_unix_ms = 6;
+  string parent_id = 7;
+  bool has_children = 8;
+  map<string, string> metadata = 9;
+}
+
+message ListResourcesResponse {
+  repeated Resource resources = 1;
+}
+
+message ResolveResourceAncestorsRequest {
+  bytes config_json = 1;
+  repeated string resource_ids = 2;
+  string call_id = 3;
+  repeated SecretReference secrets = 4;
+}
+
+message ResolveResourceAncestorsResponse {
+  repeated string ancestor_ids = 1;
+}
+
+message SyncRequest {
+  bytes config_json = 1;
+  repeated string resource_ids = 2;
+  bytes cursor_json = 3;
+  uint64 max_item_bytes = 4;
+  string call_id = 5;
+  repeated SecretReference secrets = 6;
+}
+
+message FetchedItem {
+  string external_id = 1;
+  string title = 2;
+  bytes content = 3;
+  string content_type = 4;
+  string file_name = 5;
+  string url = 6;
+  int64 updated_at_unix_ms = 7;
+  map<string, string> metadata = 8;
+  bool is_deleted = 9;
+  string source_resource_id = 10;
+  // sequence is strictly monotonic within one stream, beginning at 1.
+  uint64 sequence = 11;
+}
+
+message SyncProgress {
+  uint64 discovered = 1;
+  uint64 emitted = 2;
+  uint64 skipped = 3;
+  string message = 4;
+}
+
+message SyncCheckpoint {
+  bytes cursor_json = 1;
+  // The host may persist this cursor only after every item through this
+  // sequence has been durably accepted. Values may never move backwards.
+  uint64 through_sequence = 2;
+  string batch_id = 3;
+}
+
+message SyncWarning {
+  string code = 1;
+  string message = 2;
+}
+
+message SyncEvent {
+  oneof payload {
+    FetchedItem item = 1;
+    SyncCheckpoint checkpoint = 2;
+    SyncProgress progress = 3;
+    SyncWarning warning = 4;
+  }
+}
+
+message MetricsResponse {
+  uint64 syncs_total = 1;
+  uint64 syncs_failed = 2;
+  uint64 items_emitted = 3;
+  uint64 rate_limit_remaining = 4;
+  int64 last_sync_duration_ms = 5;
+  map<string, double> gauges = 6;
+}

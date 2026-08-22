@@ -144,6 +144,19 @@ const (
 	// detail payload records the queue and how many records were removed.
 	AuditActionSystemQueueArchivedPurged AuditAction = "system.queue_archived_purged"
 
+	// KnoraPlug lifecycle actions. Catalog installation is platform-scoped
+	// (tenant_id=0); instance actions are tenant-scoped. Details contain only
+	// identifiers, revisions, digests, and outcomes—never plugin config or
+	// secret values.
+	AuditActionPluginCatalogInstalled  AuditAction = "plugin.catalog_installed"
+	AuditActionPluginInstanceInstalled AuditAction = "plugin.instance_installed"
+	AuditActionPluginStarted           AuditAction = "plugin.started"
+	AuditActionPluginStopped           AuditAction = "plugin.stopped"
+	AuditActionPluginUpgraded          AuditAction = "plugin.upgraded"
+	AuditActionPluginRolledBack        AuditAction = "plugin.rolled_back"
+	AuditActionPluginConfigUpdated     AuditAction = "plugin.config_updated"
+	AuditActionPluginRemoved           AuditAction = "plugin.removed"
+
 	// Knowledge-base activity actions. These rows use scope_type=knowledge_base
 	// and scope_id=<kb id>; TargetType/TargetID identify the concrete child
 	// resource when the operation is about a document, tag, data source, or share.

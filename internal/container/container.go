@@ -64,6 +64,7 @@ import (
 	rssConnector "github.com/Tencent/WeKnora/internal/datasource/connector/rss"
 	yuqueConnector "github.com/Tencent/WeKnora/internal/datasource/connector/yuque"
 	"github.com/Tencent/WeKnora/internal/event"
+	"github.com/Tencent/WeKnora/internal/extension"
 	"github.com/Tencent/WeKnora/internal/handler"
 	"github.com/Tencent/WeKnora/internal/handler/session"
 	imPkg "github.com/Tencent/WeKnora/internal/im"
@@ -175,6 +176,7 @@ func BuildContainer(container *dig.Container) *dig.Container {
 	must(container.Provide(service.NewWebSearchStateService))
 	must(container.Provide(repository.NewDataSourceRepository))
 	must(container.Provide(repository.NewSyncLogRepository))
+	must(container.Provide(repository.NewPluginRepository))
 	must(container.Provide(repository.NewWikiPageRepository))
 	must(container.Provide(repository.NewMemoryRepository))
 	must(container.Provide(repository.NewTaskPendingOpsRepository))
@@ -345,6 +347,9 @@ func BuildContainer(container *dig.Container) *dig.Container {
 	// Data source sync framework
 	logger.Debugf(ctx, "[Container] Registering data source sync framework...")
 	must(container.Provide(initConnectorRegistry))
+	must(container.Provide(initExtensionRunner))
+	must(container.Provide(initExtensionManager))
+	must(container.Invoke(startExtensionManager))
 	must(container.Provide(datasource.NewScheduler))
 	must(container.Provide(service.NewDataSourceService))
 	must(container.Invoke(startDataSourceScheduler))
@@ -413,6 +418,8 @@ func BuildContainer(container *dig.Container) *dig.Container {
 
 	// Data source handler
 	must(container.Provide(handler.NewDataSourceHandler))
+	must(container.Invoke(bindDataSourceConnectorRegistry))
+	must(container.Provide(handler.NewPluginHandler))
 	// Wiki page handler
 	must(container.Provide(handler.NewWikiPageHandler))
 	// IM integration
@@ -1681,6 +1688,75 @@ func initConnectorRegistry() (*datasource.ConnectorRegistry, error) {
 		return nil, errs
 	}
 	return registry, nil
+}
+
+func initExtensionRunner(cfg *config.Config) (extension.Runner, error) {
+	ext := cfg.Extensions
+	if ext == nil {
+		ext = &config.ExtensionConfig{}
+	}
+	executor := extension.OSCommandExecutor{}
+	var allowlist extension.AllowlistProvisioner
+	if strings.TrimSpace(ext.EgressProxyImage) != "" {
+		provisioner, err := extension.NewDockerAllowlistProvisioner(extension.DockerAllowlistProvisionerConfig{
+			Binary: ext.DockerBinary, ProxyImage: ext.EgressProxyImage,
+			Executor: executor, StopTimeout: ext.StopTimeout,
+		})
+		if err != nil {
+			return nil, fmt.Errorf("configure KnoraPlug egress policy: %w", err)
+		}
+		allowlist = provisioner
+	}
+	return extension.NewDockerRunner(extension.DockerRunnerConfig{
+		Binary: ext.DockerBinary, BaseDir: ext.StateDir, RuntimeDir: ext.RuntimeDir,
+		SocketReadyTimeout: ext.SocketReadyTimeout, StopTimeout: ext.StopTimeout,
+		SecretTTL: ext.SecretTTL, Pull: ext.PullImages, Executor: executor,
+		AllowlistProvisioner: allowlist,
+	})
+}
+
+func initExtensionManager(
+	repo interfaces.PluginRepository,
+	runner extension.Runner,
+	registry *datasource.ConnectorRegistry,
+	audit interfaces.AuditLogService,
+	cfg *config.Config,
+) (*extension.Manager, error) {
+	ext := cfg.Extensions
+	if ext == nil {
+		ext = &config.ExtensionConfig{}
+	}
+	hostVersion := strings.TrimSpace(handler.Version)
+	if hostVersion == "unknown" {
+		hostVersion = ""
+	}
+	return extension.NewManager(repo, runner, registry, extension.ManagerOptions{
+		WeKnoraVersion: hostVersion, NodeID: ext.NodeID,
+		CallTimeout: ext.CallTimeout, DrainTimeout: ext.DrainTimeout, Audit: audit,
+		Validation: extension.ManifestValidationOptions{
+			WeKnoraVersion: hostVersion, MaxCPU: ext.MaxCPU,
+			MaxMemoryBytes: ext.MaxMemoryBytes, MaxTimeout: ext.MaxTimeout,
+			MaxPIDs: ext.MaxPIDs, MaxOutputBytes: ext.MaxOutputBytes,
+		},
+	})
+}
+
+func startExtensionManager(
+	manager *extension.Manager, cfg *config.Config, cleaner interfaces.ResourceCleaner,
+) error {
+	if cfg.Extensions != nil && cfg.Extensions.Enabled {
+		if err := manager.Hydrate(context.Background()); err != nil {
+			return fmt.Errorf("hydrate KnoraPlug catalog: %w", err)
+		}
+	}
+	cleaner.RegisterWithName("KnoraPlug", manager.Close)
+	return nil
+}
+
+func bindDataSourceConnectorRegistry(
+	handler *handler.DataSourceHandler, registry *datasource.ConnectorRegistry,
+) {
+	handler.BindConnectorRegistry(registry)
 }
 
 // startDataSourceScheduler starts the data source cron scheduler and registers cleanup.

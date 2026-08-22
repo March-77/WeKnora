@@ -16,6 +16,7 @@
     "regenerate-i18n-locales": "tsx src/i18n/regeneratePrunedLocales.ts"
   },
   "dependencies": {
+    "@intlify/core-base": "^11.4.2",
     "@microsoft/fetch-event-source": "^2.0.1",
     "@types/dompurify": "^3.2.0",
     "@types/papaparse": "^5.5.2",
