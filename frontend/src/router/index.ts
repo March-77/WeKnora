@@ -168,6 +168,18 @@ const router = createRouter({
           meta: { requiresInit: true, requiresAuth: true }
         },
         {
+          path: "sandbox-studio",
+          name: "sandboxStudioLanding",
+          component: () => import("../views/sandbox-studio/SandboxStudio.vue"),
+          meta: { requiresInit: true, requiresAuth: true, requiredCapability: 'sandbox.studio' }
+        },
+        {
+          path: "sandbox-studio/:sessionId",
+          name: "sandboxStudio",
+          component: () => import("../views/sandbox-studio/SandboxStudio.vue"),
+          meta: { requiresInit: true, requiresAuth: true, requiredCapability: 'sandbox.studio' }
+        },
+        {
           path: "organizations",
           name: "organizationList",
           component: () => import("../views/organization/OrganizationList.vue"),

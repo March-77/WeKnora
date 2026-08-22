@@ -212,6 +212,15 @@ func SanitizeSandboxConfig(
 			return nil, err
 		}
 	}
+	if merged.Studio != nil {
+		if err := merged.Studio.Validate(); err != nil {
+			return nil, apperrors.NewBadRequestError(err.Error())
+		}
+		if merged.Studio.Enabled && merged.SandboxType != string(sandbox.SandboxTypeCube) &&
+			merged.SandboxType != string(sandbox.SandboxTypeE2B) {
+			return nil, apperrors.NewBadRequestError("Sandbox Studio requires a Cube or E2B backend")
+		}
+	}
 	// Without an AES key the Value() hook would persist these secrets in
 	// plaintext. Refuse instead of silently downgrading storage security.
 	if sandboxConfigHasSecrets(merged) && utils.GetAESKey() == nil {

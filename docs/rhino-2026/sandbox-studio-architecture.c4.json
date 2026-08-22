@@ -1,0 +1,66 @@
+{
+  "title": "WeKnora Sandbox Studio",
+  "levels": [
+    {
+      "name": "System Context",
+      "elements": [
+        {"id": "context-user", "type": "person", "label": "会话所有者", "desc": "观察 Agent、操作终端与文件、预览制品"},
+        {"id": "context-studio", "type": "system", "label": "WeKnora Sandbox Studio", "desc": "统一、安全、可恢复、可审计的远程沙箱工作台", "children": "Containers"},
+        {"id": "context-cube", "type": "external", "label": "CubeSandbox", "desc": "自建 MicroVM 控制面、PTY 与文件 API"},
+        {"id": "context-e2b", "type": "external", "label": "E2B", "desc": "托管或兼容 E2B 的 PTY 与文件 API"},
+        {"id": "context-db", "type": "database", "label": "WeKnora 数据库", "tech": "PostgreSQL / SQLite", "desc": "会话绑定、租户配置、审计与消息制品"}
+      ],
+      "relations": [
+        {"from": "context-user", "to": "context-studio", "label": "HTTPS + WebSocket"},
+        {"from": "context-studio", "to": "context-cube", "label": "统一 PTY / FS 契约"},
+        {"from": "context-studio", "to": "context-e2b", "label": "统一 PTY / FS 契约"},
+        {"from": "context-studio", "to": "context-db", "label": "绑定、配置、审计、manifest"}
+      ]
+    },
+    {
+      "name": "Containers",
+      "elements": [
+        {"id": "container-ui", "type": "container", "label": "Sandbox Studio UI", "tech": "Vue 3 + xterm.js", "desc": "三栏工作区、断线重连、文件树、PPTX/XLSX/HTML 预览"},
+        {"id": "container-rest", "type": "container", "label": "Studio REST API", "tech": "Gin", "desc": "会话所有权、能力目录、文件、制品、审计、一次性 WS ticket"},
+        {"id": "container-ws", "type": "container", "label": "PTY WebSocket Gateway", "tech": "Gorilla WebSocket", "desc": "显式帧、单 writer、心跳、序号回放与反压"},
+        {"id": "container-service", "type": "container", "label": "SandboxStudioService", "tech": "Go", "desc": "租户配置固定、逻辑终端注册、资源 watchdog", "children": "Backend Components"},
+        {"id": "container-exechub", "type": "container", "label": "Execution Hub", "tech": "Go ring buffer", "desc": "把 Agent Skill 的真实 stdout/stderr 投影到 Studio"},
+        {"id": "container-providers", "type": "container", "label": "Provider Adapters", "tech": "Cube SDK + go-e2b SDK", "desc": "Open/Attach/Input/Resize/Signal 与流式 Exec"},
+        {"id": "container-audit", "type": "database", "label": "审计与会话存储", "tech": "GORM", "desc": "session scope、命令摘要、退出原因、资源峰值"}
+      ],
+      "relations": [
+        {"from": "container-ui", "to": "container-rest", "label": "JWT/API key HTTPS"},
+        {"from": "container-ui", "to": "container-ws", "label": "一次性 ticket + Origin"},
+        {"from": "container-rest", "to": "container-service", "label": "受控命令"},
+        {"from": "container-ws", "to": "container-service", "label": "PTY 帧"},
+        {"from": "container-exechub", "to": "container-ws", "label": "Agent 执行事件"},
+        {"from": "container-service", "to": "container-providers", "label": "中立能力接口"},
+        {"from": "container-service", "to": "container-audit", "label": "低频摘要审计"}
+      ]
+    },
+    {
+      "name": "Backend Components",
+      "elements": [
+        {"id": "component-owner", "type": "component", "label": "Owner & Pin Resolver", "tech": "SessionService", "desc": "GetOwnedSession；tenant/session/config 严格固定"},
+        {"id": "component-ticket", "type": "component", "label": "One-use Ticket Store", "tech": "crypto/rand", "desc": "30 秒、原子消费、Origin 精确绑定、不携带 JWT"},
+        {"id": "component-terminal", "type": "component", "label": "Logical Terminal Registry", "tech": "UUID + seq ring", "desc": "provider PID 隐藏；短租约、重放、TERM→KILL"},
+        {"id": "component-resource", "type": "component", "label": "Resource Watchdog", "tech": "ps + du sample", "desc": "CPU、内存、磁盘、空闲和最长运行触发"},
+        {"id": "component-path", "type": "component", "label": "Workspace Path Guard", "tech": "realpath + nearest parent", "desc": "多重 URL decode、NUL/绝对/.. 拒绝、symlink 根边界"},
+        {"id": "component-artifact", "type": "component", "label": "Artifact Inspector", "tech": "magic + bounded OOXML ZIP", "desc": "content-derived manifest 与 PPTX 回退缩略图"},
+        {"id": "component-preview", "type": "component", "label": "HTML Isolation Policy", "tech": "opaque iframe + CSP", "desc": "无 allow-same-origin；connect/object/frame/form 均 none"},
+        {"id": "component-audit", "type": "component", "label": "Session Audit Writer", "tech": "AuditLogService", "desc": "敏感命令脱敏；不持久化 stdout/stderr"}
+      ],
+      "relations": [
+        {"from": "component-owner", "to": "component-ticket", "label": "认证身份快照"},
+        {"from": "component-ticket", "to": "component-terminal", "label": "授权 open/attach"},
+        {"from": "component-terminal", "to": "component-resource", "label": "周期采样"},
+        {"from": "component-resource", "to": "component-terminal", "label": "超限终止原因"},
+        {"from": "component-owner", "to": "component-path", "label": "会话级工作区"},
+        {"from": "component-path", "to": "component-artifact", "label": "可信文件字节"},
+        {"from": "component-artifact", "to": "component-preview", "label": "renderer manifest"},
+        {"from": "component-terminal", "to": "component-audit", "label": "命令与退出摘要"},
+        {"from": "component-path", "to": "component-audit", "label": "文件 mutation"}
+      ]
+    }
+  ]
+}

@@ -32,12 +32,19 @@ type cubeMockServer struct {
 	executor    func(sandboxID, cmd string, args []string) (stdout, stderr string, exitCode int)
 	files       map[string]map[string][]byte // sandboxID → path → content
 	cmdHistory  []commandRecord
+	envdHistory []envdRequestRecord
 }
 
 type commandRecord struct {
 	sandboxID string
 	cmd       string
 	args      []string
+}
+
+type envdRequestRecord struct {
+	path    string
+	headers http.Header
+	body    []byte
 }
 
 func newCubeMockServer(t *testing.T) *cubeMockServer {
@@ -192,12 +199,19 @@ func (m *cubeMockServer) handleEnvd(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
+	body, _ := io.ReadAll(r.Body)
+	r.Body = io.NopCloser(bytes.NewReader(body))
+	m.mu.Lock()
+	m.envdHistory = append(m.envdHistory, envdRequestRecord{
+		path: r.URL.Path, headers: r.Header.Clone(), body: append([]byte(nil), body...),
+	})
+	m.mu.Unlock()
 
 	switch {
 	case strings.Contains(r.URL.Path, "/process.Process/Start"):
-		body, _ := io.ReadAll(r.Body)
-		r.Body = io.NopCloser(bytes.NewBuffer(body))
 		m.handleCommandExec(w, r, sandboxID)
+	case strings.Contains(r.URL.Path, "/process.Process/Connect"):
+		writeEnvdCommandResult(w, "", "", 0)
 	case strings.Contains(r.URL.Path, "/filesystem") && (strings.Contains(r.URL.Path, "Read") || strings.Contains(r.URL.Path, "Stat") || strings.Contains(r.URL.Path, "ListDir")):
 		m.handleFileRead(w, r, sandboxID)
 	case strings.Contains(r.URL.Path, "/filesystem") && strings.Contains(r.URL.Path, "MakeDir"):

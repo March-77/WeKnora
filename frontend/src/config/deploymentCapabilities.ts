@@ -9,6 +9,7 @@ export const DEPLOYMENT_CAPABILITY_KEYS = [
   'settings.vectorstore',
   'settings.storage',
   'settings.sandbox',
+  'sandbox.studio',
 ] as const
 
 export type DeploymentCapabilityKey = typeof DEPLOYMENT_CAPABILITY_KEYS[number]

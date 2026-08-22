@@ -83,6 +83,7 @@ func (h *Handler) ListSessionArtifacts(c *gin.Context) {
 			SourcePath: a.SourcePath,
 			ModTime:    a.ModTime,
 			CreatedAt:  a.CreatedAt,
+			Manifest:   a.Manifest,
 		})
 	}
 
@@ -134,6 +135,7 @@ func (h *Handler) ListMessageArtifacts(c *gin.Context) {
 			SourcePath: a.SourcePath,
 			ModTime:    a.ModTime,
 			CreatedAt:  a.CreatedAt,
+			Manifest:   a.Manifest,
 		})
 	}
 	c.JSON(http.StatusOK, gin.H{
@@ -231,8 +233,9 @@ type artifactListItem struct {
 	SourcePath string `json:"source_path"`
 	// time-typed fields serialise as RFC3339 strings — same convention as
 	// the rest of the messages API.
-	ModTime   any `json:"mod_time"`
-	CreatedAt any `json:"created_at"`
+	ModTime   any                     `json:"mod_time"`
+	CreatedAt any                     `json:"created_at"`
+	Manifest  *types.ArtifactManifest `json:"manifest,omitempty"`
 }
 
 // mimeTypeFor picks a Content-Type by extension and falls back to

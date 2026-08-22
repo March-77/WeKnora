@@ -43,6 +43,18 @@ func TestAuditAction_DotNamespaceConvention(t *testing.T) {
 		AuditActionSystemQueueTaskRunNow,
 		AuditActionSystemQueueTaskCancelled,
 		AuditActionSystemQueueArchivedPurged,
+		// Sandbox Studio namespace.
+		AuditActionSandboxTerminalOpened,
+		AuditActionSandboxCommandStarted,
+		AuditActionSandboxCommandExited,
+		AuditActionSandboxTerminalExited,
+		AuditActionSandboxFileListed,
+		AuditActionSandboxFileRead,
+		AuditActionSandboxFileWritten,
+		AuditActionSandboxFileRenamed,
+		AuditActionSandboxFileDeleted,
+		AuditActionSandboxDirectoryMade,
+		AuditActionSandboxAccessDenied,
 	}
 	for _, a := range all {
 		s := string(a)
@@ -131,6 +143,36 @@ func TestAuditAction_NoCollisionsAcrossNamespaces(t *testing.T) {
 	register("AuditActionSystemQueueTaskRunNow", AuditActionSystemQueueTaskRunNow)
 	register("AuditActionSystemQueueTaskCancelled", AuditActionSystemQueueTaskCancelled)
 	register("AuditActionSystemQueueArchivedPurged", AuditActionSystemQueueArchivedPurged)
+	register("AuditActionSandboxTerminalOpened", AuditActionSandboxTerminalOpened)
+	register("AuditActionSandboxCommandStarted", AuditActionSandboxCommandStarted)
+	register("AuditActionSandboxCommandExited", AuditActionSandboxCommandExited)
+	register("AuditActionSandboxTerminalExited", AuditActionSandboxTerminalExited)
+	register("AuditActionSandboxFileListed", AuditActionSandboxFileListed)
+	register("AuditActionSandboxFileRead", AuditActionSandboxFileRead)
+	register("AuditActionSandboxFileWritten", AuditActionSandboxFileWritten)
+	register("AuditActionSandboxFileRenamed", AuditActionSandboxFileRenamed)
+	register("AuditActionSandboxFileDeleted", AuditActionSandboxFileDeleted)
+	register("AuditActionSandboxDirectoryMade", AuditActionSandboxDirectoryMade)
+	register("AuditActionSandboxAccessDenied", AuditActionSandboxAccessDenied)
+}
+
+func TestAuditAction_SandboxNamespacePrefix(t *testing.T) {
+	cases := []AuditAction{
+		AuditActionSandboxTerminalOpened,
+		AuditActionSandboxCommandStarted,
+		AuditActionSandboxCommandExited,
+		AuditActionSandboxTerminalExited,
+		AuditActionSandboxFileListed,
+		AuditActionSandboxFileRead,
+		AuditActionSandboxFileWritten,
+		AuditActionSandboxFileRenamed,
+		AuditActionSandboxFileDeleted,
+		AuditActionSandboxDirectoryMade,
+		AuditActionSandboxAccessDenied,
+	}
+	for _, action := range cases {
+		assert.True(t, strings.HasPrefix(string(action), "sandbox."))
+	}
 }
 
 // TestAuditAction_SystemNamespacePrefix pins the system.* actions

@@ -654,6 +654,11 @@ type TenantSandboxConfig struct {
 	// etc.).
 	VolumeMount *VolumeMountConfig `json:"volume_mount,omitempty"`
 
+	// Studio enables the optional interactive Sandbox Studio surface and
+	// carries its session/file/output safety limits. It lives in this JSONB
+	// config so existing tenant rows require no schema migration.
+	Studio *SandboxStudioConfig `json:"studio,omitempty"`
+
 	// ── 后端专属配置（同一时刻只有一个生效，由 SandboxType 决定）───
 
 	Cube   *CubeSandboxConfig   `json:"cube,omitempty"`

@@ -26,10 +26,16 @@ RUN ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm && \
 # Install minimal CLI tools (bash/grep/sed/coreutils already in slim image)
 RUN apt-get update && apt-get install -y --no-install-recommends \
     jq \
+    procps \
     && rm -rf /var/lib/apt/lists/* /var/cache/apt/*
 
-# Note: Current preloaded skills only use Python stdlib
-# Add packages here when skills actually need them:
+# Runtime dependency for the presentation-generator skill. Keep the direct
+# version pinned so every Docker/Cube/E2B template exposes the same PPTX API.
+ARG PYTHON_PPTX_VERSION=1.0.2
+ARG PILLOW_VERSION=11.3.0
+RUN python -m pip install --no-cache-dir \
+    "Pillow==${PILLOW_VERSION}" \
+    "python-pptx==${PYTHON_PPTX_VERSION}"
 
 # Create non-root user (UID 1000) for sandbox execution. The account is named
 # "user" because that is the account name E2B templates are expected to expose

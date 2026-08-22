@@ -1,6 +1,8 @@
 package service
 
 import (
+	"archive/zip"
+	"bytes"
 	"context"
 	stderrors "errors"
 	"io"
@@ -215,7 +217,90 @@ func TestArtifactCollector_CollectsNewFiles(t *testing.T) {
 		if art.FileSize == 0 {
 			t.Fatalf("artifact FileSize zero: %+v", art)
 		}
+		if art.Manifest == nil {
+			t.Fatalf("artifact Manifest nil: %+v", art)
+		}
+		if art.Manifest.Size != art.FileSize || len(art.Manifest.SHA256) != 64 {
+			t.Fatalf("artifact Manifest integrity metadata invalid: %+v", art.Manifest)
+		}
 	}
+}
+
+func TestArtifactCollectorBuildsContentAuthenticatedPPTXManifest(t *testing.T) {
+	ctx := context.Background()
+	pptx := minimalPPTX(t)
+	src := &fakeSandboxSource{
+		entries: map[string][]sandbox.RemoteDirEntry{
+			"sess-1": {{
+				Name: "deck.bin", Path: "/workspace/output/deck.bin", Type: sandbox.RemoteEntryFile,
+				Size: int64(len(pptx)), ModTime: mustParseTime("2026-07-10T10:20:33Z"),
+			}},
+		},
+		contents: map[string][]byte{"/workspace/output/deck.bin": pptx},
+	}
+	fs := &fakeFileService{}
+	collector := newTestCollector(src, &fakeStore{}, fs, 1<<20)
+
+	got, err := collector.Collect(ctx, "sess-1", "msg-1", 42, "/workspace/output")
+	if err != nil {
+		t.Fatalf("Collect() error = %v", err)
+	}
+	if len(got) != 1 || got[0].Manifest == nil {
+		t.Fatalf("Collect() = %+v, want one manifest-bearing artifact", got)
+	}
+	manifest := got[0].Manifest
+	if manifest.Kind != "presentation" || manifest.Preview.Renderer != "pptx" || manifest.Preview.Status != types.ArtifactPreviewReady {
+		t.Fatalf("PPTX manifest = %+v", manifest)
+	}
+	if manifest.Entrypoint != "deck.bin" {
+		t.Fatalf("entrypoint = %q, want deck.bin", manifest.Entrypoint)
+	}
+}
+
+func TestArtifactCollectorRejectsMalformedArchiveBeforeUpload(t *testing.T) {
+	ctx := context.Background()
+	src := &fakeSandboxSource{
+		entries: map[string][]sandbox.RemoteDirEntry{
+			"sess-1": {{
+				Name: "broken.pptx", Path: "/workspace/output/broken.pptx", Type: sandbox.RemoteEntryFile,
+				Size: 13, ModTime: mustParseTime("2026-07-10T10:20:33Z"),
+			}},
+		},
+		contents: map[string][]byte{"/workspace/output/broken.pptx": []byte("PK\x03\x04not-a-zip")},
+	}
+	fs := &fakeFileService{}
+	collector := newTestCollector(src, &fakeStore{}, fs, 1<<20)
+
+	got, err := collector.Collect(ctx, "sess-1", "msg-1", 42, "/workspace/output")
+	if err != nil {
+		t.Fatalf("Collect() error = %v", err)
+	}
+	if len(got) != 0 || len(fs.saved) != 0 {
+		t.Fatalf("malformed archive persisted: artifacts=%+v saved=%v", got, fs.saved)
+	}
+}
+
+func minimalPPTX(t *testing.T) []byte {
+	t.Helper()
+	var buf bytes.Buffer
+	zw := zip.NewWriter(&buf)
+	members := map[string]string{
+		"[Content_Types].xml":  `<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/></Types>`,
+		"ppt/presentation.xml": `<p:presentation xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"/>`,
+	}
+	for name, content := range members {
+		w, err := zw.Create(name)
+		if err != nil {
+			t.Fatalf("zip.Create(%q): %v", name, err)
+		}
+		if _, err := w.Write([]byte(content)); err != nil {
+			t.Fatalf("zip.Write(%q): %v", name, err)
+		}
+	}
+	if err := zw.Close(); err != nil {
+		t.Fatalf("zip.Close(): %v", err)
+	}
+	return buf.Bytes()
 }
 
 func TestArtifactCollector_SkipsAlreadyKnown(t *testing.T) {

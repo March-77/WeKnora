@@ -27,6 +27,7 @@ import (
 type CubeRemoteClient struct {
 	config        *Config
 	client        *cubesandbox.Client
+	streamHTTP    *http.Client
 	sandboxDomain string
 	httpTimeout   time.Duration
 }
@@ -71,12 +72,25 @@ func NewCubeRemoteClientWithPool(
 	}
 
 	var opts []cubesandbox.ClientOption
+	var streamTransport http.RoundTripper
 	if pool != nil {
+		streamTransport = pool.RoundTripperFor(config)
 		httpClient := &http.Client{
-			Timeout:   httpTimeout,
-			Transport: pool.RoundTripperFor(config),
+			// A Client.Timeout applies to the entire response body and would
+			// silently tear down PTY/command streams after 30 seconds. Individual
+			// control operations already carry bounded contexts.
+			Transport: streamTransport,
 		}
 		opts = append(opts, cubesandbox.WithHTTPClient(httpClient))
+	} else {
+		// The SDK keeps its own proxy-aware data transport. The streaming
+		// command extension needs an equivalent client because the SDK's public
+		// Commands.Run API buffers until exit. This pool is private to the
+		// adapter and permits explicit on-host Cube gateways, matching the SDK's
+		// historical behaviour for deployment-level configuration.
+		streamTransport = NewSandboxGatewayTransportPoolWithPolicy(
+			nil, OutboundURLPolicy{AllowPrivate: true},
+		).RoundTripperFor(config)
 	}
 
 	return &CubeRemoteClient{
@@ -85,6 +99,7 @@ func NewCubeRemoteClientWithPool(
 			sdkCfg,
 			opts...,
 		),
+		streamHTTP:    &http.Client{Transport: streamTransport},
 		sandboxDomain: config.CubeSandboxDomain,
 		httpTimeout:   httpTimeout,
 	}, nil

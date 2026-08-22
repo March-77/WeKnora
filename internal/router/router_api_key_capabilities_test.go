@@ -47,6 +47,36 @@ func TestConversationRoutesDeclareChatCapability(t *testing.T) {
 	}
 }
 
+func TestSandboxStudioRoutesDeclareChatCapability(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	g := &rbacGuards{}
+	v1 := gin.New().Group("/api/v1")
+
+	RegisterSandboxStudioRoutes(v1, &handler.SandboxStudioHandler{}, g)
+
+	cases := []struct {
+		method string
+		path   string
+	}{
+		{http.MethodGet, "/api/v1/sandbox-studio/sessions/:id/capabilities"},
+		{http.MethodPost, "/api/v1/sandbox-studio/sessions/:id/tickets"},
+		{http.MethodGet, "/api/v1/sandbox-studio/sessions/:id/files"},
+		{http.MethodGet, "/api/v1/sandbox-studio/sessions/:id/files/content"},
+		{http.MethodPost, "/api/v1/sandbox-studio/sessions/:id/files/upload"},
+		{http.MethodPatch, "/api/v1/sandbox-studio/sessions/:id/files"},
+		{http.MethodDelete, "/api/v1/sandbox-studio/sessions/:id/files"},
+		{http.MethodPost, "/api/v1/sandbox-studio/sessions/:id/directories"},
+		{http.MethodGet, "/api/v1/sandbox-studio/sessions/:id/artifacts"},
+		{http.MethodGet, "/api/v1/sandbox-studio/sessions/:id/audit"},
+	}
+	for _, tc := range cases {
+		policy := mustLookupAPIKeyPolicy(t, g, tc.method, tc.path)
+		if !policy.RequireFullAccess || !policyHasCapability(policy, types.APIKeyCapabilityChat) {
+			t.Fatalf("%s %s policy = %#v, want chat or full access", tc.method, tc.path, policy)
+		}
+	}
+}
+
 func TestPlatformControlPlaneRoutesDeclarePlatformCapabilities(t *testing.T) {
 	gin.SetMode(gin.TestMode)
 	g := &rbacGuards{}

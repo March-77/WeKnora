@@ -168,6 +168,36 @@ func (m *MessageAttachments) Scan(value interface{}) error {
 	return json.Unmarshal(b, m)
 }
 
+// ArtifactPreview describes how an artifact can be rendered without exposing
+// its storage URL to clients. Status is one of ready, unsupported, or failed;
+// Reason is a stable machine-readable explanation when Status is not ready.
+type ArtifactPreview struct {
+	Renderer            string `json:"renderer,omitempty"`
+	Status              string `json:"status"`
+	Reason              string `json:"reason,omitempty"`
+	ThumbnailEntrypoint string `json:"thumbnail_entrypoint,omitempty"`
+}
+
+const (
+	ArtifactPreviewReady       = "ready"
+	ArtifactPreviewUnsupported = "unsupported"
+	ArtifactPreviewFailed      = "failed"
+)
+
+// ArtifactManifest is the server-derived, storage-independent description of
+// an artifact. MIME and Kind are determined from file contents; an extension
+// is only a fallback for formats without a reliable signature. SHA256 binds
+// the manifest to the exact persisted bytes.
+type ArtifactManifest struct {
+	Kind       string          `json:"kind"`
+	MIME       string          `json:"mime"`
+	Title      string          `json:"title"`
+	Entrypoint string          `json:"entrypoint"`
+	Size       int64           `json:"size"`
+	SHA256     string          `json:"sha256"`
+	Preview    ArtifactPreview `json:"preview"`
+}
+
 // MessageArtifact represents a file produced by a skill script during a chat
 // turn. Unlike MessageAttachment (which stores files uploaded by the user),
 // MessageArtifact records files that the sandbox generated on the model's
@@ -179,13 +209,14 @@ func (m *MessageAttachments) Scan(value interface{}) error {
 // identity used by ArtifactCollector to de-duplicate files across multi-turn
 // runs (see docs/superpowers/specs/2026-07-10-skill-artifact-download-design.md).
 type MessageArtifact struct {
-	URL        string    `json:"url"`         // Storage URL (provider://path); persisted, not sent to client
-	FileName   string    `json:"file_name"`   // Original filename inside the sandbox
-	FileType   string    `json:"file_type"`   // File extension (e.g., ".pptx", ".pdf")
-	FileSize   int64     `json:"file_size"`   // File size in bytes
-	SourcePath string    `json:"source_path"` // Absolute path inside the sandbox (used for diff)
-	ModTime    time.Time `json:"mod_time"`    // Sandbox-side modification time (used for diff)
-	CreatedAt  time.Time `json:"created_at"`  // When WeKnora persisted the blob
+	URL        string            `json:"url"`         // Storage URL (provider://path); persisted, not sent to client
+	FileName   string            `json:"file_name"`   // Original filename inside the sandbox
+	FileType   string            `json:"file_type"`   // File extension (e.g., ".pptx", ".pdf")
+	FileSize   int64             `json:"file_size"`   // File size in bytes
+	SourcePath string            `json:"source_path"` // Absolute path inside the sandbox (used for diff)
+	ModTime    time.Time         `json:"mod_time"`    // Sandbox-side modification time (used for diff)
+	CreatedAt  time.Time         `json:"created_at"`  // When WeKnora persisted the blob
+	Manifest   *ArtifactManifest `json:"manifest,omitempty"`
 }
 
 // MessageArtifacts is a slice of MessageArtifact for database storage.

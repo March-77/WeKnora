@@ -558,6 +558,7 @@ const isEditingElement = (el: EventTarget | null): boolean => {
 }
 
 const onGlobalKey = (e: KeyboardEvent) => {
+  if ((e.target as HTMLElement | null)?.closest?.('[data-sandbox-terminal]')) return
   const isCmd = e.metaKey || e.ctrlKey
   if (isCmd && e.key.toLowerCase() === 'k') {
     // Always allow ⌘K to open, even from an input.

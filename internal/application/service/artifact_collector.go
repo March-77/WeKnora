@@ -24,6 +24,7 @@ import (
 	"strings"
 	"time"
 
+	artifactmeta "github.com/Tencent/WeKnora/internal/artifact"
 	"github.com/Tencent/WeKnora/internal/logger"
 	"github.com/Tencent/WeKnora/internal/sandbox"
 	"github.com/Tencent/WeKnora/internal/types"
@@ -366,6 +367,15 @@ func (c *ArtifactCollector) maybePersist(
 		return types.MessageArtifact{}, false
 	}
 
+	manifest, err := artifactmeta.Inspect(entry.Name, data)
+	if err != nil {
+		// Invalid or over-limit archives are not persisted. This prevents a
+		// forged OOXML file or ZIP bomb from reaching a downstream previewer.
+		logger.Warnf(ctx, "[ArtifactCollector] skip unsafe artifact: session=%s path=%s err=%v",
+			sessionID, entry.Path, err)
+		return types.MessageArtifact{}, false
+	}
+
 	// Give each blob a UUID-namespaced storage name so concurrent turns
 	// cannot collide, and so the storage key itself is unguessable from
 	// the outside (defence-in-depth on top of the /artifacts/:index
@@ -388,6 +398,7 @@ func (c *ArtifactCollector) maybePersist(
 		SourcePath: entry.Path,
 		ModTime:    modTime,
 		CreatedAt:  time.Now().UTC(),
+		Manifest:   manifest,
 	}, true
 }
 

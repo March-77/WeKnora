@@ -8,6 +8,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"net"
 	"net/http"
 	"net/url"
@@ -83,9 +84,18 @@ func newE2BRemoteClient(
 	// Every E2B client speaks to envd through the compatibility shim, whether
 	// or not a gateway is configured: the two details it rewrites belong to the
 	// envd protocol itself, not to any one deployment. See envd_compat_transport.go.
+	if transport == nil {
+		transport = http.DefaultTransport
+	}
 	httpClient := &http.Client{
-		Timeout:   timeout,
-		Transport: NewEnvdCompatTransport(transport, DefaultSandboxExecUser),
+		// http.Client.Timeout covers response-body reads and would terminate an
+		// otherwise healthy PTY after E2BHTTPTimeout. Bound ordinary requests in
+		// the transport instead, while command/PTY streams use their explicit SDK
+		// timeout (including zero, which deliberately means no SDK timeout).
+		Transport: NewEnvdCompatTransport(
+			&e2bRequestTimeoutTransport{next: transport, timeout: timeout},
+			DefaultSandboxExecUser,
+		),
 	}
 	client, err := e2b.NewClient(e2b.ClientConfig{
 		APIKey:        cfg.E2BAPIKey,
@@ -106,6 +116,59 @@ func newE2BRemoteClient(
 		templateID: strings.TrimSpace(cfg.E2BTemplate),
 		timeout:    ttl,
 	}, nil
+}
+
+// e2bRequestTimeoutTransport applies the configured HTTP budget to control
+// plane and unary envd operations without imposing it on long-lived command
+// streams. The cancellation is held until the response body closes so it does
+// not race the SDK's decoder after RoundTrip returns.
+type e2bRequestTimeoutTransport struct {
+	next    http.RoundTripper
+	timeout time.Duration
+}
+
+func (t *e2bRequestTimeoutTransport) RoundTrip(request *http.Request) (*http.Response, error) {
+	if t == nil || t.next == nil {
+		return nil, errors.New("sandbox: E2B HTTP transport is unavailable")
+	}
+	if t.timeout <= 0 || e2bLongLivedProcessRequest(request) {
+		return t.next.RoundTrip(request)
+	}
+	ctx, cancel := context.WithTimeout(request.Context(), t.timeout)
+	response, err := t.next.RoundTrip(request.Clone(ctx))
+	if err != nil {
+		cancel()
+		return nil, err
+	}
+	if response.Body == nil {
+		cancel()
+		return response, nil
+	}
+	response.Body = &cancelOnCloseBody{ReadCloser: response.Body, cancel: cancel}
+	return response, nil
+}
+
+func e2bLongLivedProcessRequest(request *http.Request) bool {
+	if request == nil || request.URL == nil {
+		return false
+	}
+	switch request.URL.Path {
+	case "/process.Process/Start", "/process.Process/Connect":
+		return true
+	default:
+		return false
+	}
+}
+
+type cancelOnCloseBody struct {
+	io.ReadCloser
+	cancel context.CancelFunc
+}
+
+func (b *cancelOnCloseBody) Close() error {
+	err := b.ReadCloser.Close()
+	b.cancel()
+	return err
 }
 
 // e2bRemoteHandle is the RemoteSandboxHandle E2B returns. It carries the

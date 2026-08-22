@@ -1,0 +1,46 @@
+{
+  "title": "Sandbox Studio 月度分析",
+  "subtitle": "结构化提纲与数据生成示例",
+  "author": "WeKnora",
+  "output_file": "sandbox-studio-monthly.pptx",
+  "slides": [
+    {
+      "title": "本月进展聚焦可验证闭环",
+      "bullets": [
+        "统一终端协议覆盖 Cube 与 E2B",
+        {
+          "text": "文件操作在服务端完成路径裁决",
+          "level": 1
+        },
+        "PPTX、XLSX 与 HTML 支持页面内预览"
+      ]
+    },
+    {
+      "title": "核心指标保持在验收边界内",
+      "table": {
+        "headers": [
+          "指标",
+          "目标",
+          "当前状态"
+        ],
+        "rows": [
+          [
+            "租户隔离拒绝率",
+            "100%",
+            "通过"
+          ],
+          [
+            "终端首字节 P95",
+            "≤ 300 ms",
+            "待真实环境测量"
+          ],
+          [
+            "无下载预览类型",
+            "3",
+            "PPTX / XLSX / HTML"
+          ]
+        ]
+      }
+    }
+  ]
+}

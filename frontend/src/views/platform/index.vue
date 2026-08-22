@@ -58,6 +58,7 @@ const isWailsDesktop = typeof window !== 'undefined' && !!(window as any).runtim
 
 const handleGlobalKeyDown = (e: KeyboardEvent) => {
     if (!isWailsDesktop) return
+    if ((e.target as HTMLElement | null)?.closest?.('[data-sandbox-terminal]')) return
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'r') {
         e.preventDefault()
         reloadApp()
@@ -76,6 +77,10 @@ const CHAT_DROP_ROUTE_NAMES = new Set(['chat', 'globalCreatChat', 'kbCreatChat']
 
 const isChatDropRoute = () => {
     return CHAT_DROP_ROUTE_NAMES.has(String(route.name || ''));
+}
+
+const isSandboxStudioRoute = () => {
+    return route.name === 'sandboxStudio' || route.name === 'sandboxStudioLanding';
 }
 
 // 检查知识库初始化状态
@@ -162,6 +167,14 @@ const handleGlobalDrop = async (event: DragEvent) => {
     if (isChatDropRoute()) {
         event.stopPropagation();
         window.dispatchEvent(new CustomEvent('weknora:chat-file-drop', {
+            detail: { files: droppedFiles }
+        }));
+        return;
+    }
+
+    if (isSandboxStudioRoute()) {
+        event.stopPropagation();
+        window.dispatchEvent(new CustomEvent('weknora:sandbox-file-drop', {
             detail: { files: droppedFiles }
         }));
         return;

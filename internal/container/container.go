@@ -85,6 +85,7 @@ import (
 	"github.com/Tencent/WeKnora/internal/models/limiter"
 	"github.com/Tencent/WeKnora/internal/models/utils/ollama"
 	"github.com/Tencent/WeKnora/internal/router"
+	"github.com/Tencent/WeKnora/internal/sandbox"
 	"github.com/Tencent/WeKnora/internal/storageallowlist"
 	"github.com/Tencent/WeKnora/internal/stream"
 	"github.com/Tencent/WeKnora/internal/tracing/langfuse"
@@ -189,6 +190,7 @@ func BuildContainer(container *dig.Container) *dig.Container {
 	// from named workspace configurations.
 	logger.Debugf(ctx, "[Container] Registering sandbox manager...")
 	must(container.Provide(newSandboxManager))
+	must(container.Provide(func() *sandbox.ExecutionHub { return sandbox.NewExecutionHub(2048) }))
 	// Per-tenant sandbox backends: the resolver builds a manager per request
 	// from the tenant's own configuration, falling back to the singleton above
 	// for tenants that configured nothing.
@@ -295,6 +297,25 @@ func BuildContainer(container *dig.Container) *dig.Container {
 
 	logger.Debugf(ctx, "[Container] Registering session service...")
 	must(container.Provide(service.NewSessionService))
+	must(container.Provide(func(
+		sessions interfaces.SessionService,
+		agents interfaces.CustomAgentService,
+		resolver sandbox.TenantSandboxResolver,
+		loader sandbox.TenantSandboxConfigLoader,
+		configCatalog *service.TenantSandboxConfigService,
+		fallback sandbox.Manager,
+		pinner *service.SessionSandboxPinner,
+		policy service.WorkspaceSandboxPolicy,
+		audit interfaces.AuditLogService,
+		hub *sandbox.ExecutionHub,
+	) *service.SandboxStudioService {
+		return service.NewSandboxStudioService(service.SandboxStudioServiceDeps{
+			Sessions: sessions, Agents: agents, Resolver: resolver, ConfigLoader: loader,
+			ConfigCatalog: configCatalog,
+			Fallback:      fallback, Pinner: pinner, Policy: policy, Audit: audit,
+			ExecutionHub: hub,
+		})
+	}))
 
 	// ArtifactCollector drains skill-generated files from the sandbox on
 	// each agent turn (see spec at
@@ -390,6 +411,7 @@ func BuildContainer(container *dig.Container) *dig.Container {
 	must(container.Provide(handler.NewMessageSuggestionHandler))
 	must(container.Provide(handler.NewModelHandler))
 	must(container.Provide(handler.NewSandboxConfigHandler))
+	must(container.Provide(handler.NewSandboxStudioHandler))
 	must(container.Provide(handler.NewEvaluationHandler))
 	must(container.Provide(handler.NewInitializationHandler))
 	must(container.Provide(handler.NewAuthHandler))

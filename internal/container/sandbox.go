@@ -113,6 +113,7 @@ func newTenantSandboxResolver(
 	loader sandbox.TenantSandboxConfigLoader,
 	redisClient *redis.Client,
 	sessionRepo interfaces.SessionRepository,
+	executionHub *sandbox.ExecutionHub,
 ) sandbox.TenantSandboxResolver {
 	ctx := context.Background()
 
@@ -131,6 +132,7 @@ func newTenantSandboxResolver(
 		Loader:          loader,
 		Store:           store,
 		Checker:         sessionExistenceCheckerFor(sessionRepo),
+		ExecutionHub:    executionHub,
 		SharedTransport: sandbox.NewGuardedTransport(),
 	})
 	if err != nil {

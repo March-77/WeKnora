@@ -75,6 +75,10 @@
               <t-icon class="chat-header-menu__icon" name="browse" />
               <span>{{ t('chatHeader.openNewWindow') }}</span>
             </button>
+            <button type="button" class="chat-header-menu__item" @click="onMenuAction('openSandboxStudio')">
+              <t-icon class="chat-header-menu__icon" name="terminal-rectangle" />
+              <span>{{ t('chatHeader.openSandboxStudio') }}</span>
+            </button>
             <div class="chat-header-menu__divider" />
             <button type="button" class="chat-header-menu__item" @click="enterConfirmMode('clear')">
               <t-icon class="chat-header-menu__icon" name="clear" />
@@ -116,6 +120,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
 import { MessagePlugin } from 'tdesign-vue-next'
 import { copyToClipboard } from '@/utils/clipboard'
 import { getMessageList } from '@/api/chat'
@@ -144,6 +149,7 @@ const props = defineProps<{
 }>()
 
 const { t } = useI18n()
+const router = useRouter()
 const busyAction = ref('')
 const menuVisible = ref(false)
 const menuMode = ref<MenuMode>('menu')
@@ -344,6 +350,9 @@ function handleMenuClick(data: { value: string }): void {
     case 'copyLink': void copyLink(); break
     case 'copyMarkdown': void copyMarkdown(); break
     case 'openNewWindow': window.open(currentSessionLink(), '_blank', 'noopener,noreferrer'); break
+    case 'openSandboxStudio':
+      if (props.session?.id) void router.push(`/platform/sandbox-studio/${encodeURIComponent(props.session.id)}`)
+      break
   }
 }
 </script>

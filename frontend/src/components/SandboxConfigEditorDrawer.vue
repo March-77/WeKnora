@@ -300,6 +300,54 @@
         </div>
       </section>
 
+      <section v-if="currentStepKey === 'runtime' && isRemoteBackend" class="setting-drawer__section">
+        <div class="private-endpoint-row">
+          <div>
+            <h4 class="setting-drawer__section-title">{{ $t('settings.sandbox.studioTitle') }}</h4>
+            <p class="section-help">{{ $t('settings.sandbox.studioHint') }}</p>
+          </div>
+          <t-switch v-model="studio.enabled" />
+        </div>
+        <div v-if="studio.enabled" class="runtime-fields studio-runtime-fields">
+          <div class="form-grid form-grid--two">
+            <t-form-item :label="$t('settings.sandbox.studioMaxTerminals')">
+              <t-input-number v-model="studio.max_concurrent_terminals" :min="1" :max="16" theme="column" />
+            </t-form-item>
+            <t-form-item :label="$t('settings.sandbox.studioMaxFiles')">
+              <t-input-number v-model="studio.max_files" :min="1" :max="10000" theme="column" />
+            </t-form-item>
+            <t-form-item :label="$t('settings.sandbox.studioIdleTimeout')">
+              <t-input-number v-model="studio.idle_timeout_sec" :min="30" :max="86400" theme="column" />
+            </t-form-item>
+            <t-form-item :label="$t('settings.sandbox.studioMaxRuntime')">
+              <t-input-number v-model="studio.max_runtime_sec" :min="60" :max="86400" theme="column" />
+            </t-form-item>
+            <t-form-item :label="$t('settings.sandbox.studioMaxFileBytes')">
+              <t-input-number v-model="studio.max_file_size_bytes" :min="1" :max="1073741824" theme="column" />
+            </t-form-item>
+            <t-form-item :label="$t('settings.sandbox.studioMaxTotalBytes')">
+              <t-input-number v-model="studio.max_total_bytes" :min="1" :max="10737418240" theme="column" />
+            </t-form-item>
+            <t-form-item :label="$t('settings.sandbox.studioMaxCpuTime')">
+              <t-input-number v-model="studio.max_cpu_time_millis" :min="1000" :max="86400000" theme="column" />
+            </t-form-item>
+            <t-form-item :label="$t('settings.sandbox.studioMaxMemoryBytes')">
+              <t-input-number v-model="studio.max_memory_bytes" :min="67108864" :max="68719476736" theme="column" />
+            </t-form-item>
+            <t-form-item :label="$t('settings.sandbox.studioMaxDiskBytes')">
+              <t-input-number v-model="studio.max_disk_bytes" :min="1048576" :max="10737418240" theme="column" />
+            </t-form-item>
+          </div>
+          <t-form-item :label="$t('settings.sandbox.studioOutputRingBytes')">
+            <t-input-number v-model="studio.output_ring_bytes" :min="65536" :max="16777216" theme="column" />
+          </t-form-item>
+          <t-form-item :label="$t('settings.sandbox.studioAllowedExtensions')">
+            <t-input v-model="studioExtensions" :placeholder="$t('settings.sandbox.studioAllowedExtensionsPlaceholder')" />
+          </t-form-item>
+          <p class="section-help section-help--field">{{ $t('settings.sandbox.studioLimitsHint') }}</p>
+        </div>
+      </section>
+
       <section v-if="currentStepKey === 'runtime'" class="setting-drawer__section">
         <div class="section-title-row">
           <div>
@@ -407,6 +455,7 @@ import {
   type SandboxConflict,
   type SandboxCubeConfig,
   type SandboxE2BConfig,
+  type SandboxStudioConfig,
   type SandboxTemplate,
   isNamedSandboxBackend,
   NAMED_SANDBOX_BACKEND_TYPES,
@@ -455,6 +504,20 @@ const defaultTimeoutSec = ref<number | undefined>(undefined)
 const allowPrivateEndpoints = ref(false)
 const cube = reactive<SandboxCubeConfig>({})
 const e2b = reactive<SandboxE2BConfig>({})
+const studio = reactive<SandboxStudioConfig>({
+  enabled: false,
+  max_concurrent_terminals: 2,
+  idle_timeout_sec: 600,
+  max_runtime_sec: 3600,
+  max_file_size_bytes: 52428800,
+  max_total_bytes: 209715200,
+  max_files: 200,
+  output_ring_bytes: 1048576,
+  max_cpu_time_millis: 1800000,
+  max_memory_bytes: 2147483648,
+  max_disk_bytes: 209715200,
+})
+const studioExtensions = ref('.pptx, .xlsx, .html, .htm, .json, .csv, .txt, .md, .png, .jpg, .jpeg, .webp, .pdf')
 const docker = reactive<{ image?: string }>({})
 // Tracks which secrets the tenant already has stored, so an empty input can
 // mean "keep the saved key" instead of "no key configured".
@@ -602,9 +665,28 @@ function reset() {
   Object.keys(cube).forEach((key) => delete (cube as Record<string, unknown>)[key])
   Object.keys(e2b).forEach((key) => delete (e2b as Record<string, unknown>)[key])
   Object.keys(docker).forEach((key) => delete (docker as Record<string, unknown>)[key])
+  Object.keys(studio).forEach((key) => delete (studio as Record<string, unknown>)[key])
   Object.assign(cube, cfg.cube || {})
   Object.assign(e2b, cfg.e2b || {})
   Object.assign(docker, cfg.docker || {})
+  Object.assign(studio, {
+    enabled: false,
+    max_concurrent_terminals: 2,
+    idle_timeout_sec: 600,
+    max_runtime_sec: 3600,
+    max_file_size_bytes: 52428800,
+    max_total_bytes: 209715200,
+    max_files: 200,
+    output_ring_bytes: 1048576,
+    max_cpu_time_millis: 1800000,
+    max_memory_bytes: 2147483648,
+    max_disk_bytes: 209715200,
+    ...(cfg.studio || {}),
+  })
+  studioExtensions.value = (cfg.studio?.allowed_extensions || [
+    '.pptx', '.xlsx', '.html', '.htm', '.json', '.csv', '.txt', '.md',
+    '.png', '.jpg', '.jpeg', '.webp', '.pdf',
+  ]).join(', ')
   if (backend.value === 'docker' && !docker.image) {
     docker.image = 'wechatopenai/weknora-sandbox:latest'
   }
@@ -791,6 +873,15 @@ function collectPayload(): SandboxConfig {
   if (backend.value === 'cube') payload.cube = withStoredSecret({ ...cube }, storedSecrets.cube)
   if (backend.value === 'e2b') payload.e2b = withStoredSecret({ ...e2b }, storedSecrets.e2b)
   if (backend.value === 'docker') payload.docker = { ...docker }
+  if (isRemoteBackend.value) {
+    payload.studio = {
+      ...studio,
+      allowed_extensions: studioExtensions.value
+        .split(',')
+        .map((value) => value.trim())
+        .filter(Boolean),
+    }
+  }
   return payload
 }
 

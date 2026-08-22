@@ -1,0 +1,26 @@
+project: WeKnora Sandbox Studio
+topic: 2
+branch: codex/rhino-sandbox-studio
+baseline: 412dcc41c662c9b45698959e0c3c37db5b8dc9d3
+entrypoint: /platform/sandbox-studio/:sessionId
+architecture: docs/rhino-2026/assets/topic-2-architecture.drawio
+documentation:
+  overview: docs/rhino-2026/sandbox-studio.md
+  api: docs/rhino-2026/sandbox-studio-api.md
+  deployment: docs/rhino-2026/sandbox-studio-deployment.md
+  acceptance: docs/rhino-2026/sandbox-studio-acceptance.md
+  handoff: docs/rhino-2026/sandbox-studio-handoff.md
+  benchmark: docs/rhino-2026/sandbox-studio-benchmark.md
+  demo: docs/rhino-2026/sandbox-studio-demo.md
+automated_acceptance:
+  go: go test ./internal/sandbox ./internal/application/service ./internal/handler ./internal/router ./cmd/sandbox-studio-bench -count=1
+  frontend: cd frontend && npm test && npm run type-check && npm run build && npm run test:e2e
+  skill: python3 -m unittest discover -s examples/skills/presentation-generator/tests -v
+live_acceptance:
+  cube: go test -tags=integration ./internal/sandbox -run '^TestIntegrationCubePTYConformance$' -count=1 -v
+  e2b: go test -tags=e2b_integration ./internal/sandbox -run '^TestE2BIntegrationPTYConformance$' -count=1 -v
+  benchmark: cmd/sandbox-studio-bench
+external_prerequisites:
+  - Cube API, proxy, ready template and credentials
+  - E2B API key, endpoint and ready template
+  - provider control-plane access for hard limits and orphan verification

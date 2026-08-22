@@ -231,7 +231,14 @@ func TestListSessionArtifacts_StripsURL(t *testing.T) {
 		messageService: &stubMessageServiceForArtifacts{
 			getSessionArtifact: func(_ context.Context, _ string) (types.MessageArtifacts, error) {
 				return types.MessageArtifacts{
-					{URL: "fake://internal/1", FileName: "a.txt", FileSize: 1, CreatedAt: time.Now()},
+					{
+						URL: "fake://internal/1", FileName: "a.txt", FileSize: 1, CreatedAt: time.Now(),
+						Manifest: &types.ArtifactManifest{
+							Kind: "file", MIME: "text/plain", Title: "a", Entrypoint: "a.txt", Size: 1,
+							SHA256:  "ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+							Preview: types.ArtifactPreview{Status: types.ArtifactPreviewUnsupported, Reason: "unsupported_type"},
+						},
+					},
 				}, nil
 			},
 		},
@@ -251,6 +258,9 @@ func TestListSessionArtifacts_StripsURL(t *testing.T) {
 	}
 	if !strings.Contains(w.Body.String(), "a.txt") {
 		t.Fatalf("response body missing file name: %s", w.Body.String())
+	}
+	if !strings.Contains(w.Body.String(), `"manifest"`) || !strings.Contains(w.Body.String(), `"sha256"`) {
+		t.Fatalf("response body missing manifest: %s", w.Body.String())
 	}
 }
 

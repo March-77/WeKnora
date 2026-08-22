@@ -7,12 +7,17 @@
 ```
 skills/
 ├── README.md              # 本文件
-└── pdf-processing/        # PDF 处理技能示例
-    ├── SKILL.md           # 主文件（Level 2）
-    ├── FORMS.md           # 补充文档（Level 3）
-    └── scripts/           # 可执行脚本
-        ├── analyze_form.py
-        └── extract_text.py
+├── pdf-processing/        # PDF 处理技能示例
+│   ├── SKILL.md           # 主文件（Level 2）
+│   ├── FORMS.md           # 补充文档（Level 3）
+│   └── scripts/           # 可执行脚本
+│       ├── analyze_form.py
+│       └── extract_text.py
+└── presentation-generator/ # 结构化 JSON → PPTX + manifest
+    ├── SKILL.md
+    ├── fixtures/sample.json
+    ├── scripts/generate_presentation.py
+    └── tests/test_generate_presentation.py
 ```
 
 ## 快速开始
@@ -89,4 +94,16 @@ Agent:
   2. 调用 read_skill 加载技能内容
   3. 调用 execute_skill_script 执行 analyze_form.py
   4. 返回表单字段分析结果
+```
+
+## 示例：presentation-generator
+
+该示例读取结构化提纲和表格数据，使用标准沙箱模板中固定版本的
+`python-pptx`，把 PPTX 与对应的 `.manifest.json` 原子写入
+`$WEKNORA_SKILL_OUTPUT_DIR`。可用内置夹具验证：
+
+```bash
+WEKNORA_SKILL_OUTPUT_DIR=/tmp/weknora-output \
+python examples/skills/presentation-generator/scripts/generate_presentation.py \
+  examples/skills/presentation-generator/fixtures/sample.json
 ```

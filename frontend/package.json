@@ -11,6 +11,7 @@
     "build-only": "vite build",
     "type-check": "vue-tsc --build",
     "test": "tsx --test",
+    "test:e2e": "playwright test",
     "check-i18n": "tsx --test src/i18n/localeKeyAudit.test.ts",
     "scan-i18n-gaps": "tsx src/i18n/localeGapScan.ts",
     "regenerate-i18n-locales": "tsx src/i18n/regeneratePrunedLocales.ts"
@@ -20,6 +21,8 @@
     "@types/dompurify": "^3.2.0",
     "@types/papaparse": "^5.5.2",
     "@vue-office/pptx": "^1.0.1",
+    "@xterm/addon-fit": "^0.10.0",
+    "@xterm/xterm": "^5.5.0",
     "axios": "^1.16.0",
     "docx-preview": "^0.3.7",
     "dompurify": "^3.4.11",
@@ -43,6 +46,7 @@
     "xlsx": "file:./packages/xlsx-0.20.2.tgz"
   },
   "devDependencies": {
+    "@playwright/test": "^1.62.1",
     "@tsconfig/node22": "^22.0.5",
     "@types/node": "^22.14.0",
     "@vitejs/plugin-vue": "6.0.6",

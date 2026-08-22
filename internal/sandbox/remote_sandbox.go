@@ -23,7 +23,11 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"strings"
+	"sync"
 	"time"
+
+	"github.com/Tencent/WeKnora/internal/types"
 )
 
 // remoteScriptDir is the absolute directory inside every remote sandbox where
@@ -37,6 +41,7 @@ const remoteScriptDir = "/workspace"
 type RemoteSandbox struct {
 	client        RemoteSandboxClient
 	createRequest RemoteCreateRequest
+	observer      ExecutionObserver
 }
 
 // NewRemoteSandbox builds a stateless RemoteSandbox. createRequest is the
@@ -44,6 +49,21 @@ type RemoteSandbox struct {
 // ExecuteOnHandle may pass a zero createRequest.
 func NewRemoteSandbox(client RemoteSandboxClient, createRequest RemoteCreateRequest) *RemoteSandbox {
 	return &RemoteSandbox{client: client, createRequest: createRequest}
+}
+
+// NewRemoteSandboxWithExecutionObserver keeps the historical constructor
+// source-compatible while allowing session-bound callers to opt into ordered
+// stdout/stderr delivery. A nil observer is identical to NewRemoteSandbox.
+func NewRemoteSandboxWithExecutionObserver(
+	client RemoteSandboxClient,
+	createRequest RemoteCreateRequest,
+	observer ExecutionObserver,
+) *RemoteSandbox {
+	return &RemoteSandbox{
+		client:        client,
+		createRequest: createRequest,
+		observer:      observer,
+	}
 }
 
 // Type mirrors the underlying provider so callers can gate provider-specific
@@ -138,9 +158,108 @@ func (s *RemoteSandbox) ExecuteOnHandle(
 	}
 
 	start := time.Now()
-	execResult, err := s.client.Exec(ctx, handle, request)
+	execResult, err := s.executeWithOptionalStreaming(ctx, handle, cfg.SessionID, request)
 	duration := time.Since(start)
 	return remoteExecuteResult(execResult, err, duration), nil
+}
+
+func (s *RemoteSandbox) executeWithOptionalStreaming(
+	ctx context.Context,
+	handle RemoteSandboxHandle,
+	sessionID string,
+	request RemoteExecRequest,
+) (*RemoteExecResult, error) {
+	tenantID, hasTenant := types.SandboxTenantIDFromContext(ctx)
+	sessionID = strings.TrimSpace(sessionID)
+	if s.observer == nil || !hasTenant || tenantID == 0 || sessionID == "" {
+		return s.client.Exec(ctx, handle, request)
+	}
+
+	providerID := ""
+	var startOnce sync.Once
+	publishStart := func(event RemoteStreamEvent) {
+		startOnce.Do(func() {
+			providerID = event.ProviderID
+			s.observe(ctx, ExecutionEvent{
+				TenantID:   tenantID,
+				SessionID:  sessionID,
+				Type:       ExecutionEventStart,
+				ProviderID: event.ProviderID,
+				At:         event.At,
+			})
+		})
+	}
+
+	streamer, supportsStreaming := s.client.(RemoteStreamingExecutor)
+	var result *RemoteExecResult
+	var err error
+	if supportsStreaming {
+		result, err = streamer.ExecStream(ctx, handle, request, func(event RemoteStreamEvent) {
+			if event.At.IsZero() {
+				event.At = time.Now().UTC()
+			}
+			switch event.Type {
+			case ExecutionEventStart:
+				publishStart(event)
+			case ExecutionEventStdout, ExecutionEventStderr:
+				publishStart(RemoteStreamEvent{ProviderID: event.ProviderID, At: event.At})
+				if event.ProviderID != "" {
+					providerID = event.ProviderID
+				}
+				s.observe(ctx, ExecutionEvent{
+					TenantID:   tenantID,
+					SessionID:  sessionID,
+					Type:       event.Type,
+					ProviderID: providerID,
+					Data:       append([]byte(nil), event.Data...),
+					At:         event.At,
+				})
+			}
+		})
+	} else {
+		// Optional providers retain correct execution semantics. Their output is
+		// published after Exec returns; Cube and E2B both implement the streaming
+		// extension, so production session execution takes the realtime branch.
+		publishStart(RemoteStreamEvent{At: time.Now().UTC()})
+		result, err = s.client.Exec(ctx, handle, request)
+		if result != nil {
+			if result.Stdout != "" {
+				s.observe(ctx, ExecutionEvent{TenantID: tenantID, SessionID: sessionID,
+					Type: ExecutionEventStdout, Data: []byte(result.Stdout), At: time.Now().UTC()})
+			}
+			if result.Stderr != "" {
+				s.observe(ctx, ExecutionEvent{TenantID: tenantID, SessionID: sessionID,
+					Type: ExecutionEventStderr, Data: []byte(result.Stderr), At: time.Now().UTC()})
+			}
+		}
+	}
+	publishStart(RemoteStreamEvent{At: time.Now().UTC()})
+
+	exit := &TerminalExit{ExitCode: -1, ExitedAt: time.Now().UTC()}
+	killed := false
+	if result != nil {
+		exit.ExitCode = result.ExitCode
+		killed = result.Killed
+	}
+	if err != nil {
+		exit.Error = err.Error()
+	}
+	s.observe(context.WithoutCancel(ctx), ExecutionEvent{
+		TenantID:   tenantID,
+		SessionID:  sessionID,
+		Type:       ExecutionEventExit,
+		ProviderID: providerID,
+		Exit:       exit,
+		Killed:     killed,
+		At:         exit.ExitedAt,
+	})
+	return result, err
+}
+
+func (s *RemoteSandbox) observe(ctx context.Context, event ExecutionEvent) {
+	if s != nil && s.observer != nil {
+		s.observer.ObserveExecution(ctx, event)
+	}
 }
 
 // disposeEphemeral deletes the sandbox after an ephemeral Execute completes.

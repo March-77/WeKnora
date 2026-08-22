@@ -1,5 +1,9 @@
 # WeKnora 沙箱集群与标准模板
 
+> Sandbox Studio 的交互终端、受控文件、预览、资源治理与验收见
+> [Sandbox Studio 实施说明](./rhino-2026/sandbox-studio.md)；上线前同时执行
+> [验收记录](./rhino-2026/sandbox-studio-acceptance.md) 中的双后端 PTY 合同测试。
+
 本文面向部署和平台管理员，说明如何把 CubeSandbox 或 E2B 接入 WeKnora。Docker、Local、CubeSandbox、E2B 都在同一个空间设置页面通过同一套配置与检查接口管理；只有远端后端需要本文所述的集群和模板准备。普通智能体使用者不需要搭建模板，也不应该逐项猜测运行环境。
 
 ## 谁负责什么
@@ -18,12 +22,19 @@
 标准镜像定义在 `docker/Dockerfile.sandbox`，当前包含：
 
 - Python 3.11；
+- `python-pptx` 1.0.2 与 Pillow 11.3.0（`presentation-generator` Skill 的固定运行时依赖）；
+- `procps`（Sandbox Studio CPU/内存 watchdog 的 `ps` 采样）；
 - Node.js 20、npm 与 npx；
 - jq 及基础 Shell 工具；
 - `/workspace` 工作目录；
 - UID 1000 的非 root `user` 账号（E2B 模板约定的账号名，WeKnora 以它执行脚本与文件操作）。
 
 生产环境应使用与 WeKnora 相同的版本标签，不建议长期指向 `latest`。Skills 新增系统依赖时，应先更新标准镜像并重新注册模板，再切换集群的默认模板 ID。
+
+`presentation-generator` 不能在运行时临时安装依赖。仅更新或挂载 Skill
+目录不会把 `python-pptx` 加入已有沙箱：合入 Dockerfile 变更后，必须重新构建
+`sandbox` 与 `cube` 镜像、发布新的固定版本标签，并分别重建/注册 Cube 与 E2B
+模板。切换默认模板只影响之后新建的沙箱；已有会话仍使用创建时的旧模板。
 
 ### 两个镜像变体
 
@@ -70,6 +81,8 @@ Cube 变体只发布 linux/amd64——envd 的来源镜像 `cubesandbox-base` �
 
 多实例 WeKnora 必须配置 Redis，以共享 session 到 sandbox 的绑定。只有单实例开发环境才应使用内存绑定。
 
+Sandbox Studio 的 live PTY、一次性 ticket 与输出 replay ring 是进程内状态。即使已配置 Redis，多副本仍必须对 ticket POST、WS Upgrade 和重连设置同一实例的粘性路由；发布前应先排空终端连接。
+
 ### 验证
 
 界面上的“连接验证”只覆盖控制面，“完整验证”会真实创建、执行并销毁一个沙箱。要覆盖 WeKnora 实际依赖的全部语义（会话内状态保持、shell_exec 复用同一沙箱、附件暂存、产物收集、执行超时），在能访问集群的机器上跑一致性测试：
@@ -79,6 +92,13 @@ CUBE_API_URL=http://127.0.0.1:33000 \
 CUBE_PROXY_URL=http://127.0.0.1:80 \
 CUBE_TEMPLATE_ID=<模板 ID> \
 go test -tags=integration ./internal/sandbox -run Integration -count=1 -v
+```
+
+Studio PTY 的最小统一合同可单独运行：
+
+```bash
+go test -tags=integration ./internal/sandbox \
+  -run '^TestIntegrationCubePTYConformance$' -count=1 -v -timeout=10m
 ```
 
 测试结束会归还自己创建的沙箱；跑完用 `cubemastercli` 确认没有残留实例。
@@ -106,6 +126,14 @@ go test -tags=integration ./internal/sandbox -run Integration -count=1 -v
 ## E2B 及其它 E2B 兼容实现
 
 E2B 官方托管服务、自建 E2B Infrastructure，以及任意实现 E2B 协议的控制面（例如 Kubernetes 上以容器隔离的 Agent-Sandbox）都通过同一个 E2B 配置接入；自建集群通常还要填写 `proxy_url` 数据面网关，详见 [沙箱协议接入说明](./sandbox-protocol.md)。填写 API Key 后先执行“连接并继续”，流程与 Cube 相同：验证连接后列出账号可见模板，缺少 `weknora` 时通过 E2B Template API 从标准镜像启动后台构建。自建部署还需填写 API URL 和 sandbox domain；E2B 上游通过 Terraform 提供 AWS、GCP 等部署方式，具体以 [E2B self-hosting guide](https://github.com/e2b-dev/infra/blob/main/self-host.md) 和 [E2B Template 文档](https://e2b.dev/docs/template/quickstart) 为准。
+
+E2B Studio PTY 统一合同：
+
+```bash
+E2B_INTEGRATION_API_KEY=<secret> E2B_INTEGRATION_TEMPLATE=<template> \
+go test -tags=e2b_integration ./internal/sandbox \
+  -run '^TestE2BIntegrationPTYConformance$' -count=1 -v -timeout=10m
+```
 
 ## 在设置页面完成接入
 

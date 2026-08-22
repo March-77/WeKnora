@@ -107,6 +107,13 @@ type SessionBoundManagerConfig struct {
 	Store   SessionSandboxBindingStore
 	Checker SessionExistenceChecker
 
+	// ExecutionObserver receives scoped start/stdout/stderr/exit events from
+	// persistent ExecuteOnHandle calls. ExecutionHub is a convenience injection
+	// for the common process-local ring implementation; an explicit observer
+	// takes precedence when both are set.
+	ExecutionObserver ExecutionObserver
+	ExecutionHub      *ExecutionHub
+
 	// ConfigID identifies the tenant sandbox config this manager serves. It is
 	// stamped onto sandbox metadata so cleanup can target one config without
 	// touching another that shares the same provider account.
@@ -192,6 +199,10 @@ func NewSessionBoundManager(deps SessionBoundManagerConfig) (*SessionBoundManage
 		return nil, fmt.Errorf("session bound manager: %w", err)
 	}
 
+	observer := deps.ExecutionObserver
+	if observer == nil && deps.ExecutionHub != nil {
+		observer = deps.ExecutionHub
+	}
 	m := &SessionBoundManager{
 		config:     cfg,
 		validator:  NewScriptValidator(),
@@ -199,7 +210,7 @@ func NewSessionBoundManager(deps SessionBoundManagerConfig) (*SessionBoundManage
 		bindings:   deps.Store,
 		checker:    deps.Checker,
 		lifecycle:  lifecycle,
-		ephemeral:  NewRemoteSandbox(deps.Client, createRequest),
+		ephemeral:  NewRemoteSandboxWithExecutionObserver(deps.Client, createRequest, observer),
 		activeType: provider,
 	}
 
@@ -379,6 +390,67 @@ func (m *SessionBoundManager) DestroySession(ctx context.Context, sessionID stri
 		return err
 	}
 	return m.lifecycle.Destroy(ctx, key)
+}
+
+const sessionResourceSampleScript = `ps -e -o etimes=,pcpu=,rss= 2>/dev/null; printf '__WEKNORA_DISK__ '; du -sk /workspace/output 2>/dev/null | cut -f1`
+
+// SampleSessionResources samples the whole session sandbox. Cube and E2B each
+// allocate one sandbox per session, so whole-sandbox CPU/RSS/disk is the right
+// isolation boundary and includes child processes launched from the PTY.
+func (m *SessionBoundManager) SampleSessionResources(
+	ctx context.Context, sessionID string,
+) (SessionResourceUsage, error) {
+	if err := m.requireRemoteBackend(); err != nil {
+		return SessionResourceUsage{}, err
+	}
+	handle, err := m.resolveSession(ctx, sessionID)
+	if err != nil {
+		return SessionResourceUsage{}, err
+	}
+	result, err := m.client.Exec(ctx, handle, RemoteExecRequest{
+		Command: "sh", Args: []string{"-c", sessionResourceSampleScript}, User: "root", Timeout: 3 * time.Second,
+	})
+	if err != nil {
+		return SessionResourceUsage{}, err
+	}
+	if result == nil || result.ExitCode != 0 {
+		return SessionResourceUsage{}, fmt.Errorf("sandbox: resource sample failed")
+	}
+	usage, err := parseSessionResourceUsage(result.Stdout)
+	if err != nil {
+		return SessionResourceUsage{}, err
+	}
+	usage.SampledAt = time.Now().UTC()
+	return usage, nil
+}
+
+func parseSessionResourceUsage(output string) (SessionResourceUsage, error) {
+	const marker = "__WEKNORA_DISK__"
+	parts := strings.SplitN(output, marker, 2)
+	if len(parts) != 2 {
+		return SessionResourceUsage{}, errors.New("sandbox: invalid resource sample")
+	}
+	var usage SessionResourceUsage
+	for _, line := range strings.Split(parts[0], "\n") {
+		fields := strings.Fields(line)
+		if len(fields) != 3 {
+			continue
+		}
+		elapsed, elapsedErr := strconv.ParseFloat(fields[0], 64)
+		percent, percentErr := strconv.ParseFloat(fields[1], 64)
+		rssKB, rssErr := strconv.ParseInt(fields[2], 10, 64)
+		if elapsedErr != nil || percentErr != nil || rssErr != nil || elapsed < 0 || percent < 0 || rssKB < 0 {
+			continue
+		}
+		usage.CPUTimeMillis += int64(elapsed * percent * 10)
+		usage.MemoryBytes += rssKB * 1024
+	}
+	diskKB, err := strconv.ParseInt(strings.TrimSpace(parts[1]), 10, 64)
+	if err != nil || diskKB < 0 {
+		return SessionResourceUsage{}, errors.New("sandbox: invalid disk resource sample")
+	}
+	usage.DiskBytes = diskKB * 1024
+	return usage, nil
 }
 
 // EnsureSessionDir creates dir inside the session's live sandbox when one is

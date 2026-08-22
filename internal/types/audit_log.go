@@ -186,6 +186,23 @@ const (
 	AuditActionFAQImportStarted   AuditAction = "faq.import_started"
 	AuditActionFAQImportCompleted AuditAction = "faq.import_completed"
 	AuditActionFAQImportFailed    AuditAction = "faq.import_failed"
+
+	// Sandbox Studio actions are session-scoped. Their Details payloads are
+	// deliberately metadata-only: terminal output and file contents never enter
+	// the immutable audit table. Command values are stored as a redacted summary
+	// plus a SHA-256 digest so operators can correlate an execution without
+	// persisting credentials typed into an interactive shell.
+	AuditActionSandboxTerminalOpened AuditAction = "sandbox.terminal_opened"
+	AuditActionSandboxCommandStarted AuditAction = "sandbox.command_started"
+	AuditActionSandboxCommandExited  AuditAction = "sandbox.command_exited"
+	AuditActionSandboxTerminalExited AuditAction = "sandbox.terminal_exited"
+	AuditActionSandboxFileListed     AuditAction = "sandbox.file_listed"
+	AuditActionSandboxFileRead       AuditAction = "sandbox.file_read"
+	AuditActionSandboxFileWritten    AuditAction = "sandbox.file_written"
+	AuditActionSandboxFileRenamed    AuditAction = "sandbox.file_renamed"
+	AuditActionSandboxFileDeleted    AuditAction = "sandbox.file_deleted"
+	AuditActionSandboxDirectoryMade  AuditAction = "sandbox.directory_made"
+	AuditActionSandboxAccessDenied   AuditAction = "sandbox.access_denied"
 )
 
 // AuditOutcome separates asynchronous acceptance from terminal business

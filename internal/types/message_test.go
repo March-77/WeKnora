@@ -24,6 +24,18 @@ func TestMessageArtifacts_ValueScanRoundTrip(t *testing.T) {
 			SourcePath: "/workspace/output/report.pptx",
 			ModTime:    mod,
 			CreatedAt:  created,
+			Manifest: &ArtifactManifest{
+				Kind:       "presentation",
+				MIME:       "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+				Title:      "report",
+				Entrypoint: "report.pptx",
+				Size:       285432,
+				SHA256:     "ed0d246a05b3883a4193b618e8ae1e6f7642b9672f3da18f74a300282102599a",
+				Preview: ArtifactPreview{
+					Renderer: "pptx",
+					Status:   ArtifactPreviewReady,
+				},
+			},
 		},
 		{
 			// Second entry to cover slice-of-many + empty ModTime edge.
@@ -77,6 +89,12 @@ func TestMessageArtifacts_ValueScanRoundTrip(t *testing.T) {
 			t.Fatalf("artifact %d created_at mismatch: got=%s want=%s",
 				i, decoded[i].CreatedAt, original[i].CreatedAt)
 		}
+		if (decoded[i].Manifest == nil) != (original[i].Manifest == nil) {
+			t.Fatalf("artifact %d manifest nil mismatch: got=%+v want=%+v", i, decoded[i].Manifest, original[i].Manifest)
+		}
+		if original[i].Manifest != nil && *decoded[i].Manifest != *original[i].Manifest {
+			t.Fatalf("artifact %d manifest mismatch: got=%+v want=%+v", i, decoded[i].Manifest, original[i].Manifest)
+		}
 	}
 
 	// Also assert Scan(string) is accepted — some drivers (e.g. sqlite) return
@@ -87,6 +105,24 @@ func TestMessageArtifacts_ValueScanRoundTrip(t *testing.T) {
 	}
 	if len(fromString) != len(original) {
 		t.Fatalf("Scan(string) length = %d, want %d", len(fromString), len(original))
+	}
+}
+
+func TestMessageArtifactsLegacyJSONWithoutManifestRemainsCompatible(t *testing.T) {
+	legacy := []byte(`[{"url":"local://42/legacy.txt","file_name":"legacy.txt","file_type":".txt","file_size":6,"source_path":"/workspace/output/legacy.txt","mod_time":"2026-07-10T10:20:30Z","created_at":"2026-07-10T10:20:31Z"}]`)
+	var artifacts MessageArtifacts
+	if err := artifacts.Scan(legacy); err != nil {
+		t.Fatalf("Scan(legacy) error = %v", err)
+	}
+	if len(artifacts) != 1 || artifacts[0].Manifest != nil {
+		t.Fatalf("legacy artifacts = %+v, want one artifact with nil manifest", artifacts)
+	}
+	raw, err := artifacts.Value()
+	if err != nil {
+		t.Fatalf("Value(legacy) error = %v", err)
+	}
+	if bytes.Contains(raw.([]byte), []byte(`"manifest"`)) {
+		t.Fatalf("legacy re-encoding unexpectedly added manifest: %s", raw)
 	}
 }
 

@@ -749,6 +749,21 @@ export interface SandboxE2BConfig {
   e2b_sandbox_ttl_seconds?: number
 }
 
+export interface SandboxStudioConfig {
+  enabled: boolean
+  max_concurrent_terminals?: number
+  idle_timeout_sec?: number
+  max_runtime_sec?: number
+  max_file_size_bytes?: number
+  max_total_bytes?: number
+  max_files?: number
+  allowed_extensions?: string[]
+  output_ring_bytes?: number
+  max_cpu_time_millis?: number
+  max_memory_bytes?: number
+  max_disk_bytes?: number
+}
+
 export interface SandboxConfig {
   sandbox_type?: string
   default_timeout_sec?: number
@@ -757,6 +772,7 @@ export interface SandboxConfig {
   volume_mount?: SandboxVolumeMountConfig
   cube?: SandboxCubeConfig
   e2b?: SandboxE2BConfig
+  studio?: SandboxStudioConfig
   docker?: { image?: string }
 }
 

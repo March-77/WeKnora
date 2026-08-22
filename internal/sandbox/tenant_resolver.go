@@ -85,6 +85,12 @@ type TenantSandboxResolverDeps struct {
 	Store   SessionSandboxBindingStore
 	Checker SessionExistenceChecker
 
+	// Optional process-level execution streaming hooks. They are forwarded to
+	// every per-request SessionBoundManager without requiring container wiring;
+	// zero values preserve the historical behaviour.
+	ExecutionObserver ExecutionObserver
+	ExecutionHub      *ExecutionHub
+
 	// SharedTransport is reused by every tenant's HTTP client. Optional; a
 	// guarded transport is installed when nil.
 	SharedTransport *http.Transport
@@ -185,12 +191,14 @@ func (r *tenantSandboxResolver) Resolve(
 			return nil, err
 		}
 		return NewSessionBoundManager(SessionBoundManagerConfig{
-			Config:          effective,
-			Client:          client,
-			Store:           r.deps.Store,
-			Checker:         r.deps.Checker,
-			SkipHealthProbe: true,
-			ConfigID:        configID,
+			Config:            effective,
+			Client:            client,
+			Store:             r.deps.Store,
+			Checker:           r.deps.Checker,
+			ExecutionObserver: r.deps.ExecutionObserver,
+			ExecutionHub:      r.deps.ExecutionHub,
+			SkipHealthProbe:   true,
+			ConfigID:          configID,
 		})
 	case SandboxTypeDocker, SandboxTypeLocal:
 		// Stateless backends still come from the selected workspace row. Docker

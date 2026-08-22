@@ -89,3 +89,16 @@ func TestSessionBoundManagerExecuteEnsuresOutputDir(t *testing.T) {
 	require.Contains(t, execs[0].Command, "chown user:user")
 	require.Contains(t, execs[0].Command, SessionOutputRoot)
 }
+
+func TestParseSessionResourceUsage(t *testing.T) {
+	usage, err := parseSessionResourceUsage(" 10 50.0 1024\n 20 25.0 2048\n__WEKNORA_DISK__ 4096\n")
+	require.NoError(t, err)
+	require.Equal(t, int64(10_000), usage.CPUTimeMillis)
+	require.Equal(t, int64(3*1024*1024), usage.MemoryBytes)
+	require.Equal(t, int64(4*1024*1024), usage.DiskBytes)
+
+	_, err = parseSessionResourceUsage("missing marker")
+	require.Error(t, err)
+	_, err = parseSessionResourceUsage("__WEKNORA_DISK__ nope")
+	require.Error(t, err)
+}
