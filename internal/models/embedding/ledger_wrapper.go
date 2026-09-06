@@ -62,6 +62,17 @@ func (l *ledgerEmbedder) call(ctx context.Context, texts []string, invoke func(c
 	}
 	scope := modelcall.EvalScopeFromContext(ctx)
 	event := modelcall.Event{ProviderRequests: cache.ProviderRequests.Load(), Descriptor: l.descriptor, RunID: scope.RunID, CaseID: scope.CaseID, InputItems: int64(len(texts)), InputBytes: bytes, StartedAt: started, Duration: time.Since(started), Outcome: outcome, ErrorType: errorType, Usage: modelcall.Usage{EmbeddingTokens: providerTokens, Source: modelcall.UsageSourceEstimated, ProviderCache: modelcall.CacheStatusUnsupported}, AppCacheHits: cache.Hits.Load(), AppCacheMisses: cache.Misses.Load(), AppCacheBytesRead: cache.BytesRead.Load(), AppCacheBytesWritten: cache.BytesWritten.Load()}
+	if cache.EmbeddingResponses.Load() > 0 {
+		event.Usage.Source = modelcall.UsageSourceUnknown
+		event.Usage.EmbeddingTokens = 0
+		if err == nil && cache.EmbeddingReportedResponses.Load() == cache.EmbeddingResponses.Load() {
+			event.Usage.Source = modelcall.UsageSourceReported
+			event.Usage.EmbeddingTokens = cache.EmbeddingReportedTokens.Load()
+		}
+	} else if err != nil {
+		event.Usage.Source = modelcall.UsageSourceUnknown
+		event.Usage.EmbeddingTokens = 0
+	}
 	if recorder := modelcall.DefaultRecorder(); recorder != nil {
 		recorder.Record(ctx, event)
 	} else if scope.RunID != "" {

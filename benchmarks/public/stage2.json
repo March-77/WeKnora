@@ -1,0 +1,36 @@
+{
+  "name": "stage2-v1",
+  "seed": 2026,
+  "case_limit": 8,
+  "distractors": 256,
+  "minimum_pairs": 24,
+  "chunking": {
+    "size": 512,
+    "overlap": 64,
+    "strategy": "recursive",
+    "separators": [
+      "\n\n",
+      "\n",
+      "。",
+      ". ",
+      " "
+    ]
+  },
+  "retrieval": {
+    "topK": 10,
+    "vectorThreshold": 0,
+    "keyword": true,
+    "keywordThreshold": 0,
+    "rerank": false
+  },
+  "max_tokens": 256,
+  "budget": {
+    "allowPaid": false,
+    "maxCalls": 4096,
+    "maxCostNanos": 0,
+    "perCallCostNanos": 0,
+    "maxInputBytes": 1048576,
+    "maxOutputTokens": 512,
+    "currency": "USD"
+  }
+}

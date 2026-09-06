@@ -57,7 +57,7 @@ func captureOpenAIEmbeddingRequest(t *testing.T, modelName string, dimensions in
 			t.Fatalf("decode request body: %v", err)
 		}
 		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write([]byte(`{"data":[{"embedding":[0.1,0.2],"index":0}]}`))
+		_ = json.NewEncoder(w).Encode(map[string]any{"data": []any{map[string]any{"embedding": make([]float32, dimensions), "index": 0}}})
 	}))
 	defer server.Close()
 

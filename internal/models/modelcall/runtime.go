@@ -96,17 +96,32 @@ func EvalScopeFromContext(ctx context.Context) EvalScope {
 
 type cacheObservationKey struct{}
 type CacheObservation struct {
-	ProviderRequests atomic.Int64
-	Hits             atomic.Int64
-	Misses           atomic.Int64
-	BytesRead        atomic.Int64
-	BytesWritten     atomic.Int64
+	EmbeddingResponses         atomic.Int64
+	EmbeddingReportedResponses atomic.Int64
+	EmbeddingReportedTokens    atomic.Int64
+	ProviderRequests           atomic.Int64
+	Hits                       atomic.Int64
+	Misses                     atomic.Int64
+	BytesRead                  atomic.Int64
+	BytesWritten               atomic.Int64
 	// Provider* captures only cache misses actually sent upstream. It remains
 	// zero for a full hit and lets the outer logical-call ledger price the real
 	// provider work instead of every requested text.
 	ProviderInputItems  atomic.Int64
 	ProviderInputBytes  atomic.Int64
 	ProviderInputTokens atomic.Int64
+}
+
+// Preserve provider usage across concurrent embedding sub-batches. A partial
+// response set must never be presented as complete reported usage.
+func ObserveEmbeddingUsage(ctx context.Context, reported bool, tokens int64) {
+	if observation, ok := ctx.Value(cacheObservationKey{}).(*CacheObservation); ok {
+		observation.EmbeddingResponses.Add(1)
+		if reported && tokens >= 0 {
+			observation.EmbeddingReportedResponses.Add(1)
+			observation.EmbeddingReportedTokens.Add(tokens)
+		}
+	}
 }
 
 func ObserveCacheProvider(ctx context.Context, items, bytes, tokens int64) {

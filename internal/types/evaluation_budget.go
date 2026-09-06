@@ -9,13 +9,16 @@ import (
 // PerCallCostNanos is an operator-reviewed upper bound at the byte/token caps,
 // in Currency; it is a reservation, not measured provider spend.
 type EvaluationBudget struct {
-	AllowPaid        bool   `json:"allow_paid" yaml:"allowPaid"`
-	MaxCalls         int64  `json:"max_calls" yaml:"maxCalls"`
-	MaxCostNanos     int64  `json:"max_cost_nanos" yaml:"maxCostNanos"`
-	PerCallCostNanos int64  `json:"per_call_cost_nanos" yaml:"perCallCostNanos"`
-	MaxInputBytes    int64  `json:"max_input_bytes" yaml:"maxInputBytes"`
-	MaxOutputTokens  int64  `json:"max_output_tokens" yaml:"maxOutputTokens"`
-	Currency         string `json:"currency" yaml:"currency"`
+	// Internal reservation override, never accepted from HTTP/YAML. Used only
+	// for a fixed price snapshot explicitly declaring a zero-priced model.
+	ReservationCostNanos *int64 `json:"-" yaml:"-"`
+	AllowPaid            bool   `json:"allow_paid" yaml:"allowPaid"`
+	MaxCalls             int64  `json:"max_calls" yaml:"maxCalls"`
+	MaxCostNanos         int64  `json:"max_cost_nanos" yaml:"maxCostNanos"`
+	PerCallCostNanos     int64  `json:"per_call_cost_nanos" yaml:"perCallCostNanos"`
+	MaxInputBytes        int64  `json:"max_input_bytes" yaml:"maxInputBytes"`
+	MaxOutputTokens      int64  `json:"max_output_tokens" yaml:"maxOutputTokens"`
+	Currency             string `json:"currency" yaml:"currency"`
 }
 
 func (b *EvaluationBudget) Validate() error {
@@ -24,6 +27,9 @@ func (b *EvaluationBudget) Validate() error {
 	}
 	if b.MaxCostNanos < 0 || b.PerCallCostNanos < 0 || b.PerCallCostNanos > b.MaxCostNanos {
 		return errors.New("invalid evaluation cost reservation bounds")
+	}
+	if b.ReservationCostNanos != nil && (*b.ReservationCostNanos < 0 || *b.ReservationCostNanos > b.PerCallCostNanos) {
+		return errors.New("invalid internal reservation cost")
 	}
 	if b.AllowPaid && (b.PerCallCostNanos == 0 || b.MaxCostNanos == 0 || strings.TrimSpace(b.Currency) == "") {
 		return errors.New("paid evaluation requires currency and positive per-call and total cost limits")

@@ -150,6 +150,13 @@ func (c *RemoteAPIChat) buildOutbound(
 	if err != nil {
 		return nil, "", false, err
 	}
+	// go-openai omits a zero temperature. Preserve explicit deterministic
+	// sampling on the DeepSeek raw path when non-thinking mode is requested.
+	if c.provider == provider.ProviderDeepSeek && opts != nil && opts.Thinking != nil && !*opts.Thinking {
+		if fields, ok := body.(map[string]any); ok {
+			fields["temperature"] = opts.Temperature
+		}
+	}
 
 	retention := resolveCacheRetention(opts)
 	policy := promptCachePolicyFor(c.provider, c.baseURL)
@@ -250,7 +257,7 @@ func (c *RemoteAPIChat) chatWithRawHTTP(ctx context.Context, endpoint string, cu
 
 	if resp.StatusCode != http.StatusOK {
 		body, _ := io.ReadAll(resp.Body)
-		return nil, fmt.Errorf("API request failed with status %d: %s", resp.StatusCode, string(body))
+		return nil, fmt.Errorf("API request failed with status %d: %s", resp.StatusCode, strings.ReplaceAll(string(body), c.apiKey, "[REDACTED]"))
 	}
 
 	body, err := io.ReadAll(resp.Body)
@@ -266,6 +273,23 @@ func (c *RemoteAPIChat) chatWithRawHTTP(ctx context.Context, endpoint string, cu
 	result, err := c.parseCompletionResponse(&chatResp)
 	if err != nil {
 		return nil, err
+	}
+	var raw struct {
+		Usage *struct {
+			PromptTokens     *int `json:"prompt_tokens"`
+			CompletionTokens *int `json:"completion_tokens"`
+		} `json:"usage"`
+	}
+	_ = json.Unmarshal(body, &raw)
+	result.Usage.UsageUnreported = raw.Usage == nil || raw.Usage.PromptTokens == nil || raw.Usage.CompletionTokens == nil
+	reasoningPresent := false
+	for _, choice := range chatResp.Choices {
+		reasoningPresent = reasoningPresent || strings.TrimSpace(choice.Message.ReasoningContent) != "" || strings.Contains(choice.Message.Content, "<think>")
+	}
+	logger.Infof(ctx, "[LLM Response] requested_model=%s actual_model=%s fingerprint=%s response_id=%s usage_reported=%t reasoning_present=%t",
+		c.modelName, chatResp.Model, chatResp.SystemFingerprint, chatResp.ID, !result.Usage.UsageUnreported, reasoningPresent)
+	if c.provider == provider.ProviderDeepSeek && opts != nil && opts.Thinking != nil && !*opts.Thinking && reasoningPresent {
+		return result, fmt.Errorf("DeepSeek returned reasoning despite thinking disabled")
 	}
 	c.applyCompletionToolCallMetadata(body, result)
 	applyRawPromptCacheUsage(body, &result.Usage)

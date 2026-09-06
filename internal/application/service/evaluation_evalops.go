@@ -788,7 +788,7 @@ func (e *EvaluationService) executeEvaluationCase(ctx context.Context, run *type
 		VectorThreshold: config.Retrieval.VectorThreshold, KeywordThreshold: config.Retrieval.KeywordThreshold, EmbeddingTopK: config.Retrieval.TopK,
 		RerankModelID: modelID(models.rerank), RerankTopK: config.Retrieval.RerankTopK, RerankThreshold: config.Retrieval.RerankThreshold,
 		ChatModelID: models.generation.ID, MaxRounds: e.config.Conversation.MaxRounds,
-		SummaryConfig:    types.SummaryConfig{Prompt: config.Generation.Prompt, ContextTemplate: config.Generation.ContextTemplate, NoMatchPrefix: e.config.Conversation.Summary.NoMatchPrefix, Temperature: config.Generation.Temperature, Seed: int(config.Generation.Seed), MaxTokens: config.Generation.MaxTokens, MaxCompletionTokens: config.Generation.MaxTokens},
+		SummaryConfig:    types.SummaryConfig{Thinking: config.Generation.Thinking, Prompt: config.Generation.Prompt, ContextTemplate: config.Generation.ContextTemplate, NoMatchPrefix: e.config.Conversation.Summary.NoMatchPrefix, Temperature: config.Generation.Temperature, Seed: int(config.Generation.Seed), MaxTokens: config.Generation.MaxTokens, MaxCompletionTokens: config.Generation.MaxTokens},
 		FallbackStrategy: types.FallbackStrategyFixed, FallbackResponse: "insufficient information",
 	}}
 	stage := &types.EvaluationStage{TenantID: run.TenantID, RunID: run.ID, CaseID: item.ID, StageName: types.EvaluationStageGeneration, Attempt: max(item.Attempt, 1), Status: types.EvaluationStageStatusRunning, StartedAt: &started, InputSummary: mustEvalJSON(map[string]any{"question_bytes": len(item.Question), "top_k": config.Retrieval.TopK})}

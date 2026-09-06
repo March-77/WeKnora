@@ -1,0 +1,14 @@
+{
+  "authorized": false,
+  "authorization_reference": null,
+  "currency": "CNY",
+  "state_file": "campaign-state.sqlite",
+  "max_cost_nanos": 203000000000,
+  "stages": {
+    "probe": 1000000000,
+    "pilot": 12000000000,
+    "stage2": 40000000000,
+    "quick": 150000000000
+  },
+  "note": "Proposal only. Record exact user-approved stages and cumulative limit before creating the local authorization. Later experiments are excluded."
+}

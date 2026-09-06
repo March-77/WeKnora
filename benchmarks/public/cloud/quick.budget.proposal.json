@@ -1,0 +1,53 @@
+{
+  "status": "proposal_not_authorized",
+  "stage": "quick",
+  "stage_ceiling_cny": 150,
+  "default": {
+    "allowPaid": false,
+    "maxCalls": 4096,
+    "maxCostNanos": 210000000,
+    "perCallCostNanos": 210000000,
+    "maxInputBytes": 65536,
+    "maxOutputTokens": 512,
+    "currency": "CNY"
+  },
+  "datasets": {
+    "duretrieval-zh": {
+      "maxCostNanos": 210000000
+    },
+    "scifact-en": {
+      "maxCostNanos": 210000000
+    },
+    "cmrc2018-zh": {
+      "maxCostNanos": 7560000000
+    },
+    "hotpotqa-en": {
+      "maxCostNanos": 7560000000
+    },
+    "rgb-noise-zh": {
+      "maxCostNanos": 44520000000
+    },
+    "rgb-integration-zh": {
+      "maxCostNanos": 7560000000
+    },
+    "rgb-counterfactual-zh": {
+      "maxCostNanos": 7560000000
+    },
+    "rgb-noise-en": {
+      "maxCostNanos": 44520000000
+    },
+    "rgb-integration-en": {
+      "maxCostNanos": 7560000000
+    },
+    "rgb-counterfactual-en": {
+      "maxCostNanos": 7560000000
+    }
+  },
+  "assumptions": [
+    "Official free embedding price snapshot installed with complete embedding_token meter in CNY; otherwise fail closed or consume the conservative nonzero reserve.",
+    "Non-thinking generation capped at 256 output tokens; reservation covers 512.",
+    "65536 serialized input bytes plus 2048 protocol tokens at peak cache-miss CNY price; per-call 0.21 CNY.",
+    "BATCH_EMBED_SIZE=8; larger requests fail, never truncate required evidence.",
+    "All ten runs share one cumulative campaign allocation store."
+  ]
+}

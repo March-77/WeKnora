@@ -80,6 +80,29 @@ func (e *EvaluationService) withEvaluationBudget(ctx context.Context, run *types
 		if (modelID == models.generation.ID || models.judge != nil && modelID == models.judge.ID) && output == 0 {
 			return errors.New("evaluation generation requires a finite output token limit")
 		}
-		return repo.ReserveEvaluationBudget(callCtx, run.TenantID, run.ID, budget)
+		reserved := budget
+		// Free cloud embedding still requires remote opt-in, call limits,
+		// durable reservations and ledger evidence. Missing pricing is never free.
+		if modelID == models.embedding.ID && explicitlyFreeEvaluationPrice(prices[modelID], budget.Currency, modelcall.MeterEmbeddingToken) {
+			zero := int64(0)
+			reserved.ReservationCostNanos = &zero
+		}
+		return repo.ReserveEvaluationBudget(callCtx, run.TenantID, run.ID, reserved)
 	}), nil
+}
+
+func explicitlyFreeEvaluationPrice(price modelcall.PriceSnapshot, currency string, required modelcall.Meter) bool {
+	if price.Version == "" || price.Currency != currency || len(price.Rates) == 0 {
+		return false
+	}
+	found := false
+	seen := map[modelcall.Meter]bool{}
+	for _, rate := range price.Rates {
+		if rate.Meter == "" || rate.UnitNanos != 0 || rate.PerUnits <= 0 || seen[rate.Meter] {
+			return false
+		}
+		seen[rate.Meter] = true
+		found = found || rate.Meter == required
+	}
+	return found && seen[modelcall.MeterRequest]
 }

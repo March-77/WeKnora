@@ -20,14 +20,14 @@ class OfflineSuiteTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, {
             "WEKNORA_MEMORY_EVAL_MODEL": "do-not-call",
-            "DEEPSEEK_API_KEY": "do-not-call", "ALIYUN_API_KEY": "do-not-call",
+            "DEEPSEEK_API_KEY": "do-not-call", "SILICONFLOW_API_KEY": "do-not-call", "ALIYUN_API_KEY": "do-not-call",
         }), patch.object(suite, "command", side_effect=command):
             out = Path(directory)
             self.assertEqual(suite.test_suite(argparse.Namespace(output=out)), 1)
             checks = json.loads((out / "checks.json").read_text())
             self.assertEqual(checks, dict(adapters=0, backend=1, client=0, cli=0, frontend=0))
         for _, _, env in calls:
-            for key in ("WEKNORA_MEMORY_EVAL_MODEL", "DEEPSEEK_API_KEY", "ALIYUN_API_KEY"):
+            for key in ("WEKNORA_MEMORY_EVAL_MODEL", "DEEPSEEK_API_KEY", "SILICONFLOW_API_KEY", "ALIYUN_API_KEY"):
                 self.assertEqual(env[key], "")
         self.assertTrue(any(cwd == suite.ROOT / "client" for _, cwd, _ in calls))
         self.assertFalse(any("./client/..." in argv for argv, _, _ in calls))

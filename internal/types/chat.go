@@ -19,9 +19,12 @@ const (
 
 // TokenUsage holds token consumption statistics returned by the model API.
 type TokenUsage struct {
-	PromptTokens     int `json:"prompt_tokens"`
-	CompletionTokens int `json:"completion_tokens"`
-	TotalTokens      int `json:"total_tokens"`
+	// True when the raw provider response omitted token usage. Zero counters
+	// then represent missing information, not a reported zero-token call.
+	UsageUnreported  bool `json:"usage_unreported,omitempty"`
+	PromptTokens     int  `json:"prompt_tokens"`
+	CompletionTokens int  `json:"completion_tokens"`
+	TotalTokens      int  `json:"total_tokens"`
 	// CachedTokens is the legacy alias for CacheReadTokens. It remains on the
 	// wire for compatibility with existing API consumers.
 	CachedTokens     int               `json:"cached_tokens,omitempty"`

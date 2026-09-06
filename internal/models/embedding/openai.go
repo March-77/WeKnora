@@ -5,8 +5,10 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"github.com/Tencent/WeKnora/internal/models/modelcall"
 	"io"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/Tencent/WeKnora/internal/logger"
@@ -40,6 +42,10 @@ type OpenAIEmbedRequest struct {
 
 // OpenAIEmbedResponse represents an OpenAI embedding response
 type OpenAIEmbedResponse struct {
+	Model string `json:"model"`
+	Usage *struct {
+		PromptTokens *int64 `json:"prompt_tokens"`
+	} `json:"usage"`
 	Data []struct {
 		Embedding []float32 `json:"embedding"`
 		Index     int       `json:"index"`
@@ -94,14 +100,12 @@ func (e *OpenAIEmbedder) SetSupportsDimensionOverride(supported bool) {
 
 // Embed converts text to vector
 func (e *OpenAIEmbedder) Embed(ctx context.Context, text string) ([]float32, error) {
-	for range 3 {
-		embeddings, err := e.BatchEmbed(ctx, []string{text})
-		if err != nil {
-			return nil, err
-		}
-		if len(embeddings) > 0 {
-			return embeddings[0], nil
-		}
+	embeddings, err := e.BatchEmbed(ctx, []string{text})
+	if err != nil {
+		return nil, err
+	}
+	if len(embeddings) > 0 {
+		return embeddings[0], nil
 	}
 	return nil, fmt.Errorf("no embedding returned")
 }
@@ -111,7 +115,13 @@ func (e *OpenAIEmbedder) doRequestWithRetry(ctx context.Context, jsonData []byte
 	var err error
 	url := e.baseURL + "/embeddings"
 
-	for i := 0; i <= e.maxRetries; i++ {
+	retries := e.maxRetries
+	// A failed evaluation request must retain its reservation and be reviewed.
+	// Do not replay it invisibly underneath the persistent budget/checkpoint.
+	if modelcall.EvalScopeFromContext(ctx).RunID != "" {
+		retries = 0
+	}
+	for i := 0; i <= retries; i++ {
 		if i > 0 {
 			backoffTime := time.Duration(1<<uint(i-1)) * time.Second
 			if backoffTime > 10*time.Second {
@@ -225,7 +235,7 @@ func (e *OpenAIEmbedder) BatchEmbed(ctx context.Context, texts []string) ([][]fl
 
 	if resp.StatusCode != http.StatusOK {
 		// Log detailed error response from OpenAI API
-		bodyStr := string(body)
+		bodyStr := strings.ReplaceAll(string(body), e.apiKey, "[REDACTED]")
 		if len(bodyStr) > 1000 {
 			bodyStr = bodyStr[:1000] + "... (truncated)"
 		}
@@ -240,10 +250,26 @@ func (e *OpenAIEmbedder) BatchEmbed(ctx context.Context, texts []string) ([][]fl
 		return nil, fmt.Errorf("unmarshal response: %w", err)
 	}
 
-	// Extract embedding vectors
-	embeddings := make([][]float32, 0, len(response.Data))
+	modelcall.ObserveEmbeddingUsage(ctx, response.Usage != nil && response.Usage.PromptTokens != nil, func() int64 {
+		if response.Usage != nil && response.Usage.PromptTokens != nil {
+			return *response.Usage.PromptTokens
+		}
+		return 0
+	}())
+	logger.Infof(ctx, "[Embedding Response] requested_model=%s actual_model=%s trace_id=%s vectors=%d usage_reported=%t",
+		e.modelName, response.Model, resp.Header.Get("x-siliconcloud-trace-id"), len(response.Data), response.Usage != nil && response.Usage.PromptTokens != nil)
+	if len(response.Data) != len(texts) {
+		return nil, fmt.Errorf("embedding response count %d does not match input count %d", len(response.Data), len(texts))
+	}
+	embeddings := make([][]float32, len(texts))
 	for _, data := range response.Data {
-		embeddings = append(embeddings, data.Embedding)
+		if data.Index < 0 || data.Index >= len(texts) || embeddings[data.Index] != nil {
+			return nil, fmt.Errorf("embedding response has invalid or duplicate index %d", data.Index)
+		}
+		if len(data.Embedding) == 0 || (e.dimensions > 0 && len(data.Embedding) != e.dimensions) {
+			return nil, fmt.Errorf("embedding dimension %d does not match configured %d", len(data.Embedding), e.dimensions)
+		}
+		embeddings[data.Index] = data.Embedding
 	}
 
 	return embeddings, nil

@@ -91,6 +91,7 @@ type EvaluationRetrievalConfig struct {
 }
 
 type EvaluationGenerationConfig struct {
+	Thinking        *bool   `json:"thinking,omitempty" yaml:"thinking,omitempty"`
 	Prompt          string  `json:"prompt,omitempty" yaml:"prompt,omitempty"`
 	ContextTemplate string  `json:"context_template,omitempty" yaml:"contextTemplate,omitempty"`
 	ModelRef        string  `json:"model_ref" yaml:"modelRef"`

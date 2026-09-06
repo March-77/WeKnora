@@ -9,6 +9,30 @@ from cache_experiment import api
 from datasets import canonical, digest
 
 
+def collect_ledger(run_id, output):
+    rows, offset, seen, expected = [], 0, set(), None
+    while True:
+        query = urllib.parse.urlencode({"run_id": run_id, "limit": 200, "offset": offset})
+        page = api("model-calls?" + query)
+        if expected is None:
+            expected = page["total"]
+        if expected != page["total"]:
+            raise ValueError("terminal run ledger changed during export")
+        for row in page["items"]:
+            if row["id"] in seen or row.get("run_id") != run_id:
+                raise ValueError("duplicate or unrelated ledger evidence")
+            seen.add(row["id"])
+            rows.append(row)
+        (output / f"ledger-page-{offset:06d}.json").write_bytes(canonical(page))
+        offset += len(page["items"])
+        if offset == expected:
+            break
+        if not page["items"] or offset > expected:
+            raise ValueError("incomplete ledger pagination")
+    (output / "model-call-ledger.jsonl").write_bytes(b"".join(canonical(row) for row in rows))
+    return rows
+
+
 def collect(run_id, output):
     run = api("runs/" + urllib.parse.quote(run_id, safe=""))
     if run["run"]["status"] not in ["succeeded", "failed", "cancelled"]:
@@ -44,7 +68,8 @@ def collect(run_id, output):
                             "retrieved_passage_ids": output_snapshot.get("retrieved_passage_ids"),
                             "status": c["status"], "metrics": detail["metrics"]})
     (output / "predictions.jsonl").write_bytes(b"".join(canonical(r) for r in predictions))
-    files = ["run.json", "case-details.jsonl", "predictions.jsonl"]
+    collect_ledger(run_id, output)
+    files = sorted(p.name for p in output.iterdir() if p.is_file())
     (output / "evidence.manifest.json").write_bytes(canonical({"run_id": run_id, "sha256": {p: digest((output/p).read_bytes()) for p in files}}))
     return details
 

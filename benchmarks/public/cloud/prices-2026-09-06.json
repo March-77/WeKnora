@@ -1,0 +1,44 @@
+{
+  "observed_at": "2026-09-06",
+  "currency": "CNY",
+  "requested_model": "deepseek-v4-flash",
+  "documented_version": "DeepSeek-V4-Flash-0731",
+  "immutable_weight_lock": false,
+  "actual_response_model": null,
+  "response_fingerprint": null,
+  "limitation": "Provider model aliases are mutable; documented version is not an account inference observation or weight digest.",
+  "deepseek_per_million": {
+    "peak": {
+      "input_miss": 3.0,
+      "input_hit": 0.1,
+      "output": 9.0
+    },
+    "off_peak": {
+      "input_miss": 1.5,
+      "input_hit": 0.05,
+      "output": 4.5
+    }
+  },
+  "peak_schedule": "Asia/Shanghai Mon-Fri 09:00-12:00 and 14:00-18:00",
+  "reservation_price": "peak, all input cache miss",
+  "siliconflow": {
+    "BAAI/bge-m3": {
+      "input_per_million_cny": 0,
+      "status": "officially_declared_free",
+      "actual_dimension": null,
+      "expected_dimension": 1024
+    },
+    "BAAI/bge-reranker-v2-m3": {
+      "input_per_million_cny": 0,
+      "status": "officially_declared_free",
+      "enabled": false
+    }
+  },
+  "sources": [
+    "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/",
+    "https://api-docs.deepseek.com/quick_start/pricing/",
+    "https://siliconflow.cn/pricing"
+  ],
+  "billing_currency_verified": false,
+  "actual_provider_bill": null
+}

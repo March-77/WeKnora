@@ -51,7 +51,7 @@ def config_for(manifest, profile, embedding, generation, paid=False):
             "knowledgeBase": {"fixtures": "fixtures.jsonl", "fixtureSha256": manifest["sha256"]["fixtures.jsonl"],
                               "embeddingRef": embedding, "chunking": profile["chunking"]},
             "retrieval": profile["retrieval"],
-            "generation": {"modelRef": generation, "temperature": 0, "seed": profile["seed"],
+            "generation": {"modelRef": generation, "thinking": False, "temperature": 0, "seed": profile["seed"],
                            "maxTokens": profile["max_tokens"], "promptVersion": "public-rag-v1",
                            "prompt": "Answer the question using only the supplied evidence. If evidence is insufficient, say insufficient information. Use the language of the question.",
                            "contextTemplate": "Question: {{query}}\nEvidence:\n{{contexts}}"},
@@ -66,6 +66,10 @@ def config_for(manifest, profile, embedding, generation, paid=False):
 def prepare_suite(args):
     lock = read(ROOT / "benchmarks/public/sources.lock.json")
     profile = read(ROOT / f"benchmarks/public/{args.profile}.json")
+    review_path = ROOT / "benchmarks/public/cloud/license-review-2026-09-06.json"
+    review = read(review_path) if review_path.exists() else {}
+    if review and review["source_lock_sha256"] != digest((ROOT / "benchmarks/public/sources.lock.json").read_bytes()):
+        raise ValueError("license review does not match the immutable source lock")
     selected = set(args.dataset or [x["id"] for x in lock["datasets"]])
     known = {x["id"] for x in lock["datasets"]}
     if selected - known:
@@ -76,8 +80,13 @@ def prepare_suite(args):
         out = args.output / entry["id"]
         if out.exists():
             raise ValueError(f"output already exists: {out}; use a new directory to preserve evidence")
+        license_review = review.get("datasets", {}).get(entry["id"], {})
+        verified = license_review.get("status") == "declared" and bool(license_review.get("evidence_sha256"))
         manifest = prepare(entry, args.cache, out, profile["case_limit"], profile["seed"],
-                           profile["distractors"], args.download, args.accept_unverified_license)
+                           profile["distractors"], args.download, args.accept_unverified_license or verified)
+        if license_review:
+            manifest["license_review"] = license_review
+            (out / "dataset.lock.json").write_bytes(canonical(manifest))
         config = config_for(manifest, profile, args.embedding, args.generation)
         (out / "benchmark.yaml").write_bytes(canonical(config))
         print(f"prepared {entry['id']}: {manifest['cases']} cases, {manifest['corpus']} passages; no evaluation executed")
@@ -95,18 +104,28 @@ def binary():
 
 
 def run_suite(args):
-    if args.establish_baseline == bool(args.baselines):
-        raise ValueError("choose exactly one of --establish-baseline or --baselines")
+    smoke = getattr(args, "smoke_only", False)
+    if sum([bool(args.establish_baseline), bool(args.baselines), smoke]) != 1:
+        raise ValueError("choose exactly one of --smoke-only, --establish-baseline or --baselines")
+    if args.allow_paid and (not args.budget or not args.campaign or not args.stage):
+        raise ValueError("paid suite requires --budget, --campaign and --stage with explicit cumulative authorization")
+    authorization = read(args.campaign) if args.allow_paid else None
+    if authorization is not None and authorization.get("authorized") is not True:
+        raise ValueError("campaign budget has no explicit authorization")
     cli = binary()
     baseline = read(args.baselines) if args.baselines else {}
     configs = sorted(args.input.glob("*/benchmark.yaml"))
     if not configs:
         raise ValueError("no prepared bundles")
+    if args.allow_paid:
+        locked_ids = {d["id"] for d in read(ROOT / "benchmarks/public/sources.lock.json")["datasets"]}
+        if {p.parent.name for p in configs} != locked_ids:
+            raise ValueError("cloud stages require all ten locked entries; unresolved entries remain pending")
     results, failure = [], False
     for path in configs:
         config = read(path)
         dataset = path.parent.name
-        if not args.establish_baseline and dataset not in baseline:
+        if not smoke and not args.establish_baseline and dataset not in baseline:
             raise ValueError(f"missing baseline for {dataset}; initial baseline creation must be explicit")
         out = args.output / dataset
         if out.exists():
@@ -115,7 +134,8 @@ def run_suite(args):
         if args.allow_paid:
             if args.budget is None:
                 raise ValueError("--allow-paid also requires --budget with reviewed currency/per-call ceilings")
-            config["budget"] = {**read(args.budget), "allowPaid": True}
+            planned = read(args.budget)
+            config["budget"] = {**planned.get("default", planned), **planned.get("datasets", {}).get(dataset, {}), "allowPaid": True}
         # Keep paths relative to the original immutable bundle.
         resolved = path.parent / "benchmark.execution.yaml"
         if resolved.exists():
@@ -125,6 +145,13 @@ def run_suite(args):
                 "--output", out, "--format", "json"]
         if dataset in baseline:
             argv += ["--baseline", baseline[dataset]["run_id"]]
+        if args.allow_paid:
+            from campaign import allocate
+            state = args.campaign.parent / authorization["state_file"]
+            allocation = allocate(state, authorization, args.stage,
+                str(out.resolve()), config["budget"]["maxCostNanos"], config["budget"]["currency"])
+            args.output.mkdir(parents=True, exist_ok=True)
+            (args.output / f"{dataset}.allocation.json").write_bytes(canonical(allocation))
         started = time.time()
         code = command(argv, log=args.output / f"{dataset}.log")
         detail = read(out / "run.json") if (out / "run.json").exists() else {}
@@ -148,15 +175,23 @@ def run_suite(args):
             (r.get('status') == 'inconclusive' and 'paired baseline observations are unavailable' in r.get('reason', '')
              and 'incomplete' not in r.get('reason', '')) for r in rules)
         accepted = args.establish_baseline and row["status"] == "succeeded" and code != 0 and detail.get("gate", {}).get("status") == "inconclusive" and bool(detail.get("metrics")) and missing_baseline_only
-        failure |= code != 0 and not accepted
+        smoke_completed = smoke and row["status"] == "succeeded" and detail.get("gate", {}).get("status") in ["pass", "inconclusive"] and bool(detail.get("metrics"))
+        failure |= row["status"] != "succeeded" or (code != 0 and not accepted and not smoke_completed)
+        row["smoke_only"] = smoke
+        row["chain_review_required"] = smoke_completed
+        args.output.mkdir(parents=True, exist_ok=True)
+        (args.output / "suite.partial.json").write_bytes(canonical({"results": results, "failure": failure}))
         if accepted:
             row["baseline_review_required"] = True
         shutil.copy2(path.parent / "dataset.lock.json", out / "dataset.lock.json") if out.exists() else None
+        if smoke and failure:
+            break
     args.output.mkdir(parents=True, exist_ok=True)
-    (args.output / "suite.json").write_bytes(canonical({"results": results, "passed": None if args.establish_baseline else not failure}))
+    (args.output / "suite.json").write_bytes(canonical({"results": results, "passed": None if args.establish_baseline or smoke else not failure}))
     render_report(results, args.output)
     proposed = {r["dataset"]: {"run_id": r["run_id"], "status": r["status"]} for r in results if r["status"] == "succeeded"}
-    (args.output / "baseline.candidate.json").write_bytes(canonical(proposed))
+    if not smoke:
+        (args.output / "baseline.candidate.json").write_bytes(canonical(proposed))
     return int(failure)
 
 
@@ -182,8 +217,9 @@ def test_suite(args):
               (["npm.cmd" if os.name == "nt" else "npm", "run", "test:evalops"], ROOT / "frontend", "frontend")]
     # Never inherit opt-ins for upstream live model tests into this offline job.
     offline_env = {**os.environ, "WEKNORA_MEMORY_EVAL_MODEL": "",
-                   "DEEPSEEK_API_KEY": "", "ALIYUN_API_KEY": ""}
-    results = {name: command(argv, cwd, out / f"{name}.log", env=offline_env) for argv, cwd, name in checks}
+                   "DEEPSEEK_API_KEY": "", "SILICONFLOW_API_KEY": "", "ALIYUN_API_KEY": ""}
+    selected = getattr(args, "check", None)
+    results = {name: command(argv, cwd, out / f"{name}.log", env=offline_env) for argv, cwd, name in checks if not selected or name in selected}
     (out / "checks.json").write_bytes(canonical(results))
     return int(any(results.values()))
 
@@ -192,7 +228,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="action", required=True)
     p = sub.add_parser("prepare")
-    p.add_argument("--profile", choices=["quick", "full"], default="quick")
+    p.add_argument("--profile", choices=["pilot", "stage2", "quick", "full"], default="quick")
     p.add_argument("--dataset", action="append")
     p.add_argument("--cache", type=Path, default=ROOT / "artifacts/datasets/cache")
     p.add_argument("--output", type=Path, default=ROOT / "artifacts/datasets/quick")
@@ -205,10 +241,14 @@ def main():
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--baselines", type=Path)
     p.add_argument("--establish-baseline", action="store_true")
+    p.add_argument("--smoke-only", action="store_true", help="Chain validation only; no baseline candidate, retain gate inconclusive, stop after failure")
+    p.add_argument("--campaign", type=Path, help="Explicit authorization and cumulative stage ceilings")
+    p.add_argument("--stage", choices=["pilot", "stage2", "quick", "paired", "degradation", "recovery", "rerank", "full", "embedding-cache", "wiki-cache"])
     p.add_argument("--allow-paid", action="store_true")
     p.add_argument("--budget", type=Path)
     p.add_argument("--timeout", default="12h")
     p = sub.add_parser("test")
+    p.add_argument("--check", action="append", choices=["adapters", "backend", "client", "cli", "frontend"], help="Run only relevant checks, retaining offline environment isolation")
     p.add_argument("--output", type=Path, default=ROOT / "artifacts/evalops-tests")
     args = parser.parse_args()
     try:

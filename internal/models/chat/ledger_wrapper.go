@@ -126,7 +126,7 @@ func responseUsage(response *types.ChatResponse) *types.TokenUsage {
 	return &response.Usage
 }
 func applyChatUsage(event *modelcall.Event, usage *types.TokenUsage) {
-	if usage == nil {
+	if usage == nil || usage.UsageUnreported {
 		return
 	}
 	event.Usage = modelcall.Usage{PromptTokens: int64(usage.PromptTokens), CompletionTokens: int64(usage.CompletionTokens), TotalTokens: int64(usage.TotalTokens), CacheReadTokens: int64(usage.CacheReadTokens), CacheWriteTokens: int64(usage.CacheWriteTokens), CacheMissTokens: int64(usage.CacheMissTokens), Source: modelcall.UsageSourceReported, ProviderCache: modelcall.CacheStatus(usage.CacheStatus)}

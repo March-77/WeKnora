@@ -118,7 +118,7 @@ def retrieval(corpus, queries, qrels, language):
     return cases, docs
 
 
-def cmrc(data):
+def cmrc(data, strict=True):
     cases, docs = [], {}
     for article in data["data"]:
         for paragraph in article["paragraphs"]:
@@ -129,12 +129,17 @@ def cmrc(data):
                 answers = q["answers"]
                 if not answers:
                     raise ValueError("CMRC requires public labeled dev data")
+                issues = []
                 for a in answers:
                     start = a["answer_start"]
                     if content[start:start + len(a["text"])] != a["text"]:
-                        raise ValueError(f"CMRC answer span mismatch: {q['id']}")
+                        issues.append("CMRC answer span mismatch")
+                        if strict:
+                            raise ValueError(f"CMRC answer span mismatch: {q['id']}")
                 cases.append(case(q["id"], q["question"], [key], list(dict.fromkeys(a["text"] for a in answers)),
                                   "zh", task="qa", answer_spans=answers, source_split="dev"))
+                if issues:
+                    cases[-1]["metadata"]["source_annotation_issues"] = issues
     return cases, docs
 
 
@@ -142,7 +147,7 @@ def pairs(value, a, b):
     return list(zip(value[a], value[b])) if isinstance(value, dict) else [(x[a], x[b]) if isinstance(x, dict) else tuple(x) for x in value]
 
 
-def hotpot(records):
+def hotpot(records, strict=True):
     cases, docs = [], {}
     for r in records:
         key = str(r.get("id", r.get("_id")))
@@ -154,12 +159,17 @@ def hotpot(records):
             title_ids[title] = pid
             sentence_ids[title] = sentences
         support = pairs(r["supporting_facts"], "title", "sent_id")
+        issues = []
         for title, index in support:
             if title not in title_ids or not 0 <= index < len(sentence_ids[title]):
-                raise ValueError(f"Hotpot supporting fact missing: {key}/{title}/{index}")
-        cases.append(case(key, r["question"], [title_ids[t] for t, _ in support], [r["answer"]], "en",
+                issues.append(f"Hotpot supporting fact missing: {title}/{index}")
+                if strict:
+                    raise ValueError(f"Hotpot supporting fact missing: {key}/{title}/{index}")
+        cases.append(case(key, r["question"], [title_ids[t] for t, _ in support if t in title_ids], [r["answer"]], "en",
                           task="qa", supporting_facts=support, context_ids=list(title_ids.values()),
                           type=r["type"], level=r["level"], source_split="distractor/validation"))
+        if issues:
+            cases[-1]["metadata"]["source_annotation_issues"] = issues
     return cases, docs
 
 
@@ -242,14 +252,19 @@ def prepare(entry, cache, output, limit, seed, distractors, download=False, acce
     if kind == "retrieval":
         cases, docs = retrieval(rows(paths["corpus"]), rows(paths["queries"]), rows(paths["qrels"]), entry["language"])
     elif kind == "cmrc":
-        cases, docs = cmrc(json.loads(paths["data"].read_text(encoding="utf-8")))
+        cases, docs = cmrc(json.loads(paths["data"].read_text(encoding="utf-8")), strict=False)
     elif kind == "hotpot":
-        cases, docs = hotpot(rows(paths["data"]))
+        cases, docs = hotpot(rows(paths["data"]), strict=False)
     else:
         cases, docs = rgb(rows(paths["data"]), entry["language"], entry["variant"])
     if len({c["case_key"] for c in cases}) != len(cases) or not cases:
         raise ValueError("duplicate case keys or empty labeled split")
+    source_issues = [{"case_key": c["case_key"], "issues": c["metadata"]["source_annotation_issues"]}
+                     for c in cases if c["metadata"].get("source_annotation_issues")]
     cases = sample(cases, limit, seed)
+    invalid_selected = [c["case_key"] for c in cases if c["metadata"].get("source_annotation_issues")]
+    if invalid_selected:
+        raise ValueError(f"selected cases have invalid source evidence (no replacement or label repair): {invalid_selected}")
     if kind == "rgb":
         cases = rgb_scenarios(cases, seed)
     # Quick corpus contains all positive evidence AND deterministic distractors.
@@ -266,6 +281,7 @@ def prepare(entry, cache, output, limit, seed, distractors, download=False, acce
                 "sampling": {"algorithm": "sha256(seed+NUL+case_key)", "seed": seed, "limit": limit,
                              "distractors": distractors, "selected_ids": [c["case_key"] for c in cases]},
                 "cases": len(cases), "corpus": len(docs), "license": entry["license"],
+                "source_annotation_issues": source_issues, "selected_evidence_validated": True,
                 "source_lock": entry, "source_sha256": {role: digest(p.read_bytes()) for role, p in paths.items()},
                 "sha256": {name: digest((output / name).read_bytes()) for name in ["dataset.jsonl", "fixtures.jsonl"]}}
     (output / "dataset.lock.json").write_bytes(canonical(manifest))
