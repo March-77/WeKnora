@@ -203,23 +203,17 @@ func TestLearningRecommendationLaterUsesFiniteCooldown(t *testing.T) {
 }
 
 func TestLearningRecommendationHardFiltersUnmetPrerequisite(t *testing.T) {
-	svc, repo, ctx := newLearningServiceTestHarness(t)
+	svc, _, ctx := newLearningServiceTestHarness(t)
 	recommendations, err := svc.Recommendations(ctx, "kb-1", 10)
 	require.NoError(t, err)
 	for _, item := range recommendations {
 		require.NotEqual(t, "concept/vector", item.NodeSlug, "unmet prerequisite must be a hard filter")
 	}
 
-	scope, err := ResolveScope(ctx)
-	require.NoError(t, err)
-	profile, err := repo.EnsureProfile(ctx, scope, "kb-1")
-	require.NoError(t, err)
-	require.NoError(t, repo.UpsertNodeState(ctx, scope, "kb-1", &types.LearningNodeState{
-		ID: "state-basics", KnowledgeBaseID: "kb-1", NodeSlug: "concept/basics",
-		Alpha: 9, Beta: 1, Mastery: 0.9, Confidence: 0.8, Status: StatusMastered,
-		AlgorithmVersion: AlgorithmVersion, ProfileGeneration: profile.Generation,
-		RecomputedAt: svc.now(),
-	}))
+	for i := 0; i < 4; i++ {
+		_, err = svc.recordEvidence(ctx, recordEvidenceRequest{KnowledgeBaseID: "kb-1", Mapping: MappingInput{NodeSlug: "concept/basics"}, EvidenceType: types.LearningEvidenceTypeQuizAnswer, Direction: DirectionPositive, Weight: 1.2, OccurredAt: svc.now(), IdempotencyKey: fmt.Sprint(i)})
+		require.NoError(t, err)
+	}
 	recommendations, err = svc.Recommendations(ctx, "kb-1", 10)
 	require.NoError(t, err)
 	found := false
@@ -416,4 +410,9 @@ func TestLearningDetachedSessionEvidenceRejectsGenerationCapturedBeforeClear(t *
 		IdempotencyKey:     "learning-session:" + session.ID,
 	})
 	require.ErrorIs(t, err, interfaces.ErrLearningGenerationStale)
+}
+
+func (f *fakeLearningMemory) MemoryAvailable(context.Context) bool { return true }
+func (f *fakeLearningMemory) ListItems(context.Context, string, int, int) ([]*types.MemoryItem, int64, error) {
+	return nil, 0, nil
 }

@@ -33,7 +33,7 @@ var versionedSQLiteColumns = map[string][]string{
 	"tenants":                  {"api_principal_config"},           // 000064
 	"users":                    {"is_system_admin"},                // 000053
 	"knowledges":               {"pending_subtasks_count"},         // 000056
-	"messages":                 {"attachments", "usage"},                    // 000034
+	"messages":                 {"attachments", "usage"},           // 000034
 	"tenant_invitations":       {"token", "accepted_count"},        // 000054
 	"embed_channels":           {"allow_memory"},                   // 000060
 	"mcp_oauth_tokens":         {"principal_type", "principal_id"}, // 000064
@@ -41,8 +41,8 @@ var versionedSQLiteColumns = map[string][]string{
 	"learning_node_states":     {"node_slug", "alpha", "beta", "mastery", "confidence", "status"},
 	"learning_evidence":        {"mapping_method", "mapping_score", "mapping_version", "occurred_at", "half_life_days", "fingerprint"},
 	"learning_recommendations": {"title", "prerequisite_readiness", "interest_affinity", "reason_codes", "state_revision"},
-	"learning_sessions":        {"source_material", "key_points", "response", "rubric", "profile_generation"},
-	"mcp_tool_approvals": {"enabled"}, // 000091
+	"learning_sessions":        {"source_material", "key_points", "response", "rubric", "assessment", "profile_generation"},
+	"mcp_tool_approvals":       {"enabled"}, // 000091
 }
 
 const expectedSQLiteMigrationVersion = 14

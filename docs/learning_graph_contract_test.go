@@ -31,7 +31,7 @@ func TestLearningGraphAPIDocumentCoversRegisteredContract(t *testing.T) {
 		}
 	}
 	for _, version := range []string{
-		"learning-graph/v1",
+		"learning-graph/v2",
 		"wiki-page-mapping/v1",
 		"feynman-keypoints/v1",
 	} {

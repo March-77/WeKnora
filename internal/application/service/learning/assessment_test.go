@@ -1,0 +1,135 @@
+package learning
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"testing"
+	"time"
+
+	"github.com/Tencent/WeKnora/internal/types"
+	"github.com/Tencent/WeKnora/internal/types/interfaces"
+	"github.com/stretchr/testify/require"
+)
+
+func addTestQuiz(svc *Service) {
+	questions := []QuizQuestion{}
+	for i := 0; i < 4; i++ {
+		questions = append(questions, QuizQuestion{ID: fmt.Sprint(i), Prompt: "Which fact is supported?", Options: []string{"supported", "unsupported"}, Answer: 0, SourceRef: "doc-basics", Rationale: "The authored source supports option one."})
+	}
+	page := svc.wiki.(*fakeLearningWiki).pages[0]
+	page.SourceRefs = types.StringArray{"doc-basics|Basics"}
+	page.PageMetadata = jsonValue(map[string]any{"learning": map[string]any{"schema_version": 1, "quiz": AuthoredQuiz{Version: "basics-1", Questions: questions}}})
+}
+
+func TestLearningQuizFirstAttemptAndSnapshot(t *testing.T) {
+	svc, repo, ctx := newLearningServiceTestHarness(t)
+	addTestQuiz(svc)
+	session, err := svc.StartSession(ctx, "kb-1", "concept/basics")
+	require.NoError(t, err)
+	public, err := json.Marshal(PublicQuiz(session))
+	require.NoError(t, err)
+	require.NotContains(t, string(public), `"answer"`)
+	require.NotContains(t, string(public), `"rationale"`)
+	// A later Wiki edit does not change an in-flight question's answer key.
+	svc.wiki.(*fakeLearningWiki).pages[0].PageMetadata = nil
+	result, err := svc.CompleteSession(ctx, "kb-1", session.ID, `{"0":0,"1":0,"2":0,"3":0}`)
+	require.NoError(t, err)
+	require.Equal(t, StatusMastered, result.State.Status)
+	next, err := svc.Recommendations(ctx, "kb-1", 20)
+	require.NoError(t, err)
+	found := false
+	for _, item := range next {
+		if item.NodeSlug == "concept/vector" {
+			found = true
+		}
+	}
+	require.True(t, found)
+	addTestQuiz(svc)
+	again, err := svc.StartSession(ctx, "kb-1", "concept/basics")
+	require.NoError(t, err)
+	second, err := svc.CompleteSession(ctx, "kb-1", again.ID, `{"0":0,"1":0,"2":0,"3":0}`)
+	require.NoError(t, err)
+	require.InDelta(t, result.State.Mastery, second.State.Mastery, 1e-12)
+	scope, _ := ResolveScope(ctx)
+	rows, err := repo.ListAllEvidence(ctx, scope, "kb-1")
+	require.NoError(t, err)
+	require.Len(t, rows, 4)
+	_, err = svc.CompleteSession(ctx, "kb-1", again.ID, `{"0":1,"1":1,"2":1,"3":1}`)
+	require.ErrorIs(t, err, ErrSessionAlreadyClosed)
+}
+
+func TestLearningQuizRejectsMalformedAnswersWithoutPartialEvidence(t *testing.T) {
+	svc, repo, ctx := newLearningServiceTestHarness(t)
+	addTestQuiz(svc)
+	session, err := svc.StartSession(ctx, "kb-1", "concept/basics")
+	require.NoError(t, err)
+	for _, response := range []string{`{"0":0}`, `{"0":null,"1":0,"2":0,"3":0}`, `{"0":0,"1":0,"2":0,"3":9}`, `{"0":0,"1":0,"2":0,"foreign":0}`} {
+		_, err = svc.CompleteSession(ctx, "kb-1", session.ID, response)
+		require.ErrorIs(t, err, ErrInvalidEvidence)
+	}
+	scope, _ := ResolveScope(ctx)
+	rows, err := repo.ListAllEvidence(ctx, scope, "kb-1")
+	require.NoError(t, err)
+	require.Empty(t, rows)
+	_, err = svc.Clear(ctx, "kb-1")
+	require.NoError(t, err)
+	_, err = svc.completeQuiz(ctx, "kb-1", session, `{"0":0,"1":0,"2":0,"3":0}`)
+	require.ErrorIs(t, err, interfaces.ErrLearningGenerationStale)
+	rows, err = repo.ListAllEvidence(ctx, scope, "kb-1")
+	require.NoError(t, err)
+	require.Empty(t, rows)
+}
+
+func TestLearningWeakSignalsCannotManufactureMastery(t *testing.T) {
+	now := time.Date(2026, 9, 6, 0, 0, 0, 0, time.UTC)
+	points := []EvidencePoint{}
+	for i := 0; i < 1000; i++ {
+		for _, kind := range []string{"document_view", "recommendation_open", "source_used", "memory_association", "self_assessment", "explanation"} {
+			points = append(points, EvidencePoint{EvidenceType: kind, Direction: DirectionPositive, Weight: 2, OccurredAt: now})
+		}
+	}
+	got := CalculateMastery(points, now)
+	require.NotEqual(t, StatusMastered, got.Status)
+	require.InDelta(t, 0.3, got.EffectiveMass, 1e-12)
+}
+
+type pagedLearningMemory struct {
+	fakeLearningMemory
+	contexts []uint64
+	offsets  []int
+}
+
+func (f *pagedLearningMemory) ListItems(ctx context.Context, _ string, limit, offset int) ([]*types.MemoryItem, int64, error) {
+	tenant, _ := types.TenantIDFromContext(ctx)
+	f.contexts = append(f.contexts, tenant)
+	f.offsets = append(f.offsets, offset)
+	if offset == 0 {
+		return []*types.MemoryItem{{ID: "a", Topic: "检索基础", Status: "active"}}, 2, nil
+	}
+	return []*types.MemoryItem{{ID: "b", Topic: "no matching topic", Status: "active"}}, 2, nil
+}
+func TestLearningMemoryItemsMapWithRejectionAndCallerScope(t *testing.T) {
+	svc, repo, ctx := newLearningServiceTestHarness(t)
+	memory := &pagedLearningMemory{}
+	svc.memory = memory
+	result, err := svc.SyncFromMemory(ctx, "kb-1")
+	require.NoError(t, err)
+	require.Equal(t, 2, result.Imported)
+	require.Equal(t, 1, result.Unmapped)
+	require.Equal(t, []int{0, 1}, memory.offsets)
+	require.Equal(t, []uint64{7, 7}, memory.contexts)
+	scope, _ := ResolveScope(ctx)
+	rows, err := repo.ListAllEvidence(ctx, scope, "kb-1")
+	require.NoError(t, err)
+	for _, row := range rows {
+		require.Equal(t, "memory_association", row.EvidenceType)
+		require.NotContains(t, string(row.Details), "检索基础")
+	}
+}
+
+func TestLearningNullEvidenceDetailsDoNotPanic(t *testing.T) {
+	svc, _, ctx := newLearningServiceTestHarness(t)
+	_, err := svc.RecordEvidence(ctx, "kb-1", types.LearningEvidenceInput{NodeSlug: "concept/basics", EvidenceType: types.LearningEvidenceTypeDocumentView, Details: types.JSON(`null`)})
+	require.NoError(t, err)
+}

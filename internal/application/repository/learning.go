@@ -71,7 +71,7 @@ func ensureLearningProfile(
 		SubjectID:        scope.SubjectID,
 		KnowledgeBaseID:  knowledgeBaseID,
 		Generation:       1,
-		AlgorithmVersion: types.LearningAlgorithmVersionV1,
+		AlgorithmVersion: types.LearningAlgorithmVersion,
 	}
 	if err := db.Clauses(clause.OnConflict{
 		Columns: []clause.Column{
@@ -436,7 +436,7 @@ func (r *learningRepository) UpsertNodeState(
 	candidate.SubjectID = scope.SubjectID
 	candidate.KnowledgeBaseID = knowledgeBaseID
 	if candidate.AlgorithmVersion == "" {
-		candidate.AlgorithmVersion = types.LearningAlgorithmVersionV1
+		candidate.AlgorithmVersion = types.LearningAlgorithmVersion
 	}
 	if candidate.RecomputedAt.IsZero() {
 		candidate.RecomputedAt = time.Now()
@@ -523,7 +523,7 @@ func (r *learningRepository) ReplaceRecommendations(
 				row.Status = types.LearningRecommendationStatusPending
 			}
 			if row.AlgorithmVersion == "" {
-				row.AlgorithmVersion = types.LearningAlgorithmVersionV1
+				row.AlgorithmVersion = types.LearningAlgorithmVersion
 			}
 			if row.GeneratedAt.IsZero() {
 				row.GeneratedAt = now
@@ -707,7 +707,7 @@ func (r *learningRepository) CompleteSession(
 	}
 	result := r.scoped(ctx, scope, knowledgeBaseID).
 		Model(&types.LearningSession{}).
-		Where("id = ?", sessionID).
+		Where("id = ? AND status = ?", sessionID, types.LearningSessionStatusActive).
 		Updates(map[string]interface{}{
 			"response":     response,
 			"rubric":       rubric,
@@ -719,7 +719,7 @@ func (r *learningRepository) CompleteSession(
 		return nil, result.Error
 	}
 	if result.RowsAffected == 0 {
-		return nil, nil
+		return nil, interfaces.ErrLearningGenerationStale
 	}
 	return r.GetSession(ctx, scope, knowledgeBaseID, sessionID)
 }

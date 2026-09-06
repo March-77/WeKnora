@@ -327,7 +327,7 @@ def check_docs_and_templates() -> None:
         fail("demo/env.example: possible committed secret")
 
     submission = (ROOT / "submission.example.yaml").read_text(encoding="utf-8")
-    for marker in ("Unofficial example", "pending_official_notification", "PENDING_REAL_RESEARCH"):
+    for marker in ("TEMPLATE ONLY", "version: 1", "student:", "topic:", "result:", "repository:", "REPLACE_AFTER_FINAL_FREEZE"):
         if marker not in submission:
             fail(f"submission.example.yaml: missing safety marker {marker!r}")
 

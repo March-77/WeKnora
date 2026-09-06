@@ -2,7 +2,7 @@
   "schema_version": 1,
   "description": "Synthetic prerequisite and recommendation regression graph; not user data.",
   "algorithm": {
-    "version": "learning-graph/v1",
+    "version": "learning-graph/v2",
     "mmr_lambda": 0.75,
     "readiness_mastery": 0.7,
     "readiness_confidence": 0.6,

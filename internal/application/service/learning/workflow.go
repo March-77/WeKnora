@@ -144,7 +144,7 @@ func (s *Service) Recommendations(
 	if err != nil {
 		return nil, err
 	}
-	states, err := s.repo.ListNodeStates(ctx, scope, kbID)
+	currentView, err := s.GetProfile(ctx, kbID)
 	if err != nil {
 		return nil, err
 	}
@@ -157,8 +157,8 @@ func (s *Service) Recommendations(
 		return nil, err
 	}
 
-	stateMap := make(map[string]RecommendationState, len(states))
-	for _, state := range states {
+	stateMap := make(map[string]RecommendationState, len(currentView.States))
+	for _, state := range currentView.States {
 		if state != nil {
 			stateMap[state.NodeSlug] = RecommendationState{
 				Mastery: state.Mastery, Confidence: state.Confidence, Status: state.Status,
@@ -173,10 +173,9 @@ func (s *Service) Recommendations(
 		}
 		switch recommendation.Status {
 		case types.LearningRecommendationStatusDismissed,
-			types.LearningRecommendationStatusNotInterested,
-			types.LearningRecommendationStatusCompleted:
+			types.LearningRecommendationStatusNotInterested:
 			excluded[recommendation.NodeSlug] = struct{}{}
-		case types.LearningRecommendationStatusLater:
+		case types.LearningRecommendationStatusLater, types.LearningRecommendationStatusCompleted:
 			if recommendation.RespondedAt != nil &&
 				evaluationTime.Sub(*recommendation.RespondedAt) < recommendationCooldown {
 				excluded[recommendation.NodeSlug] = struct{}{}
@@ -191,7 +190,7 @@ func (s *Service) Recommendations(
 	}
 	interests := []string(nil)
 	if s.memory != nil {
-		interests = s.memory.RetrievalContextFor(ctx).Interests
+		interests = s.memory.RetrievalContextFor(learningMemoryContext(ctx)).Interests
 	}
 	candidates := make([]RecommendationCandidate, 0, len(pages))
 	pageBySlug := make(map[string]*types.WikiPage, len(pages))
@@ -466,7 +465,14 @@ func (s *Service) StartSession(
 	if err != nil {
 		return nil, err
 	}
+	quiz, err := quizForPage(page)
+	if err != nil {
+		return nil, err
+	}
 	metadata := parsePageLearningMetadata(page)
+	if metadata.Invalid {
+		return nil, ErrInvalidEvidence
+	}
 	keyPoints := DeriveKeyPoints(metadata.KeyPoints, page.Summary, page.Title, 5)
 	material := strings.TrimSpace(page.Summary)
 	if material == "" {
@@ -481,6 +487,9 @@ func (s *Service) StartSession(
 		KeyPoints:         types.StringArray(keyPoints),
 		Status:            types.LearningSessionStatusActive,
 		ProfileGeneration: profile.Generation,
+	}
+	if quiz != nil {
+		session.Assessment = jsonValue(quiz)
 	}
 	if err = s.repo.CreateSession(ctx, scope, kbID, session); err != nil {
 		return nil, err
@@ -505,6 +514,16 @@ func (s *Service) CompleteSession(
 	}
 	if session.Status != types.LearningSessionStatusActive {
 		return nil, ErrSessionAlreadyClosed
+	}
+	page, pageErr := s.wiki.GetPageBySlug(ctx, kbID, session.NodeSlug)
+	if pageErr != nil {
+		return nil, pageErr
+	}
+	if page == nil || page.Status == types.WikiPageStatusArchived {
+		return nil, ErrLearningObjectNotFound
+	}
+	if len(session.Assessment) > 0 {
+		return s.completeQuiz(ctx, kbID, session, explanation)
 	}
 	explanation = strings.TrimSpace(truncateRunes(explanation, maxExplanationRunes))
 	if utf8.RuneCountInString(explanation) < 8 {
@@ -580,4 +599,16 @@ func sortedStrings(values []string) []string {
 	copyOf := append([]string(nil), values...)
 	sort.Strings(copyOf)
 	return copyOf
+}
+
+// InvalidPrerequisiteCandidates exposes the same graph validity policy used by
+// the service to offline studies, before either ranking method sees the pool.
+func InvalidPrerequisiteCandidates(candidates []RecommendationCandidate) map[string]struct{} {
+	pages := make(map[string]*types.WikiPage)
+	metadata := make(map[string]pageLearningMetadata)
+	for _, c := range candidates {
+		pages[c.NodeSlug] = &types.WikiPage{Slug: c.NodeSlug, Status: types.WikiPageStatusPublished}
+		metadata[c.NodeSlug] = pageLearningMetadata{Prerequisites: c.Prerequisites}
+	}
+	return invalidPrerequisiteNodes(pages, metadata)
 }

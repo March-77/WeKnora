@@ -60,3 +60,6 @@ miniprogram/project.private.config.json
 
 # Staging dir for the Docker sandbox self-check probe (removed after each run)
 .weknora-sandbox-check-*
+
+# Isolated Topic 4 secrets, databases and verification artifacts
+/.local/learning-graph/

@@ -28,6 +28,9 @@ func (s LearningScope) Valid() bool { return s.TenantID > 0 && s.SubjectID != ""
 // views. Every operation requires the explicit principal scope and knowledge
 // base, including point lookups, so an object ID can never cross a boundary.
 type LearningRepository interface {
+	// CommitSessionEvidence serializes the first response and all question evidence
+	// with profile deletion. A partial quiz must never enter the evidence ledger.
+	CommitSessionEvidence(ctx context.Context, scope LearningScope, knowledgeBaseID, sessionID, response string, generation int64, rubric types.JSON, evidence []*types.LearningEvidence) (*types.LearningSession, error)
 	EnsureProfile(ctx context.Context, scope LearningScope, knowledgeBaseID string) (*types.LearningProfileRecord, error)
 	GetProfile(ctx context.Context, scope LearningScope, knowledgeBaseID string) (*types.LearningProfileRecord, error)
 	BumpProfileStateRevision(ctx context.Context, scope LearningScope, knowledgeBaseID string) (int64, error)

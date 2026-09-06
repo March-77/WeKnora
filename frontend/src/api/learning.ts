@@ -81,10 +81,10 @@ export function startLearningSession(kbId: string, nodeSlug: string) {
   })
 }
 
-export function completeLearningSession(kbId: string, sessionId: string, explanation: string) {
+export function completeLearningSession(kbId: string, sessionId: string, explanation: string | Record<string, number>) {
   return post<LearningSessionCompleteResponse>(
     `${learningBase(kbId)}/sessions/${encodeURIComponent(sessionId)}/complete`,
-    { explanation },
+    typeof explanation === 'string' ? { explanation } : { answers: explanation },
   )
 }
 

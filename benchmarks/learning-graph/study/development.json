@@ -1,0 +1,158 @@
+{
+  "status": "synthetic_regression",
+  "source": "Locally authored pipeline examples; not independent annotations or observed outcomes",
+  "license": "MIT repository fixture",
+  "split": "test",
+  "annotators": [],
+  "protocol": "study/PROTOCOL.md; demonstration only",
+  "cases": [
+    {
+      "id": "map-0",
+      "group": "course-0",
+      "kind": "mapping",
+      "stratum": "alias",
+      "adjudicated": true,
+      "mapping_input": {
+        "Text": "ANN"
+      },
+      "mapping_nodes": [
+        {
+          "Slug": "ann",
+          "Title": "Approximate nearest neighbor",
+          "Aliases": [
+            "ANN"
+          ]
+        }
+      ],
+      "mapping_label": "ann"
+    },
+    {
+      "id": "mastery-0",
+      "group": "learner-0",
+      "kind": "mastery",
+      "stratum": "practice",
+      "adjudicated": true,
+      "as_of": "2026-09-01T00:00:00Z",
+      "outcome_at": "2026-09-02T00:00:00Z",
+      "outcome": 1,
+      "read_count": 5,
+      "evidence": [
+        {
+          "EvidenceType": "quiz_answer",
+          "Direction": "positive",
+          "Weight": 1.2,
+          "HalfLifeDays": 120,
+          "OccurredAt": "2026-08-31T00:00:00Z"
+        }
+      ]
+    },
+    {
+      "id": "rec-0",
+      "group": "course-0",
+      "kind": "recommendation",
+      "stratum": "foundation",
+      "adjudicated": true,
+      "as_of": "2026-09-01T00:00:00Z",
+      "candidates": [
+        {
+          "NodeSlug": "basics",
+          "Title": "Basics",
+          "LinkCount": 2,
+          "Difficulty": 1,
+          "Interest": 0.8,
+          "Novelty": 1
+        },
+        {
+          "NodeSlug": "advanced",
+          "Title": "Advanced",
+          "Prerequisites": [
+            "basics"
+          ],
+          "LinkCount": 8,
+          "Difficulty": 4,
+          "Interest": 0.8,
+          "Novelty": 1
+        }
+      ],
+      "histories": {},
+      "excluded": [],
+      "relevant": [
+        "basics"
+      ]
+    },
+    {
+      "id": "map-1",
+      "group": "course-1",
+      "kind": "mapping",
+      "stratum": "reject",
+      "adjudicated": true,
+      "mapping_input": {
+        "Text": "gardening"
+      },
+      "mapping_nodes": [
+        {
+          "Slug": "ann",
+          "Title": "Approximate nearest neighbor",
+          "Aliases": [
+            "ANN"
+          ]
+        }
+      ],
+      "mapping_label": ""
+    },
+    {
+      "id": "mastery-1",
+      "group": "learner-1",
+      "kind": "mastery",
+      "stratum": "practice",
+      "adjudicated": true,
+      "as_of": "2026-09-01T00:00:00Z",
+      "outcome_at": "2026-09-02T00:00:00Z",
+      "outcome": 0,
+      "read_count": 5,
+      "evidence": [
+        {
+          "EvidenceType": "quiz_answer",
+          "Direction": "negative",
+          "Weight": 1.2,
+          "HalfLifeDays": 120,
+          "OccurredAt": "2026-08-31T00:00:00Z"
+        }
+      ]
+    },
+    {
+      "id": "rec-1",
+      "group": "course-1",
+      "kind": "recommendation",
+      "stratum": "foundation",
+      "adjudicated": true,
+      "as_of": "2026-09-01T00:00:00Z",
+      "candidates": [
+        {
+          "NodeSlug": "basics",
+          "Title": "Basics",
+          "LinkCount": 2,
+          "Difficulty": 1,
+          "Interest": 0.8,
+          "Novelty": 1
+        },
+        {
+          "NodeSlug": "advanced",
+          "Title": "Advanced",
+          "Prerequisites": [
+            "basics"
+          ],
+          "LinkCount": 8,
+          "Difficulty": 4,
+          "Interest": 0.8,
+          "Novelty": 1
+        }
+      ],
+      "histories": {},
+      "excluded": [],
+      "relevant": [
+        "basics"
+      ]
+    }
+  ]
+}

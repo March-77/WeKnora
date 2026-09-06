@@ -11,7 +11,6 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/Tencent/WeKnora/internal/logger"
 	"github.com/Tencent/WeKnora/internal/types"
 	"github.com/Tencent/WeKnora/internal/types/interfaces"
 	"github.com/google/uuid"
@@ -50,6 +49,8 @@ type learningWikiReader interface {
 }
 
 type learningMemoryReader interface {
+	MemoryAvailable(ctx context.Context) bool
+	ListItems(ctx context.Context, status string, limit, offset int) ([]*types.MemoryItem, int64, error)
 	ListDocuments(ctx context.Context, limit, offset int) ([]*types.MemoryDocView, int64, error)
 	RetrievalContextFor(ctx context.Context) interfaces.RetrievalContext
 }
@@ -95,15 +96,24 @@ func (s *Service) GetProfile(ctx context.Context, knowledgeBaseID string) (*type
 	if err != nil {
 		return nil, err
 	}
-	stored, err := s.repo.ListNodeStates(ctx, scope, knowledgeBaseID)
-	if err != nil {
-		return nil, err
-	}
+	var stored []*types.LearningNodeState
 	evidence, err := s.repo.ListAllEvidence(ctx, scope, knowledgeBaseID)
 	if err != nil {
 		return nil, err
 	}
-	return buildProfileView(profile, pages, stored, evidence, s.now()), nil
+	now := s.now()
+	grouped := make(map[string][]*types.LearningEvidence)
+	for _, row := range evidence {
+		if row != nil && row.ProfileGeneration == profile.Generation && row.NodeSlug != "" {
+			grouped[row.NodeSlug] = append(grouped[row.NodeSlug], row)
+		}
+	}
+	stored = nil
+	for slug, rows := range grouped {
+		stored = append(stored, stateFromEvidence(knowledgeBaseID, slug, profile.Generation, profile.StateRevision, rows, now))
+	}
+	profile.AlgorithmVersion = AlgorithmVersion
+	return buildProfileView(profile, pages, stored, evidence, now), nil
 }
 
 func buildProfileView(
@@ -281,7 +291,7 @@ func (s *Service) recordEvidence(
 		return nil, err
 	}
 	mapping := MapEvidence(request.Mapping, pageCandidates(pages))
-	details := mergeMappingDetails(request.Details, mapping.Alternatives)
+	details := mergeMappingDetails(request.Details, mapping)
 	occurredAt := request.OccurredAt.UTC()
 	if occurredAt.IsZero() || occurredAt.After(s.now()) {
 		occurredAt = s.now()
@@ -293,9 +303,11 @@ func (s *Service) recordEvidence(
 	if idempotency == "" {
 		idempotency = occurredAt.Format("2006-01-02")
 	}
-	fingerprint := evidenceFingerprint(
-		kbID, request.EvidenceType, mapping.NodeSlug, request.SourceRef, idempotency,
-	)
+	fingerprintNode := mapping.NodeSlug
+	if request.SourceRef != "" {
+		fingerprintNode = ""
+	}
+	fingerprint := evidenceFingerprint(kbID, request.EvidenceType, fingerprintNode, request.SourceRef, idempotency)
 	generation := request.ExpectedGeneration
 	if generation == 0 {
 		generation = profile.Generation
@@ -500,13 +512,23 @@ func sanitizeDetails(details types.JSON) (types.JSON, error) {
 	return types.JSON(copyOf), nil
 }
 
-func mergeMappingDetails(details types.JSON, alternatives []MappingAlternative) types.JSON {
+func mergeMappingDetails(details types.JSON, mapping MappingResult) types.JSON {
 	data := make(map[string]any)
 	if len(details) > 0 {
 		_ = json.Unmarshal(details, &data)
 	}
-	if len(alternatives) > 0 {
-		data["mapping_candidates"] = alternatives
+	if data == nil {
+		data = make(map[string]any)
+	}
+	delete(data, "mapping_candidates")
+	data["mapping_rejected"] = mapping.Rejected
+	data["mapping_uncertainty"] = "Association confidence is not a calibrated probability of understanding."
+	data["runner_up_score"] = 0.0
+	if len(mapping.Alternatives) > 0 {
+		data["mapping_candidates"] = mapping.Alternatives
+	}
+	if len(mapping.Alternatives) > 1 {
+		data["runner_up_score"] = mapping.Alternatives[1].Score
 	}
 	if len(data) == 0 {
 		return nil
@@ -532,9 +554,21 @@ func (s *Service) SyncFromMemory(ctx context.Context, knowledgeBaseID string) (*
 	if err != nil {
 		return nil, err
 	}
-	documents, _, err := s.memory.ListDocuments(ctx, 200, 0)
-	if err != nil {
-		return nil, err
+	memoryCtx := learningMemoryContext(ctx)
+	if !s.memory.MemoryAvailable(memoryCtx) {
+		return &types.LearningSyncResult{Profile: generationProfile}, nil
+	}
+	var documents []*types.MemoryDocView
+	for offset := 0; ; {
+		batch, total, readErr := s.memory.ListDocuments(memoryCtx, 200, offset)
+		if readErr != nil {
+			return nil, readErr
+		}
+		documents = append(documents, batch...)
+		offset += len(batch)
+		if len(batch) == 0 || int64(offset) >= total {
+			break
+		}
 	}
 	result := &types.LearningSyncResult{}
 	for _, document := range documents {
@@ -570,6 +604,48 @@ func (s *Service) SyncFromMemory(ctx context.Context, knowledgeBaseID string) (*
 			result.Skipped++
 		}
 	}
+	for offset := 0; ; {
+		items, total, readErr := s.memory.ListItems(memoryCtx, "active", 200, offset)
+		if readErr != nil {
+			return nil, readErr
+		}
+		for _, item := range items {
+			if item == nil || item.Status != "active" || (item.ExpiresAt != nil && !item.ExpiresAt.After(s.now())) {
+				continue
+			}
+			text := strings.TrimSpace(item.Topic)
+			if text == "" {
+				text = item.Content
+			}
+			recorded, recordErr := s.recordEvidence(ctx, recordEvidenceRequest{
+				KnowledgeBaseID: knowledgeBaseID, ExpectedGeneration: generationProfile.Generation,
+				Mapping: MappingInput{Text: text}, EvidenceType: "memory_association",
+				Direction: DirectionPositive, Weight: 0.05, HalfLifeDays: 30,
+				OccurredAt: item.UpdatedAt, SourceRef: "memory:" + item.ID,
+				IdempotencyKey: "memory-item:" + item.ID,
+				Details:        jsonValue(map[string]any{"source": "memory_item", "memory_id": item.ID, "source_message_id": item.SourceMessageID, "basis": "topic_or_content", "uncertainty": "association_only_not_mastery"}),
+			})
+			if errors.Is(recordErr, interfaces.ErrLearningEvidenceTombstoned) {
+				result.Skipped++
+				continue
+			}
+			if recordErr != nil {
+				return nil, recordErr
+			}
+			if recorded.Created {
+				result.Imported++
+			} else {
+				result.Skipped++
+			}
+			if recorded.Evidence.NodeSlug == "" {
+				result.Unmapped++
+			}
+		}
+		offset += len(items)
+		if len(items) == 0 || int64(offset) >= total {
+			break
+		}
+	}
 	profile, err := s.GetProfile(ctx, knowledgeBaseID)
 	if err != nil {
 		return nil, err
@@ -577,50 +653,6 @@ func (s *Service) SyncFromMemory(ctx context.Context, knowledgeBaseID string) (*
 	result.Profile = profile.Profile
 	result.Recomputed = profile.Summary.MappedNodes
 	return result, nil
-}
-
-// ObserveAnswerSources records one weak event per answer and source document.
-// It deliberately runs after Memory.RecordAnswerSources so familiarity and
-// learning use the same provenance but retain different semantics.
-func (s *Service) ObserveAnswerSources(ctx context.Context, messageID string, refs []types.MemoryDocAffinity) {
-	messageID = strings.TrimSpace(messageID)
-	generations := make(map[string]int64)
-	for _, ref := range refs {
-		if ref.KnowledgeBaseID == "" || ref.KnowledgeID == "" {
-			continue
-		}
-		generation, known := generations[ref.KnowledgeBaseID]
-		if !known {
-			scope, scopeErr := ResolveScope(ctx)
-			if scopeErr != nil {
-				logger.Warnf(ctx, "learning: resolve answer-source scope failed: %v", scopeErr)
-				return
-			}
-			profile, profileErr := s.repo.EnsureProfile(ctx, scope, ref.KnowledgeBaseID)
-			if profileErr != nil {
-				logger.Warnf(ctx, "learning: load answer-source generation failed: %v", profileErr)
-				return
-			}
-			generation = profile.Generation
-			generations[ref.KnowledgeBaseID] = generation
-		}
-		_, err := s.recordEvidence(ctx, recordEvidenceRequest{
-			KnowledgeBaseID:    ref.KnowledgeBaseID,
-			ExpectedGeneration: generation,
-			Mapping:            MappingInput{SourceRef: ref.KnowledgeID},
-			EvidenceType:       types.LearningEvidenceTypeSourceUsed,
-			Direction:          DirectionPositive,
-			Weight:             0.12,
-			HalfLifeDays:       45,
-			OccurredAt:         s.now(),
-			SourceRef:          ref.KnowledgeID,
-			IdempotencyKey:     "answer:" + messageID + ":" + ref.KnowledgeID,
-			Details:            jsonValue(map[string]any{"message_id": messageID, "source": "answer_reference"}),
-		})
-		if err != nil && !errors.Is(err, interfaces.ErrLearningEvidenceTombstoned) {
-			logger.Warnf(ctx, "learning: record answer source %s failed: %v", ref.KnowledgeID, err)
-		}
-	}
 }
 
 func (s *Service) Export(ctx context.Context, knowledgeBaseID string) (*types.LearningProfileExport, error) {
@@ -633,7 +665,7 @@ func (s *Service) Export(ctx context.Context, knowledgeBaseID string) (*types.Le
 	if err != nil {
 		return nil, err
 	}
-	states, err := s.repo.ListNodeStates(ctx, scope, kbID)
+	view, err := s.GetProfile(ctx, kbID)
 	if err != nil {
 		return nil, err
 	}
@@ -656,7 +688,7 @@ func (s *Service) Export(ctx context.Context, knowledgeBaseID string) (*types.Le
 	return &types.LearningProfileExport{
 		ExportedAt:      s.now(),
 		Profile:         profile,
-		States:          nonNilStates(states),
+		States:          nonNilStates(view.States),
 		Evidence:        nonNilEvidence(evidence),
 		Tombstones:      nonNilTombstones(tombstones),
 		Recommendations: nonNilRecommendations(recommendations),
@@ -706,3 +738,11 @@ func nonNilSessions(items []*types.LearningSession) []*types.LearningSession {
 // Compile-time assertion remains near the implementation rather than only in
 // container wiring, so interface drift fails a focused package build.
 var _ interfaces.LearningService = (*Service)(nil)
+
+// Shared KB authorization can replace TenantID; personal memory stays in the caller workspace.
+func learningMemoryContext(ctx context.Context) context.Context {
+	if tenant, ok := types.CallerTenantIDFromContext(ctx); ok {
+		return context.WithValue(ctx, types.TenantIDContextKey, tenant)
+	}
+	return ctx
+}

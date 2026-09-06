@@ -18,7 +18,7 @@ Learning Graph API 操作当前认证 principal 在单个知识库中的个人�
 - 对另一个 subject 的资源 ID 与不存在 ID 都返回 404，避免泄露存在性。
 - `409` 表示 generation/状态版本冲突或会话已经完成；调用者应刷新 profile，而不是覆盖服务端状态。
 - 所有分数仅用于解释；客户端不得回传或覆盖服务端分数。
-- v1 固定使用算法 `learning-graph/v1`、映射 `wiki-page-mapping/v1` 与复述 rubric `feynman-keypoints/v1`；规则变化必须发布新版本。
+- 当前固定使用算法 `learning-graph/v2`、映射 `wiki-page-mapping/v1` 与复述 rubric `feynman-keypoints/v1`；规则变化必须发布新版本。
 
 典型错误：
 
@@ -40,7 +40,7 @@ curl "$BASE/api/v1/knowledgebase/$KB_ID/learning/profile" \
 ```json
 {
   "knowledge_base_id": "knowledge-base-id",
-  "algorithm_version": "learning-graph/v1",
+  "algorithm_version": "learning-graph/v2",
   "summary": {
     "total": 25,
     "mapped": 7,
@@ -61,7 +61,7 @@ curl "$BASE/api/v1/knowledgebase/$KB_ID/learning/profile" \
       "alpha": 3.7,
       "beta": 1.4,
       "evidence_count": 3,
-      "algorithm_version": "learning-graph/v1",
+      "algorithm_version": "learning-graph/v2",
       "profile_generation": 3,
       "state_revision": 9,
       "recomputed_at": "2026-08-22T07:58:00Z"
@@ -170,7 +170,7 @@ curl -X POST "$BASE/api/v1/knowledgebase/$KB_ID/learning/sync" \
   "recomputed": 2,
   "profile": {
     "knowledge_base_id": "knowledge-base-id",
-    "algorithm_version": "learning-graph/v1",
+    "algorithm_version": "learning-graph/v2",
     "states": [],
     "summary": {}
   }
@@ -215,7 +215,7 @@ curl "$BASE/api/v1/knowledgebase/$KB_ID/learning/recommendations?limit=5" \
       "novelty": 0.76,
       "explanation": "先修已就绪，且该节点能补足当前知识缺口。",
       "status": "pending",
-      "algorithm_version": "learning-graph/v1"
+      "algorithm_version": "learning-graph/v2"
     }
   ]
 }
@@ -251,7 +251,7 @@ curl -X POST "$BASE/api/v1/knowledgebase/$KB_ID/learning/sessions" \
 
 ## POST `/sessions/:id/complete`
 
-一次性完成会话。v1 只提交一段费曼复述，不提交评分、权重或掌握度。
+一次性完成会话。有quiz时提交answers（题目ID到0起选项索引）；无quiz时提交explanation。两者不能同时提交。评分、权重、掌握度由服务端决定。
 
 ```bash
 curl -X POST "$BASE/api/v1/knowledgebase/$KB_ID/learning/sessions/$SESSION_ID/complete" \
@@ -260,7 +260,7 @@ curl -X POST "$BASE/api/v1/knowledgebase/$KB_ID/learning/sessions/$SESSION_ID/co
   -d '{"explanation":"索引先缩小候选集合，再做精排；它不保证来源本身可信。"}'
 ```
 
-成功响应位于 `data`，包含更新后的 `session`、`state`、单条 `evidence`、`rubric`（`coverage`、命中/缺失要点、版本）和刷新后的 `recommendations`。重复完成返回 409，不能重复累计证据。
+成功响应位于 `data`，包含更新后的 `session`、`state`、可选的单条 `evidence`（客观题证据通过GET evidence逐条查看）、`rubric`（`coverage`、命中/缺失要点、版本）和刷新后的 `recommendations`。重复完成返回 409，不能重复累计证据。
 
 ## GET `/export`
 
@@ -288,3 +288,15 @@ v1 导出结构包含 `exported_at`、`profile`、`states`、`evidence`、`tombs
 - 没有 KB read 权限时所有资源都被拒绝，推荐阶段不加载或泄露页面标题。
 - profile clear 后，旧 generation 的 sync/session 任务不能重新写入。
 - export 不含其他 KB、其他 subject 或服务端秘密。
+
+## v2结构化练习与导入说明
+
+POST /sessions 响应增加可空quiz，包含version和questions（id/prompt/options/source_ref），不包含正确答案。题目来自page_metadata.learning.quiz，格式见demo/learning-pages.json。服务端保存包含答案的不可变快照；完成后才返回answer/rationale。
+
+```json
+{"answers":{"recall":0,"precision":1,"rerank":0,"click":1}}
+```
+
+缺题、多题、越界或null答案返回400；重复完成或已清除代际返回409/404。同一题目版本仅首次作答入账，整次客观题事务提交；rubric.version为authored-quiz/v1，当次复习成绩不覆盖首次证据。无quiz的feynman-keypoints/v1只度量词法覆盖，不能证明理解。
+
+POST /sync检查记忆开关，分页导入active且未过期的记忆主题/内容映射与文档亲和度。新增memory_association类型，画像不复制私人记忆全文；mapping_candidates、runner_up_score、mapping_rejected及不确定性由服务端生成。聊天完成不会自动写学习画像。算法learning-graph/v2共同封顶所有辅助证据为0.30，客观题每条1.2。导出和推荐显示基于当前证据的状态，非旧缓存。

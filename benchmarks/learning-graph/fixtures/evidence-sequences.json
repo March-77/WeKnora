@@ -2,7 +2,7 @@
   "schema_version": 1,
   "description": "Synthetic deterministic evidence sequences; no real user observations.",
   "algorithm": {
-    "version": "learning-graph/v1",
+    "version": "learning-graph/v2",
     "prior_alpha": 1,
     "prior_beta": 1,
     "confidence_k": 4,

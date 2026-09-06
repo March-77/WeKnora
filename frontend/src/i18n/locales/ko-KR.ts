@@ -4797,7 +4797,8 @@ export default {
         unknown: '학습 증거',
 		document_view: 'Wiki 페이지 조회',
 		recommendation_open: '학습 추천 열기',
-		source_used: '답변 출처 사용',
+		memory_association: "기억 연결",
+        source_used: '답변 출처 사용',
 		quiz_answer: '구조화된 확인 답변',
 		explanation: '파인만식 설명',
 		self_assessment: '자기 평가',
@@ -4838,6 +4839,8 @@ export default {
       start: '학습 시작'
     },
     check: {
+      quizHint: "출처와 정답이 있는 연습입니다. 문항 버전별 첫 답변만 숙련도에 반영되며 재시도는 증거를 덮어쓰지 않습니다.",
+      exposureOnly: "핵심어 일치는 복습 피드백이며 이해나 숙련을 증명하지 않습니다.",
       title: '3분 파인만 확인',
       subtitle: '자신의 말로 개념을 설명해 보세요. 타이머는 안내일 뿐 마감이 아닙니다.',
       material: '출처 자료',

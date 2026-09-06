@@ -131,8 +131,9 @@ learning-graph-docs-check:
 learning-graph-demo-check:
 	python3 scripts/check-learning-graph-assets.py
 
-learning-graph-acceptance: learning-graph-test learning-graph-eval learning-graph-docs-check learning-graph-demo-check
-	cd frontend && npm ci --prefer-offline --no-audit --no-fund && npm test && npm run check-i18n && npm run type-check && npm run build
+learning-graph-acceptance:
+	python3 scripts/learning-graph.py prepare
+	python3 scripts/learning-graph.py verify
 
 # Clean build artifacts
 clean:
@@ -374,3 +375,14 @@ dev-app:
 dev-frontend:
 	./scripts/dev.sh frontend
 
+
+# Cross-platform isolated lifecycle (Python 3). These targets never use main compose.
+.PHONY: learning-graph-prepare learning-graph-up learning-graph-verify learning-graph-down
+learning-graph-prepare:
+	python3 scripts/learning-graph.py prepare
+learning-graph-up:
+	python3 scripts/learning-graph.py up
+learning-graph-verify:
+	python3 scripts/learning-graph.py verify
+learning-graph-down:
+	python3 scripts/learning-graph.py down

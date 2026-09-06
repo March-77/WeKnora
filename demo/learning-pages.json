@@ -1,0 +1,210 @@
+{
+  "evidence_class": "synthetic_demo_only",
+  "license": "MIT",
+  "pages": [
+    {
+      "slug": "lg/basics",
+      "title": "检索基础",
+      "content": "这是人工编写的演示教材，不是实验数据。检索召回率表示相关文档被找回的比例。精确率表示返回文档中相关文档的比例。重排序发生在候选召回之后。点击文档只能证明接触，不能证明理解。\n\n下一步：[[lg/vector]]。",
+      "summary": "这是人工编写的演示教材，不是实验数据。检索召回率表示相关文档被找回的比例。精确率表示返回文档中相关文档的比例。重排序发生在候选召回之后。点击文档只能证明接触，不能证明理解。",
+      "in_links": [],
+      "out_links": [
+        "lg/vector"
+      ],
+      "learning": {
+        "schema_version": 1,
+        "difficulty": 1,
+        "prerequisites": [],
+        "key_points": [
+          "点击不能证明理解"
+        ],
+        "quiz": {
+          "version": "demo-retrieval-1",
+          "questions": [
+            {
+              "id": "recall",
+              "prompt": "召回率的分母是什么？",
+              "options": [
+                "所有相关文档",
+                "所有返回文档"
+              ],
+              "answer": 0,
+              "source_ref": "REPLACED_BY_LOCAL_SEEDER",
+              "rationale": "召回率是找回的相关文档数除以所有相关文档数。"
+            },
+            {
+              "id": "precision",
+              "prompt": "精确率的分母是什么？",
+              "options": [
+                "所有相关文档",
+                "所有返回文档"
+              ],
+              "answer": 1,
+              "source_ref": "REPLACED_BY_LOCAL_SEEDER",
+              "rationale": "精确率分母是返回文档总数。"
+            },
+            {
+              "id": "rerank",
+              "prompt": "重排序发生在何时？",
+              "options": [
+                "候选召回之后",
+                "候选召回之前"
+              ],
+              "answer": 0,
+              "source_ref": "REPLACED_BY_LOCAL_SEEDER",
+              "rationale": "先召回候选，再重排序。"
+            },
+            {
+              "id": "click",
+              "prompt": "点击文档是否能证明理解？",
+              "options": [
+                "能",
+                "不能"
+              ],
+              "answer": 1,
+              "source_ref": "REPLACED_BY_LOCAL_SEEDER",
+              "rationale": "点击只代表接触；理解需要独立证据。"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "slug": "lg/vector",
+      "title": "向量索引",
+      "content": "向量索引使用向量距离寻找相近条目。近似检索需要权衡召回率和延迟。先阅读 [[lg/basics]]。进一步了解 [[lg/rerank]]。 减少候选量可能损失召回率；穷举大集合向量会增加计算延迟。",
+      "summary": "向量索引使用向量距离寻找相近条目。近似检索需要权衡召回率和延迟。先阅读 [[lg/basics]]。进一步了解 [[lg/rerank]]。 减少候选量可能损失召回率；穷举大集合向量会增加计算延迟。",
+      "in_links": [
+        "lg/basics"
+      ],
+      "out_links": [
+        "lg/rerank"
+      ],
+      "learning": {
+        "schema_version": 1,
+        "difficulty": 3,
+        "prerequisites": [
+          "lg/basics"
+        ],
+        "key_points": [
+          "近似检索需要权衡召回率与延迟"
+        ],
+        "quiz": {
+          "version": "lg-vector-1",
+          "questions": [
+            {
+              "id": "distance",
+              "prompt": "向量索引通常使用什么寻找相近条目？",
+              "options": [
+                "向量距离",
+                "文件名长度"
+              ],
+              "answer": 0,
+              "source_ref": "REPLACED_BY_LOCAL_SEEDER",
+              "rationale": "向量索引使用向量距离寻找相近条目。近似检索需要权衡召回率和延迟。先阅读 [[lg/basics]]。进一步了解 [[lg/rerank]]。 减少候选量可能损失召回率；穷举大集合向量会增加计算延迟。"
+            },
+            {
+              "id": "approx",
+              "prompt": "近似检索的主要权衡是什么？",
+              "options": [
+                "召回率与延迟",
+                "用户名与密码"
+              ],
+              "answer": 0,
+              "source_ref": "REPLACED_BY_LOCAL_SEEDER",
+              "rationale": "向量索引使用向量距离寻找相近条目。近似检索需要权衡召回率和延迟。先阅读 [[lg/basics]]。进一步了解 [[lg/rerank]]。 减少候选量可能损失召回率；穷举大集合向量会增加计算延迟。"
+            },
+            {
+              "id": "recall",
+              "prompt": "降低搜索候选量可能影响什么？",
+              "options": [
+                "召回率",
+                "文档作者身份"
+              ],
+              "answer": 0,
+              "source_ref": "REPLACED_BY_LOCAL_SEEDER",
+              "rationale": "向量索引使用向量距离寻找相近条目。近似检索需要权衡召回率和延迟。先阅读 [[lg/basics]]。进一步了解 [[lg/rerank]]。 减少候选量可能损失召回率；穷举大集合向量会增加计算延迟。"
+            },
+            {
+              "id": "latency",
+              "prompt": "为何不总是穷举全部向量？",
+              "options": [
+                "大集合计算延迟较高",
+                "向量不能比较"
+              ],
+              "answer": 0,
+              "source_ref": "REPLACED_BY_LOCAL_SEEDER",
+              "rationale": "向量索引使用向量距离寻找相近条目。近似检索需要权衡召回率和延迟。先阅读 [[lg/basics]]。进一步了解 [[lg/rerank]]。 减少候选量可能损失召回率；穷举大集合向量会增加计算延迟。"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "slug": "lg/rerank",
+      "title": "重排序",
+      "content": "重排序对已召回的候选重新排序。输入来自 [[lg/vector]]。 重排只改变候选次序，不能找回不在候选集合的文档，也不改变原始文档事实。",
+      "summary": "重排序对已召回的候选重新排序。输入来自 [[lg/vector]]。 重排只改变候选次序，不能找回不在候选集合的文档，也不改变原始文档事实。",
+      "in_links": [
+        "lg/vector"
+      ],
+      "out_links": [],
+      "learning": {
+        "schema_version": 1,
+        "difficulty": 4,
+        "prerequisites": [
+          "lg/vector"
+        ],
+        "quiz": {
+          "version": "lg-rerank-1",
+          "questions": [
+            {
+              "id": "order",
+              "prompt": "重排序的输入是什么？",
+              "options": [
+                "召回候选",
+                "尚未上传的文档"
+              ],
+              "answer": 0,
+              "source_ref": "REPLACED_BY_LOCAL_SEEDER",
+              "rationale": "重排序对已召回的候选重新排序。输入来自 [[lg/vector]]。 重排只改变候选次序，不能找回不在候选集合的文档，也不改变原始文档事实。"
+            },
+            {
+              "id": "stage",
+              "prompt": "重排序在哪个阶段？",
+              "options": [
+                "召回之后",
+                "召回之前"
+              ],
+              "answer": 0,
+              "source_ref": "REPLACED_BY_LOCAL_SEEDER",
+              "rationale": "重排序对已召回的候选重新排序。输入来自 [[lg/vector]]。 重排只改变候选次序，不能找回不在候选集合的文档，也不改变原始文档事实。"
+            },
+            {
+              "id": "missing",
+              "prompt": "重排能否找回不在候选集里的文档？",
+              "options": [
+                "不能",
+                "一定可以"
+              ],
+              "answer": 0,
+              "source_ref": "REPLACED_BY_LOCAL_SEEDER",
+              "rationale": "重排序对已召回的候选重新排序。输入来自 [[lg/vector]]。 重排只改变候选次序，不能找回不在候选集合的文档，也不改变原始文档事实。"
+            },
+            {
+              "id": "role",
+              "prompt": "重排序改变什么？",
+              "options": [
+                "候选的次序",
+                "原始文档事实"
+              ],
+              "answer": 0,
+              "source_ref": "REPLACED_BY_LOCAL_SEEDER",
+              "rationale": "重排序对已召回的候选重新排序。输入来自 [[lg/vector]]。 重排只改变候选次序，不能找回不在候选集合的文档，也不改变原始文档事实。"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,39 +1,17 @@
-# TEMPLATE ONLY — this is not an official submission file.
-# The official submission.yaml schema is not available in this repository.
-# Replace this template only after the final organizer/group notification and
-# validate every field against that official schema. Do not rename this file to
-# submission.yaml or claim it is accepted before then.
-
-template_notice: "Unofficial example; official schema pending final notification"
-schema_status: pending_official_notification
-
-project:
-  name: "Learning Graph"
-  topic: "Topic 4 - Knowledge Network and Guided Learning"
-  repository_url: "REPLACE_WITH_PUBLIC_REPOSITORY_URL"
-  final_tag: "REPLACE_AFTER_FINAL_FREEZE"
-  final_commit_sha: "REPLACE_AFTER_FINAL_FREEZE"
-
-entrypoints:
-  readme: "docs/learning-graph.md"
-  api: "docs/api/learning-graph.md"
-  acceptance_matrix: "docs/acceptance-matrix.md"
-  demo_runbook: "demo/runbook.md"
-  benchmark_readme: "benchmarks/learning-graph/README.md"
-
-verification:
-  command: "make learning-graph-acceptance"
-  status: "PENDING_FINAL_RUN"
-  log_artifact: "REPLACE_WITH_EXTERNAL_OR_RELEASE_ARTIFACT"
-
-evidence:
-  mapping_fixture: "benchmarks/learning-graph/fixtures/mapping-cases.jsonl"
-  calibration_fixture: "benchmarks/learning-graph/fixtures/calibration-cases.jsonl"
-  prerequisite_fixture: "benchmarks/learning-graph/fixtures/prerequisite-graph.json"
-  evidence_fixture: "benchmarks/learning-graph/fixtures/evidence-sequences.json"
-  real_user_study: "PENDING_REAL_RESEARCH"
-
-notes:
-  - "Suggested targets are not completed results."
-  - "Synthetic/curated fixtures are not real user data."
-  - "Generate the final submission artifact after the final tag so tag and commit can be verified without a self-referential commit hash."
+# TEMPLATE ONLY：依据官方实战流程指引 version 1；尚未验证或冻结最终提交。
+# Tag/完整 SHA 应指向最终代码提交，随后提交 YAML 的材料提交可在其后。
+version: 1
+student:
+  name: "REPLACE_WITH_NAME"
+  github_id: "REPLACE_WITH_GITHUB_ID"
+topic:
+  id: "4"
+  title: "知识网络与引导式学习"
+result:
+  type: code
+  url: "REPLACE_WITH_PUBLIC_RESULT_URL"
+repository:
+  url: "https://github.com/March-77/WeKnora"
+  branch: "codex/rhino-learning-graph"
+  commit: "REPLACE_AFTER_FINAL_FREEZE_FULL_SHA"
+  tag: "REPLACE_AFTER_FINAL_FREEZE_TAG"

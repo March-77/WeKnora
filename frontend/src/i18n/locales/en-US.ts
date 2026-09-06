@@ -1880,7 +1880,8 @@ export default {
         unknown: 'Evidence',
 		document_view: 'Wiki page view',
 		recommendation_open: 'Recommendation opened',
-		source_used: 'Answer source used',
+		memory_association: "Memory association",
+        source_used: 'Answer source used',
 		quiz_answer: 'Structured check answer',
 		explanation: 'Feynman explanation',
 		self_assessment: 'Self assessment',
@@ -1921,6 +1922,8 @@ export default {
       start: 'Start learning'
     },
     check: {
+      quizHint: "Source-backed practice with deterministic answers. Only the first attempt per question version contributes to mastery; retries do not replace evidence.",
+      exposureOnly: "Key-point overlap is reflective feedback, not proof of understanding or sufficient evidence of mastery.",
       title: '3-minute Feynman check',
       subtitle: 'Explain the idea in your own words. The timer is a guide, not a cutoff.',
       material: 'Source material',

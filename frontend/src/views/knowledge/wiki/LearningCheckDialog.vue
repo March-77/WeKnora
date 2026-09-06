@@ -29,14 +29,26 @@
           </div>
         </section>
 
-        <section v-if="session.key_points?.length" class="check-section">
+        <section v-if="!session.quiz && session.key_points?.length" class="check-section">
           <h4>{{ t('learningGraph.check.keyPoints') }}</h4>
           <ul class="key-point-list">
             <li v-for="point in session.key_points" :key="point">{{ point }}</li>
           </ul>
         </section>
 
-        <section class="check-section">
+        <section v-if="session.quiz" class="check-section">
+          <p class="rubric-feedback">{{ t('learningGraph.check.quizHint') }}</p>
+          <fieldset v-for="question in session.quiz.questions" :key="question.id" class="quiz-question">
+            <legend>{{ question.prompt }}</legend>
+            <label v-for="(option, index) in question.options" :key="index" class="quiz-option">
+              <input v-model="answers[question.id]" type="radio" :name="`${session.id}-${question.id}`" :value="index" :disabled="submitting || Boolean(result)" />
+              {{ option }}
+            </label>
+            <p v-if="result && question.rationale" class="rubric-feedback">{{ question.rationale }}</p>
+          </fieldset>
+        </section>
+        <section v-else class="check-section">
+          <p class="rubric-feedback">{{ t('learningGraph.check.exposureOnly') }}</p>
           <h4>{{ session.prompt || t('learningGraph.check.explanationPrompt') }}</h4>
           <t-textarea
             v-model="explanation"
@@ -89,8 +101,8 @@
             v-if="!result"
             theme="primary"
             :loading="submitting"
-            :disabled="!explanation.trim()"
-            @click="emit('submit', explanation.trim())"
+            :disabled="!canSubmit"
+            @click="emit('submit', session.quiz ? { ...answers } : explanation.trim())"
           >
             {{ t('learningGraph.check.submit') }}
           </t-button>
@@ -120,11 +132,13 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   (event: 'update:visible', visible: boolean): void
-  (event: 'submit', explanation: string): void
+  (event: 'submit', explanation: string | Record<string, number>): void
 }>()
 
 const { t } = useI18n()
 const explanation = ref('')
+const answers = ref<Record<string, number>>({})
+const canSubmit = computed(() => props.session?.quiz ? props.session.quiz.questions.every(q => Number.isInteger(answers.value[q.id])) : explanation.value.trim().length >= 8)
 const remainingSeconds = ref(180)
 let timer: ReturnType<typeof setInterval> | null = null
 
@@ -166,6 +180,7 @@ watch(
       return
     }
     explanation.value = props.session?.response || ''
+    answers.value = {}
     startTimer()
   },
 )
@@ -178,6 +193,8 @@ onUnmounted(stopTimer)
 </script>
 
 <style scoped lang="less">
+.quiz-question { border: 1px solid var(--td-component-stroke); border-radius: 8px; margin: 12px 0; padding: 12px; }
+.quiz-option { display: flex; gap: 8px; margin: 8px 0; align-items: baseline; }
 .learning-check {
   display: flex;
   flex-direction: column;

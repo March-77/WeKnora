@@ -1524,7 +1524,6 @@ func (h *Handler) recordAnswerSources(ctx context.Context, assistantMessage *typ
 	if h.memoryService != nil {
 		h.memoryService.RecordAnswerSources(ctx, refs)
 	}
-	if h.learningService != nil {
-		h.learningService.ObserveAnswerSources(ctx, assistantMessage.ID, refs)
-	}
+	// Learning Graph imports these affinities only through explicit, generation-pinned sync.
+	// A delayed answer must not recreate a profile the user cleared while it ran.
 }

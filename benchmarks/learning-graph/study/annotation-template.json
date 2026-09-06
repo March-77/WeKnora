@@ -1,0 +1,12 @@
+{
+  "status": "template",
+  "source": "REPLACE_WITH_FROZEN_CORPUS_AND_PROVENANCE",
+  "license": "REPLACE_WITH_PERMITTED_USE",
+  "split": "test",
+  "annotators": [
+    "REPLACE_ANNOTATOR_A",
+    "REPLACE_ANNOTATOR_B"
+  ],
+  "protocol": "study/PROTOCOL.md; demonstration only",
+  "cases": []
+}

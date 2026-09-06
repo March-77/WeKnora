@@ -30,8 +30,4 @@ type LearningService interface {
 	) (*types.LearningSessionResult, error)
 	Export(ctx context.Context, knowledgeBaseID string) (*types.LearningProfileExport, error)
 	Clear(ctx context.Context, knowledgeBaseID string) (*types.LearningClearResult, error)
-
-	// ObserveAnswerSources converts cited documents into weak, source-grounded
-	// evidence after a chat answer. It is best effort and never fails the chat.
-	ObserveAnswerSources(ctx context.Context, messageID string, refs []types.MemoryDocAffinity)
 }

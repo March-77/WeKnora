@@ -224,7 +224,7 @@ func TestLearningRepositoryRecommendationAndSessionPointWritesAreScoped(t *testi
 		ctx, bob, "kb-1", sessions[0].ID, "answer", types.JSON(`{"coverage":1}`),
 		types.LearningSessionStatusCompleted, time.Now(),
 	)
-	require.NoError(t, err)
+	require.ErrorIs(t, err, interfaces.ErrLearningGenerationStale)
 	require.Nil(t, foreign)
 	completed, err := repo.CompleteSession(
 		ctx, alice, "kb-1", sessions[0].ID, "answer", types.JSON(`{"coverage":1}`),

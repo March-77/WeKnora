@@ -121,3 +121,7 @@ Golden 仅用于捕获指标实现、桶边界与空桶处理的回归；它不�
 - `synthetic_fixture: true`。
 
 不得包含 API Key、token、真实聊天正文、真实用户 ID 或不可公开数据。
+
+## 本轮有效性验证准备
+
+独立标注协议、生产算法对比和报告模板见 [study/PROTOCOL.md](study/PROTOCOL.md)。所有fixtures与study/development均为回归数据；本轮未运行任何评测，尚无真实有效性结果。真人实验为可选，不是官方底线。

@@ -71,3 +71,7 @@ make learning-graph-docs-check
 ## 隐私与删除
 
 本数据集没有个人数据。若有人误提交真实 token、账号、聊天或内部资料，应立即从当前分支移除并按仓库安全流程处理；仅在后续 commit 删除不足以撤销 Git 历史泄露。
+
+## 本轮有效性验证准备
+
+独立标注协议、生产算法对比和报告模板见 [study/PROTOCOL.md](study/PROTOCOL.md)。所有fixtures与study/development均为回归数据；本轮未运行任何评测，尚无真实有效性结果。真人实验为可选，不是官方底线。

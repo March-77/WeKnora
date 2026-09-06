@@ -1,0 +1,17 @@
+# TEMPLATE ONLY：依据官方实战流程指引 version 1；尚未验证或冻结最终提交。
+# Tag/完整 SHA 应指向最终代码提交，随后提交 YAML 的材料提交可在其后。
+version: 1
+student:
+  name: "REPLACE_WITH_NAME"
+  github_id: "REPLACE_WITH_GITHUB_ID"
+topic:
+  id: "4"
+  title: "知识网络与引导式学习"
+result:
+  type: code
+  url: "REPLACE_WITH_PUBLIC_RESULT_URL"
+repository:
+  url: "https://github.com/March-77/WeKnora"
+  branch: "codex/rhino-learning-graph"
+  commit: "REPLACE_AFTER_FINAL_FREEZE_FULL_SHA"
+  tag: "REPLACE_AFTER_FINAL_FREEZE_TAG"

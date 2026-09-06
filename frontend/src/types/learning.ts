@@ -125,7 +125,10 @@ export interface LearningRubric {
   version?: string
 }
 
+export type LearningAnswer = string | Record<string, number>
+
 export interface LearningSession {
+  quiz?: { version: string; questions: { id: string; prompt: string; options: string[]; source_ref: string; answer?: number; rationale?: string }[] } | null
   id: string
   knowledge_base_id?: string
   node_slug: string
@@ -152,7 +155,7 @@ export interface LearningSessionStartResponse {
 export interface LearningSessionCompleteResult {
   session: LearningSession
   state: LearningNodeState
-  evidence: LearningEvidence
+  evidence?: LearningEvidence
   rubric: LearningRubric
   recommendations: LearningRecommendation[]
 }

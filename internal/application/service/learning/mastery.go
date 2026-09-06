@@ -10,7 +10,7 @@ const (
 	// AlgorithmVersion is persisted with every derived state and recommendation.
 	// Changing thresholds, decay, or ranking semantics requires a new version so
 	// stored explanations never silently change meaning.
-	AlgorithmVersion = "learning-graph/v1"
+	AlgorithmVersion = "learning-graph/v2"
 
 	StatusUnknown   = "unknown"
 	StatusLearning  = "learning"
@@ -133,7 +133,7 @@ func CalculateMastery(points []EvidencePoint, evaluationTime time.Time) MasteryS
 
 func isPassiveEvidenceType(evidenceType string) bool {
 	switch evidenceType {
-	case "document_view", "recommendation_open":
+	case "document_view", "recommendation_open", "source_used", "self_assessment", "memory_association", "explanation":
 		return true
 	default:
 		return false

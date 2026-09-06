@@ -324,7 +324,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { MessagePlugin } from 'tdesign-vue-next'
 import { useI18n } from 'vue-i18n'
 
@@ -353,6 +353,7 @@ import type {
   LearningSessionCompleteResult,
 } from '@/types/learning'
 import LearningCheckDialog from './LearningCheckDialog.vue'
+import { LearningRequestScope } from './learningRequestScope'
 import {
   learningNodeVisual,
   learningPercent,
@@ -399,8 +400,10 @@ const activeSession = ref<LearningSession | null>(null)
 const checkResult = ref<LearningSessionCompleteResult | null>(null)
 const sessionLoading = ref(false)
 const sessionSubmitting = ref(false)
+const requestScope = new LearningRequestScope()
 let profileRequest = 0
 let evidenceRequest = 0
+let recommendationRequest = 0
 
 const statusOrder: LearningNodeStatus[] = ['unknown', 'learning', 'mastered', 'blind_spot']
 const stateBySlug = computed(() => learningStateMap(profile.value))
@@ -496,31 +499,39 @@ function applyServerState(state?: LearningNodeState | null) {
 async function loadProfile() {
   const request = ++profileRequest
   profileLoading.value = true
+  const current = requestScope.capture()
   try {
     const response = await getLearningProfile(props.knowledgeBaseId)
-    if (request !== profileRequest) return
+    if (!current() || request !== profileRequest) return
     const next = unwrapPayload<LearningProfile>(response)
     if (!next || !Array.isArray(next.states)) throw new Error('invalid learning profile')
     applyProfile(next)
   } catch (error: any) {
-    if (request !== profileRequest) return
+    if (!current()) return
+    if (!current() || request !== profileRequest) return
     profileError.value = error?.message || 'load failed'
     emit('availability-change', false)
   } finally {
+    if (!current()) return
     if (request === profileRequest) profileLoading.value = false
   }
 }
 
 async function loadRecommendations() {
+  const request = ++recommendationRequest
   recommendationsLoading.value = true
   recommendationsError.value = ''
+  const current = requestScope.capture()
   try {
-    recommendations.value = normalizeRecommendations(
-      await listLearningRecommendations(props.knowledgeBaseId, 5),
-    )
+    const response = await listLearningRecommendations(props.knowledgeBaseId, 5)
+    if (!current()) return
+    if (request !== recommendationRequest) return
+    recommendations.value = normalizeRecommendations(response)
   } catch (error: any) {
+    if (!current()) return
     recommendationsError.value = error?.message || 'load failed'
   } finally {
+    if (!current()) return
     recommendationsLoading.value = false
   }
 }
@@ -535,23 +546,26 @@ async function loadEvidence(reset = true) {
   evidenceLoading.value = true
   evidenceError.value = ''
   const offset = reset ? 0 : evidence.value.length
+  const current = requestScope.capture()
   try {
     const page = normalizeEvidencePage(await listLearningEvidence(props.knowledgeBaseId, {
       node_slug: props.selectedSlug,
       limit: 20,
       offset,
     }))
-    if (request !== evidenceRequest) return
+    if (!current() || request !== evidenceRequest) return
     evidence.value = reset ? page.data : [...evidence.value, ...page.data]
     evidenceTotal.value = page.total
   } catch (error: any) {
-    if (request !== evidenceRequest) return
+    if (!current()) return
+    if (!current() || request !== evidenceRequest) return
     evidenceError.value = error?.message || 'load failed'
     if (reset) {
       evidence.value = []
       evidenceTotal.value = 0
     }
   } finally {
+    if (!current()) return
     if (request === evidenceRequest) evidenceLoading.value = false
   }
 }
@@ -563,39 +577,50 @@ async function refresh() {
 
 async function handleSync() {
   mutationAction.value = 'sync'
+  const current = requestScope.capture()
   try {
     const raw = unwrapPayload<any>(await syncLearningFromMemory(props.knowledgeBaseId))
+    if (!current()) return
     const next = raw?.profile || raw
+    if (!current()) return
     if (next?.states) applyProfile(next)
     else await loadProfile()
     await Promise.allSettled([loadRecommendations(), loadEvidence(true)])
     MessagePlugin.success(t('learningGraph.messages.synced'))
   } catch (error: any) {
+    if (!current()) return
     MessagePlugin.error(error?.message || t('learningGraph.messages.syncFailed'))
   } finally {
+    if (!current()) return
     mutationAction.value = ''
   }
 }
 
 async function handleRecompute() {
   mutationAction.value = 'recompute'
+  const current = requestScope.capture()
   try {
     const next = unwrapPayload<LearningProfile>(await recomputeLearningProfile(props.knowledgeBaseId))
+    if (!current()) return
     if (next?.states) applyProfile(next)
     else await loadProfile()
     await Promise.allSettled([loadRecommendations(), loadEvidence(true)])
     MessagePlugin.success(t('learningGraph.messages.recomputed'))
   } catch (error: any) {
+    if (!current()) return
     MessagePlugin.error(error?.message || t('learningGraph.messages.recomputeFailed'))
   } finally {
+    if (!current()) return
     mutationAction.value = ''
   }
 }
 
 async function handleExport() {
   mutationAction.value = 'export'
+  const current = requestScope.capture()
   try {
     const payload = unwrapPayload<any>(await exportLearningProfile(props.knowledgeBaseId))
+    if (!current()) return
     const blob = new Blob([JSON.stringify(payload || {}, null, 2)], { type: 'application/json' })
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
@@ -605,16 +630,28 @@ async function handleExport() {
     URL.revokeObjectURL(url)
     MessagePlugin.success(t('learningGraph.messages.exported'))
   } catch (error: any) {
+    if (!current()) return
     MessagePlugin.error(error?.message || t('learningGraph.messages.exportFailed'))
   } finally {
+    if (!current()) return
     mutationAction.value = ''
   }
 }
 
 async function handleClear() {
   mutationAction.value = 'clear'
+  const current = requestScope.capture()
   try {
     await clearLearningProfile(props.knowledgeBaseId)
+    if (!current()) return
+    requestScope.invalidate()
+    profileRequest++; evidenceRequest++; recommendationRequest++
+    checkVisible.value = false
+    activeSession.value = null
+    checkResult.value = null
+    sessionLoading.value = false
+    sessionSubmitting.value = false
+    mutationAction.value = ''
     evidence.value = []
     evidenceTotal.value = 0
     recommendations.value = []
@@ -623,8 +660,10 @@ async function handleClear() {
     await refresh()
     MessagePlugin.success(t('learningGraph.messages.cleared'))
   } catch (error: any) {
+    if (!current()) return
     MessagePlugin.error(error?.message || t('learningGraph.messages.clearFailed'))
   } finally {
+    if (!current()) return
     mutationAction.value = ''
   }
 }
@@ -632,16 +671,20 @@ async function handleClear() {
 async function handleDeleteEvidence(id: string) {
   if (!id || deletingEvidenceId.value) return
   deletingEvidenceId.value = id
+  const current = requestScope.capture()
   try {
     const response = unwrapPayload<any>(await deleteLearningEvidence(props.knowledgeBaseId, id))
+    if (!current()) return
     applyServerState(response?.state)
     evidence.value = evidence.value.filter((item) => item.id !== id)
     evidenceTotal.value = Math.max(0, evidenceTotal.value - 1)
     await Promise.allSettled([loadProfile(), loadRecommendations()])
     MessagePlugin.success(t('learningGraph.messages.evidenceDeleted'))
   } catch (error: any) {
+    if (!current()) return
     MessagePlugin.error(error?.message || t('learningGraph.messages.evidenceDeleteFailed'))
   } finally {
+    if (!current()) return
     deletingEvidenceId.value = ''
   }
 }
@@ -653,6 +696,7 @@ async function handleFeedback(
   const loadingKey = `${recommendation.id}:${action}`
   if (feedbackLoading.value) return
   feedbackLoading.value = loadingKey
+  const current = requestScope.capture()
   try {
     const response = unwrapPayload<any>(await submitLearningRecommendationFeedback(
       props.knowledgeBaseId,
@@ -661,26 +705,32 @@ async function handleFeedback(
     ))
     // Never infer a state from the action. In particular, a self-report of
     // "mastered" remains weak evidence until the service returns a state.
+    if (!current()) return
     applyServerState(response?.state)
     if (Array.isArray(response?.recommendations)) recommendations.value = response.recommendations
     else await loadRecommendations()
+    if (!current()) return
     if (action === 'start') await openLearningSession(recommendation.node_slug)
     else MessagePlugin.success(t(`learningGraph.messages.feedback.${action}`))
   } catch (error: any) {
+    if (!current()) return
     MessagePlugin.error(error?.message || t('learningGraph.messages.feedbackFailed'))
   } finally {
+    if (!current()) return
     feedbackLoading.value = ''
   }
 }
 
 async function focusRecommendation(recommendation: LearningRecommendation) {
   emit('focus-node', recommendation.node_slug)
+  const current = requestScope.capture()
   try {
     const response = unwrapPayload<any>(await recordLearningEvidence(props.knowledgeBaseId, {
       node_slug: recommendation.node_slug,
       evidence_type: 'recommendation_open',
       idempotency_key: `recommendation-open:${recommendation.id}`,
     }))
+    if (!current()) return
     applyServerState(response?.state)
     if (props.selectedSlug === recommendation.node_slug) await loadEvidence(true)
   } catch {
@@ -695,27 +745,33 @@ async function openLearningSession(nodeSlug: string) {
   checkResult.value = null
   activeSession.value = null
   sessionLoading.value = true
+  const current = requestScope.capture()
   try {
     const response = unwrapPayload<any>(await startLearningSession(props.knowledgeBaseId, nodeSlug))
+    if (!current()) return
     activeSession.value = response?.data?.id ? response.data : response
     if (!activeSession.value?.id) throw new Error('invalid learning session')
   } catch (error: any) {
+    if (!current()) return
     checkVisible.value = false
     MessagePlugin.error(error?.message || t('learningGraph.messages.sessionStartFailed'))
   } finally {
+    if (!current()) return
     sessionLoading.value = false
   }
 }
 
-async function completeSession(explanation: string) {
+async function completeSession(explanation: string | Record<string, number>) {
   if (!activeSession.value?.id || sessionSubmitting.value) return
   sessionSubmitting.value = true
+  const current = requestScope.capture()
   try {
     const response = unwrapPayload<any>(await completeLearningSession(
       props.knowledgeBaseId,
       activeSession.value.id,
       explanation,
     ))
+    if (!current()) return
     const result: LearningSessionCompleteResult = response?.data?.session ? response.data : response
     if (!result?.state || !result?.rubric) throw new Error('invalid learning result')
     checkResult.value = result
@@ -725,13 +781,25 @@ async function completeSession(explanation: string) {
     await loadEvidence(true)
     MessagePlugin.success(t('learningGraph.messages.sessionCompleted'))
   } catch (error: any) {
+    if (!current()) return
     MessagePlugin.error(error?.message || t('learningGraph.messages.sessionCompleteFailed'))
   } finally {
+    if (!current()) return
     sessionSubmitting.value = false
   }
 }
 
 watch(() => props.knowledgeBaseId, () => {
+  requestScope.invalidate()
+  profileRequest++; evidenceRequest++; recommendationRequest++
+  checkVisible.value = false
+  activeSession.value = null
+  checkResult.value = null
+  mutationAction.value = ''
+  sessionLoading.value = false
+  sessionSubmitting.value = false
+  feedbackLoading.value = ''
+  deletingEvidenceId.value = ''
   profile.value = null
   evidence.value = []
   recommendations.value = []
@@ -745,6 +813,7 @@ watch(() => props.selectedSlug, () => {
 })
 
 onMounted(refresh)
+onUnmounted(() => requestScope.invalidate())
 
 defineExpose({ refresh })
 </script>

@@ -3,7 +3,7 @@ package types
 import "time"
 
 const (
-	LearningAlgorithmVersionV1 = "learning-graph/v1"
+	LearningAlgorithmVersion = "learning-graph/v2"
 
 	LearningNodeStatusUnknown   = "unknown"
 	LearningNodeStatusLearning  = "learning"
@@ -48,7 +48,7 @@ type LearningProfileRecord struct {
 	KnowledgeBaseID  string     `json:"knowledge_base_id" gorm:"type:varchar(36);not null;uniqueIndex:idx_lrn_profile_scope,priority:3"`
 	Generation       int64      `json:"generation" gorm:"not null;default:1"`
 	StateRevision    int64      `json:"state_revision" gorm:"not null;default:0"`
-	AlgorithmVersion string     `json:"algorithm_version" gorm:"type:varchar(64);not null;default:'learning-graph/v1'"`
+	AlgorithmVersion string     `json:"algorithm_version" gorm:"type:varchar(64);not null;default:'learning-graph/v2'"`
 	ClearedAt        *time.Time `json:"cleared_at,omitempty"`
 	CreatedAt        time.Time  `json:"created_at"`
 	UpdatedAt        time.Time  `json:"updated_at"`
@@ -71,7 +71,7 @@ type LearningNodeState struct {
 	Status            string     `json:"status" gorm:"type:varchar(24);not null;default:'unknown'"`
 	EvidenceCount     int        `json:"evidence_count" gorm:"not null;default:0"`
 	LastEvidenceAt    *time.Time `json:"last_evidence_at,omitempty"`
-	AlgorithmVersion  string     `json:"algorithm_version" gorm:"type:varchar(64);not null;default:'learning-graph/v1'"`
+	AlgorithmVersion  string     `json:"algorithm_version" gorm:"type:varchar(64);not null;default:'learning-graph/v2'"`
 	ProfileGeneration int64      `json:"profile_generation" gorm:"not null;default:1"`
 	StateRevision     int64      `json:"state_revision" gorm:"not null;default:0"`
 	RecomputedAt      time.Time  `json:"recomputed_at"`
@@ -146,7 +146,7 @@ type LearningRecommendation struct {
 	ReasonCodes           StringArray `json:"reason_codes" gorm:"type:json;not null;default:'[]'"`
 	Status                string      `json:"status" gorm:"type:varchar(24);not null;default:'pending';index:idx_lrn_rec_scope,priority:4"`
 	Feedback              JSON        `json:"feedback,omitempty" gorm:"type:json"`
-	AlgorithmVersion      string      `json:"algorithm_version" gorm:"type:varchar(64);not null;default:'learning-graph/v1'"`
+	AlgorithmVersion      string      `json:"algorithm_version" gorm:"type:varchar(64);not null;default:'learning-graph/v2'"`
 	StateRevision         int64       `json:"state_revision" gorm:"not null;default:0"`
 	ProfileGeneration     int64       `json:"profile_generation" gorm:"not null;default:1"`
 	GeneratedAt           time.Time   `json:"generated_at" gorm:"not null"`
@@ -168,6 +168,7 @@ type LearningSession struct {
 	RecommendationID  string      `json:"recommendation_id,omitempty" gorm:"type:varchar(36);not null;default:''"`
 	SourceMaterial    string      `json:"source_material" gorm:"type:text;not null;default:''"`
 	KeyPoints         StringArray `json:"key_points" gorm:"type:json;not null;default:'[]'"`
+	Assessment        JSON        `json:"-" gorm:"type:json"` // Immutable authored quiz, including server-only answer key.
 	Response          string      `json:"response,omitempty" gorm:"type:text;not null;default:''"`
 	Rubric            JSON        `json:"rubric,omitempty" gorm:"type:json"`
 	Status            string      `json:"status" gorm:"type:varchar(24);not null;default:'active';index:idx_lrn_session_scope,priority:4"`
@@ -267,6 +268,7 @@ type LearningSessionView struct {
 	SourceRefs        StringArray `json:"source_refs"`
 	KeyPoints         StringArray `json:"key_points"`
 	Prompt            string      `json:"prompt"`
+	Assessment        JSON        `json:"-" gorm:"type:json"` // Immutable authored quiz, including server-only answer key.
 	Response          string      `json:"response,omitempty"`
 	Rubric            JSON        `json:"rubric,omitempty"`
 	Status            string      `json:"status"`

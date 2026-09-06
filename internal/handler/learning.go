@@ -288,7 +288,8 @@ func (h *LearningHandler) StartSession(c *gin.Context) {
 }
 
 type learningCompleteSessionRequest struct {
-	Explanation string `json:"explanation" binding:"required"`
+	Explanation string          `json:"explanation"`
+	Answers     map[string]*int `json:"answers,omitempty"`
 }
 
 func (h *LearningHandler) CompleteSession(c *gin.Context) {
@@ -297,9 +298,13 @@ func (h *LearningHandler) CompleteSession(c *gin.Context) {
 		return
 	}
 	var request learningCompleteSessionRequest
-	if err := decodeLearningJSON(c, &request); err != nil || strings.TrimSpace(request.Explanation) == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "explanation is required"})
+	if err := decodeLearningJSON(c, &request); err != nil || (strings.TrimSpace(request.Explanation) == "" && len(request.Answers) == 0) || (request.Explanation != "" && len(request.Answers) != 0) {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "provide explanation or answers"})
 		return
+	}
+	if len(request.Answers) > 0 {
+		data, _ := json.Marshal(request.Answers)
+		request.Explanation = string(data)
 	}
 	result, err := h.service.CompleteSession(
 		c.Request.Context(), kbID, strings.TrimSpace(c.Param("id")), request.Explanation,
@@ -366,6 +371,7 @@ func (h *LearningHandler) sessionResponse(c *gin.Context, kbID string, session *
 		"node_title":       title,
 		"material_excerpt": session.SourceMaterial,
 		"source_refs":      sourceRefs,
+		"quiz":             learning.PublicQuiz(session),
 		"key_points":       []string(session.KeyPoints),
 		"prompt":           fmt.Sprintf("请用自己的话解释“%s”，并覆盖下列关键要点。系统只按版本化要点 rubric 计算覆盖率。", title),
 		"status":           session.Status,

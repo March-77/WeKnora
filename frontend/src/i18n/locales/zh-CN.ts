@@ -4799,7 +4799,8 @@ export default {
         unknown: '学习证据',
 		document_view: '浏览 Wiki 页面',
 		recommendation_open: '打开学习推荐',
-		source_used: '回答引用来源',
+		memory_association: "记忆关联",
+        source_used: '回答引用来源',
 		quiz_answer: '结构化检查回答',
 		explanation: '费曼式解释',
 		self_assessment: '自我评估',
@@ -4840,6 +4841,8 @@ export default {
       start: '开始学习'
     },
     check: {
+      quizHint: "结构化练习：按来源和确定答案评分。同一题目版本仅首次作答计入掌握度；复习结果不会覆盖首次证据。",
+      exposureOnly: "要点覆盖仅供复述反馈，不能证明理解或单独达到已掌握。",
       title: '3 分钟费曼检查',
       subtitle: '请用自己的话讲清楚概念；计时仅作引导，不会强制截止。',
       material: '来源材料',

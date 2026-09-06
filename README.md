@@ -381,3 +381,16 @@ Thanks to these excellent contributors:
 
 This project is licensed under the [MIT License](./LICENSE).
 You are free to use, modify, and distribute the code with proper attribution.
+
+## Topic 4 Learning Graph prototype
+
+This branch includes an isolated, evidence-backed learning prototype. Read the [design](docs/learning-graph.md), [current handoff](docs/learning-graph-handoff.md), [demo](demo/runbook.md) and [offline study protocol](benchmarks/learning-graph/study/PROTOCOL.md). Tests and evaluations for this revision have not been run.
+
+```bash
+python scripts/learning-graph.py prepare
+python scripts/learning-graph.py up
+# Run later when verification is authorized:
+python scripts/learning-graph.py verify
+```
+
+The dedicated Compose project uses UI port 18085 and API port 18084 with separate databases and volumes. `submission.yaml` is an unfilled template in the official version 1 format; no final tag has been created.
