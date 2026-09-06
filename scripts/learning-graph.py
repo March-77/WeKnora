@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import secrets
+import hashlib
 import shutil
 import subprocess
 from datetime import datetime, timezone
@@ -40,15 +41,19 @@ def verify():
     stamp = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')
     out = LOCAL / 'verification' / stamp
     out.mkdir(parents=True, exist_ok=False)
-    record = {'status': 'running', 'started_at': stamp, 'commit': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(), 'dirty': bool(subprocess.check_output(['git', 'status', '--porcelain'], cwd=ROOT, text=True).strip()), 'tests_run': False}
+    record = {'status': 'running', 'started_at': stamp, 'commit': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(), 'dirty': bool(subprocess.check_output(['git', 'status', '--porcelain'], cwd=ROOT, text=True).strip()), 'tests_run': False,
+              'tracked_diff_sha256': hashlib.sha256(subprocess.check_output(['git','diff','HEAD'],cwd=ROOT)).hexdigest()}
     try:
+        run(compose('--profile', 'verification', 'build', 'go-check'))
         # Recreate only the disposable test service, never the prototype DB.
         run(compose('--profile', 'verification', 'rm', '-sf', 'postgres-test'))
         run(compose('--profile', 'verification', 'up', '-d', '--wait', 'postgres-test'))
         with (out / 'acceptance.log').open('x', encoding='utf-8') as log:
             go = compose('--profile', 'verification', 'run', '--rm', '-T', 'go-check', 'go')
+            for command in [[*go,'version'],['node','--version'],[os.sys.executable,'--version'],['docker','version','--format','{{.Server.Version}}']]:
+                run(command,log=log)
             record['tests_run'] = True
-            run([*go, 'test', '-count=1', './internal/application/service/learning', './internal/application/repository', './internal/database', './internal/handler', './internal/middleware', './internal/router', './internal/types', './docs', './cmd/learning-graph-eval', './cmd/learning-graph-study'], log=log)
+            run([*go, 'test', '-json', '-count=1', './internal/application/service/learning', './internal/application/repository', './internal/database', './internal/handler', './internal/middleware', './internal/router', './internal/types', './docs', './cmd/learning-graph-eval', './cmd/learning-graph-study'], log=log)
             run([*go, 'build', '-tags', 'sqlite_fts5', '-o', '/workspace/' + (out / 'weknora-lg-server').relative_to(ROOT).as_posix(), './cmd/server'], log=log)
             run([*go, 'run', './cmd/learning-graph-eval', '-fixtures', 'benchmarks/learning-graph/fixtures', '-check'], log=log)
             run([os.sys.executable, 'scripts/check-learning-graph-assets.py'], log=log)
@@ -68,7 +73,7 @@ def verify():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=['prepare', 'up', 'down', 'verify', 'status'])
+    parser.add_argument('action', choices=['prepare', 'up', 'down', 'verify', 'public-study', 'live-check', 'status'])
     args = parser.parse_args()
     if args.action == 'prepare':
         prepare(); return
@@ -81,6 +86,27 @@ def main():
         print('Prototype: http://127.0.0.1:18085; API: http://127.0.0.1:18084. Import demo pages with the documented local seeder; no model is required.')
     elif args.action == 'verify':
         verify()
+    elif args.action == 'public-study':
+        public = LOCAL / 'public-data'
+        required = [public/'EdNet-KT1.zip', public/'contents/contents/questions.csv', public/'RSS-500.ttl']
+        if not all(p.is_file() for p in required):
+            raise SystemExit('Download publisher files first: see benchmarks/learning-graph/study/DATA.md')
+        out = LOCAL / 'public-study' / datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')
+        out.mkdir(parents=True, exist_ok=False)
+        with (out/'execution.log').open('x',encoding='utf-8') as log:
+            run([os.sys.executable,'-m','pip','install','--target',LOCAL/'python-packages','rdflib==7.1.4','--disable-pip-version-check'],log=log)
+            run([os.sys.executable,'scripts/learning-graph-ednet.py','--archive',required[0],'--questions',required[1],'--output',out/'ednet'],log=log)
+            run([os.sys.executable,'scripts/learning-graph-n3.py','--source',required[2],'--output',out/'n3'],log=log)
+            run(compose('--profile','verification','build','go-check'),log=log)
+            for source in ('ednet','n3'):
+                for split in ('development','test'):
+                    dataset=(out/source/(split+'.json')).relative_to(ROOT).as_posix()
+                    report=(out/source/(split+'-report.json')).relative_to(ROOT).as_posix()
+                    run(compose('--profile','verification','run','--rm','-T','go-check','go','run','./cmd/learning-graph-study','-input',dataset,'-output',report),log=log)
+                run([os.sys.executable,'scripts/learning-graph-intervals.py',out/source/'test-report.json','--output',out/source/'intervals.json'],log=log)
+        print(f'Public offline evidence: {out}; no causal learning gain established.')
+    elif args.action == 'live-check':
+        run([os.sys.executable,'scripts/learning-graph-live-check.py'])
     elif args.action == 'down':
         run(compose('down'))  # Keep all prototype data; no volume deletion mode.
     else:

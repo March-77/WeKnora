@@ -23,7 +23,7 @@ class LearningGraphToolTests(unittest.TestCase):
         composition = (ROOT / 'docker/compose.learning-graph.yaml').read_text(encoding='utf-8')
         contexts = [line.split(':', 1)[1].strip() for line in composition.splitlines()
                     if line.strip().startswith('context:')]
-        self.assertEqual(contexts, ['.', './frontend'])
+        self.assertEqual(contexts, ['.', './frontend', '.'])
         self.assertIn('image: paradedb/paradedb:v0.22.2-pg17', composition)
         self.assertIn('learning-postgres17:/var/lib/postgresql/data', composition)
         for context in contexts:

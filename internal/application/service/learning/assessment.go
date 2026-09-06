@@ -113,6 +113,15 @@ func (s *Service) completeQuiz(ctx context.Context, kbID string, session *types.
 		return nil, ErrInvalidEvidence
 	}
 	answers := map[string]int{}
+	page, err := s.wiki.GetPageBySlug(ctx, kbID, session.NodeSlug)
+	if err != nil {
+		return nil, err
+	}
+	for _, q := range quiz.Questions {
+		if !evidenceSourceCurrent(&types.LearningEvidence{SourceRef: q.SourceRef}, page) {
+			return nil, ErrLearningObjectNotFound
+		}
+	}
 	for key, value := range rawAnswers {
 		if value == nil {
 			return nil, ErrInvalidEvidence

@@ -3840,7 +3840,7 @@ const nodeColorMap: Record<string, string> = {
 }
 
 function graphNodeDisplayColor(node: GNode): string {
-  return learningAvailable.value
+  return learningAvailable.value && node.type !== 'index'
     ? learningNodeVisual(node.learningStatus).color
     : (nodeColorMap[node.type] || '#8c8c8c')
 }
@@ -4125,7 +4125,7 @@ function renderGraph(opts: RenderGraphOpts = {}) {
     g.setAttribute('role', 'button')
     g.setAttribute('tabindex', '0')
 
-    const ariaLabel = learningAvailable.value
+    const ariaLabel = (learningAvailable.value && n.type !== 'index')
       ? t('learningGraph.nodeAria', {
           title: n.title,
           status: t(`learningGraph.status.${n.learningStatus}`),
@@ -4202,19 +4202,19 @@ function renderGraph(opts: RenderGraphOpts = {}) {
 
     const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
     circle.setAttribute('r', String(r))
-    circle.setAttribute('fill', learningAvailable.value
+    circle.setAttribute('fill', (learningAvailable.value && n.type !== 'index')
       ? `url(#${learningPatternId(n.learningStatus)})`
       : (nodeColorMap[n.type] || '#8c8c8c'))
-    circle.setAttribute('stroke', learningAvailable.value
+    circle.setAttribute('stroke', (learningAvailable.value && n.type !== 'index')
       ? learningNodeVisual(n.learningStatus).strokeColor
       : '#fff')
-    circle.setAttribute('stroke-width', n.learningStatus === 'blind_spot' && learningAvailable.value ? '3' : '2')
+    circle.setAttribute('stroke-width', n.learningStatus === 'blind_spot' && (learningAvailable.value && n.type !== 'index') ? '3' : '2')
     circle.classList.add('node-core')
     // circle.setAttribute('filter', 'url(#node-shadow)')
     circle.style.transition = 'r 0.2s, stroke-width 0.2s, opacity 0.2s'
     g.appendChild(circle)
 
-    if (learningAvailable.value) {
+    if ((learningAvailable.value && n.type !== 'index')) {
       const statusGlyph = document.createElementNS('http://www.w3.org/2000/svg', 'text')
       statusGlyph.setAttribute('text-anchor', 'middle')
       statusGlyph.setAttribute('dominant-baseline', 'central')
@@ -4630,7 +4630,7 @@ function setupDrag(
     // Keep pinned after drag so the node stays where user placed it
     g.querySelector('.node-core')?.setAttribute(
       'stroke',
-      learningAvailable.value ? learningNodeVisual(node.learningStatus).strokeColor : '#fff',
+      learningAvailable.value && node.type !== 'index' ? learningNodeVisual(node.learningStatus).strokeColor : '#fff',
     )
     g.querySelector('.node-core')?.setAttribute(
       'stroke-width',

@@ -21,32 +21,38 @@ import (
 )
 
 type dataset struct {
-	Status     string      `json:"status"`
-	Source     string      `json:"source"`
-	License    string      `json:"license"`
-	Split      string      `json:"split"`
-	Annotators []string    `json:"annotators"`
-	Protocol   string      `json:"protocol"`
-	Cases      []studyCase `json:"cases"`
+	Status      string      `json:"status"`
+	Source      string      `json:"source"`
+	License     string      `json:"license"`
+	Split       string      `json:"split"`
+	Annotators  []string    `json:"annotators"`
+	Protocol    string      `json:"protocol"`
+	LabelOrigin string      `json:"label_origin"`
+	Cases       []studyCase `json:"cases"`
 }
 type studyCase struct {
-	ID          string                       `json:"id"`
-	Group       string                       `json:"group"` // learner/course split unit, never a real identity
-	Kind        string                       `json:"kind"`
-	Stratum     string                       `json:"stratum"`
-	Adjudicated bool                         `json:"adjudicated"`
-	Input       l.MappingInput               `json:"mapping_input"`
-	Nodes       []l.MappingCandidate         `json:"mapping_nodes"`
-	Label       *string                      `json:"mapping_label"` // empty means reject
-	AsOf        time.Time                    `json:"as_of"`
-	Evidence    []l.EvidencePoint            `json:"evidence"`
-	Outcome     *float64                     `json:"outcome"`
-	OutcomeAt   time.Time                    `json:"outcome_at"`
-	ReadCount   int                          `json:"read_count"`
-	Candidates  []l.RecommendationCandidate  `json:"candidates"`
-	Histories   map[string][]l.EvidencePoint `json:"histories"`
-	Excluded    []string                     `json:"excluded"`
-	Relevant    []string                     `json:"relevant"`
+	ID           string                       `json:"id"`
+	Group        string                       `json:"group"` // learner/course split unit, never a real identity
+	Kind         string                       `json:"kind"`
+	Stratum      string                       `json:"stratum"`
+	Adjudicated  bool                         `json:"adjudicated"`
+	Input        l.MappingInput               `json:"mapping_input"`
+	Nodes        []l.MappingCandidate         `json:"mapping_nodes"`
+	Label        *string                      `json:"mapping_label"` // empty means reject
+	AsOf         time.Time                    `json:"as_of"`
+	Evidence     []l.EvidencePoint            `json:"evidence"`
+	Outcome      *float64                     `json:"outcome"`
+	OutcomeAt    time.Time                    `json:"outcome_at"`
+	ReadCount    int                          `json:"read_count"`
+	Candidates   []l.RecommendationCandidate  `json:"candidates"`
+	Histories    map[string][]l.EvidencePoint `json:"histories"`
+	Excluded     []string                     `json:"excluded"`
+	Relevant     []string                     `json:"relevant"`
+	Reference    string                       `json:"reference"`
+	HistoryItems []string                     `json:"history_items"`
+	OutcomeItem  string                       `json:"outcome_item"`
+	BaseRate     *float64                     `json:"base_rate"`
+	Popularity   map[string]int               `json:"popularity"`
 }
 type observation struct {
 	ID         string             `json:"id"`
@@ -59,22 +65,40 @@ type observation struct {
 }
 
 func validate(d dataset, allowRegression bool) error {
-	if d.Status != "human_adjudicated" && !(allowRegression && d.Status == "synthetic_regression") {
+	if d.Status != "human_adjudicated" && d.Status != "public_observed" && !(allowRegression && d.Status == "synthetic_regression") {
 		return fmt.Errorf("dataset must be human_adjudicated; templates cannot establish effectiveness")
 	}
-	if d.Split != "test" || d.Source == "" || d.License == "" || d.Protocol == "" || len(d.Cases) == 0 {
+	if (d.Split != "test" && d.Split != "development") || d.Source == "" || d.License == "" || d.Protocol == "" || len(d.Cases) == 0 {
 		return fmt.Errorf("frozen test split, source, license, protocol and cases are required")
 	}
 	if d.Status == "human_adjudicated" && (len(d.Annotators) < 2 || strings.Contains(d.Source+d.License+d.Protocol, "REPLACE")) {
 		return fmt.Errorf("independent annotation and adjudication require two pseudonymous annotators")
 	}
 	ids := map[string]bool{}
+	if d.Status == "public_observed" && (d.LabelOrigin == "" || len(d.Annotators) > 0) {
+		return fmt.Errorf("public observations require source label provenance, not invented annotators")
+	}
 	kinds := map[string]int{}
 	for _, c := range d.Cases {
-		if c.ID == "" || ids[c.ID] || c.Group == "" || c.Stratum == "" || !c.Adjudicated {
+		if c.ID == "" || ids[c.ID] || c.Group == "" || c.Stratum == "" || (d.Status != "public_observed" && !c.Adjudicated) {
 			return fmt.Errorf("%s: missing identity/group/stratum/adjudication or duplicate id", c.ID)
 		}
 		ids[c.ID] = true
+		if d.Status == "public_observed" {
+			if c.Reference == "" || c.Adjudicated {
+				return fmt.Errorf("%s: public source reference required; no local adjudication claimed", c.ID)
+			}
+			if c.Kind != "mapping" && c.OutcomeItem == "" {
+				return fmt.Errorf("%s: outcome item identity required", c.ID)
+			}
+			seen := map[string]bool{}
+			for _, id := range c.HistoryItems {
+				if id == c.OutcomeItem || seen[id] {
+					return fmt.Errorf("%s: repeated or leaked item", c.ID)
+				}
+				seen[id] = true
+			}
+		}
 		kinds[c.Kind]++
 		switch c.Kind {
 		case "mapping":
@@ -89,6 +113,9 @@ func validate(d dataset, allowRegression bool) error {
 				return fmt.Errorf("%s: mapping label outside candidate set", c.ID)
 			}
 		case "mastery":
+			if c.BaseRate != nil && (*c.BaseRate < 0 || *c.BaseRate > 1) {
+				return fmt.Errorf("invalid training base rate")
+			}
 			if c.AsOf.IsZero() || !c.OutcomeAt.After(c.AsOf) || c.Outcome == nil || (*c.Outcome != 0 && *c.Outcome != 1) || c.ReadCount < 0 {
 				return fmt.Errorf("%s: held-out binary outcome must occur after prediction cutoff", c.ID)
 			}
@@ -129,11 +156,8 @@ func validate(d dataset, allowRegression bool) error {
 			return fmt.Errorf("%s: unsupported kind", c.ID)
 		}
 	}
-	for _, kind := range []string{"mapping", "mastery", "recommendation"} {
-		if kinds[kind] == 0 {
-			return fmt.Errorf("missing %s cases", kind)
-		}
-	}
+	// A source may legitimately support only one evaluation chain. Missing
+	// chains must remain absent instead of requiring fabricated filler labels.
 	return nil
 }
 
@@ -181,6 +205,18 @@ func evaluate(d dataset) []observation {
 			for method, pred := range map[string]float64{"production": actual.Mastery, "read_count": math.Min(.95, .5+.05*float64(c.ReadCount)), "prior": .5} {
 				add(c, method, pred, map[string]float64{"brier": math.Pow(pred-*c.Outcome, 2), "prediction": pred, "outcome": *c.Outcome})
 			}
+			if c.BaseRate != nil {
+				pred := *c.BaseRate
+				add(c, "training_rate", pred, map[string]float64{"brier": math.Pow(pred-*c.Outcome, 2), "prediction": pred, "outcome": *c.Outcome})
+				correct := 0.0
+				for _, e := range c.Evidence {
+					if e.Direction == l.DirectionPositive {
+						correct++
+					}
+				}
+				pred = (1 + correct) / (2 + float64(len(c.Evidence)))
+				add(c, "empirical_beta", pred, map[string]float64{"brier": math.Pow(pred-*c.Outcome, 2), "prediction": pred, "outcome": *c.Outcome})
+			}
 		case "recommendation":
 			excluded := map[string]struct{}{}
 			for _, slug := range c.Excluded {
@@ -221,6 +257,22 @@ func evaluate(d dataset) []observation {
 			}
 			for method, pred := range map[string][]string{"production": production, "degree": baseline} {
 				add(c, method, pred, rankingMetrics(pred, c.Relevant))
+			}
+			if c.Popularity != nil {
+				popular := []string{}
+				for _, n := range eligible {
+					popular = append(popular, n.NodeSlug)
+				}
+				sort.Slice(popular, func(i, j int) bool {
+					if c.Popularity[popular[i]] == c.Popularity[popular[j]] {
+						return popular[i] < popular[j]
+					}
+					return c.Popularity[popular[i]] > c.Popularity[popular[j]]
+				})
+				if len(popular) > 5 {
+					popular = popular[:5]
+				}
+				add(c, "training_popularity", popular, rankingMetrics(popular, c.Relevant))
 			}
 		}
 	}

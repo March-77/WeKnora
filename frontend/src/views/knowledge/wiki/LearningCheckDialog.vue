@@ -1,7 +1,7 @@
 <template>
   <t-dialog
     v-model:visible="dialogVisible"
-    :header="t('learningGraph.check.title')"
+    :header="t(session?.quiz ? 'learningGraph.check.quizTitle' : 'learningGraph.check.title')"
     width="640px"
     :footer="false"
     destroy-on-close
@@ -11,7 +11,7 @@
         <div class="check-heading">
           <div>
             <div class="check-node-title">{{ session.node_title || session.node_slug }}</div>
-            <div class="check-subtitle">{{ t('learningGraph.check.subtitle') }}</div>
+            <div class="check-subtitle">{{ t(session.quiz ? 'learningGraph.check.quizSubtitle' : 'learningGraph.check.subtitle') }}</div>
           </div>
           <div class="check-timer" :class="{ expired: remainingSeconds === 0 }" role="timer">
             <t-icon name="time" />
@@ -61,7 +61,7 @@
 
         <section v-if="result" class="rubric-card" aria-live="polite">
           <div class="rubric-header">
-            <span>{{ t('learningGraph.check.rubricTitle') }}</span>
+            <span>{{ t(session.quiz ? 'learningGraph.check.quizScore' : 'learningGraph.check.rubricTitle') }}</span>
             <strong>{{ learningPercent(result.rubric.coverage) }}%</strong>
           </div>
           <t-progress
@@ -104,7 +104,7 @@
             :disabled="!canSubmit"
             @click="emit('submit', session.quiz ? { ...answers } : explanation.trim())"
           >
-            {{ t('learningGraph.check.submit') }}
+            {{ t(session.quiz ? 'learningGraph.check.quizSubmit' : 'learningGraph.check.submit') }}
           </t-button>
         </div>
       </div>
@@ -121,6 +121,7 @@ import { useI18n } from 'vue-i18n'
 
 import type { LearningSession, LearningSessionCompleteResult } from '@/types/learning'
 import { learningPercent } from './learningGraphVisual'
+import { watchLearningSessionIdentity } from './learningSessionIdentity'
 
 const props = defineProps<{
   visible: boolean
@@ -172,9 +173,10 @@ function startTimer() {
   }, 1000)
 }
 
-watch(
-  () => [props.visible, props.session?.id] as const,
-  ([visible]) => {
+watchLearningSessionIdentity(
+  () => props.visible,
+  () => props.session?.id,
+  (visible) => {
     if (!visible) {
       stopTimer()
       return

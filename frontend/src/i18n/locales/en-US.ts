@@ -1863,6 +1863,8 @@ export default {
       evidenceCount: '{count} evidence items'
     },
     evidence: {
+      all: 'All evidence (including rejected mappings)',
+      unmapped: 'Unmapped / rejected',
       title: 'Evidence timeline',
       loadFailed: 'Could not load evidence.',
       empty: 'No evidence is mapped to this node yet.',
@@ -1922,6 +1924,10 @@ export default {
       start: 'Start learning'
     },
     check: {
+      quizTitle: "Source-based practice",
+      quizSubtitle: "Answer the questions using the material; the timer is optional guidance.",
+      quizScore: "Accuracy",
+      quizSubmit: "Submit answers",
       quizHint: "Source-backed practice with deterministic answers. Only the first attempt per question version contributes to mastery; retries do not replace evidence.",
       exposureOnly: "Key-point overlap is reflective feedback, not proof of understanding or sufficient evidence of mastery.",
       title: '3-minute Feynman check',

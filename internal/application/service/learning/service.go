@@ -102,9 +102,19 @@ func (s *Service) GetProfile(ctx context.Context, knowledgeBaseID string) (*type
 		return nil, err
 	}
 	now := s.now()
+	liveMemory, err := s.currentMemorySources(ctx, evidence)
+	if err != nil {
+		return nil, err
+	}
+	pageBySlug := make(map[string]*types.WikiPage)
+	for _, page := range pages {
+		if learningPage(page) {
+			pageBySlug[page.Slug] = page
+		}
+	}
 	grouped := make(map[string][]*types.LearningEvidence)
 	for _, row := range evidence {
-		if row != nil && row.ProfileGeneration == profile.Generation && row.NodeSlug != "" {
+		if row != nil && row.ProfileGeneration == profile.Generation && evidenceSourceCurrent(row, pageBySlug[row.NodeSlug]) && memorySourceCurrent(row, liveMemory) {
 			grouped[row.NodeSlug] = append(grouped[row.NodeSlug], row)
 		}
 	}
@@ -113,6 +123,13 @@ func (s *Service) GetProfile(ctx context.Context, knowledgeBaseID string) (*type
 		stored = append(stored, stateFromEvidence(knowledgeBaseID, slug, profile.Generation, profile.StateRevision, rows, now))
 	}
 	profile.AlgorithmVersion = AlgorithmVersion
+	latest, err := s.repo.GetProfile(ctx, scope, knowledgeBaseID)
+	if err != nil {
+		return nil, err
+	}
+	if latest == nil || latest.Generation != profile.Generation {
+		return nil, interfaces.ErrLearningGenerationStale
+	}
 	return buildProfileView(profile, pages, stored, evidence, now), nil
 }
 
@@ -136,7 +153,7 @@ func buildProfileView(
 		Profile:          profile,
 	}
 	for _, page := range pages {
-		if page == nil || page.Slug == "" || page.Status == types.WikiPageStatusArchived {
+		if !learningPage(page) {
 			continue
 		}
 		state := stateBySlug[page.Slug]
@@ -186,6 +203,63 @@ func buildProfileView(
 		view.States = []*types.LearningNodeState{}
 	}
 	return view
+}
+
+// Index pages are navigation, not learning objectives. A removed source cannot
+// continue to establish mastery; its evidence remains exportable for audit.
+func learningPage(page *types.WikiPage) bool {
+	return page != nil && page.Slug != "" && page.Status != types.WikiPageStatusArchived && page.PageType != types.WikiPageTypeIndex
+}
+func evidenceSourceCurrent(row *types.LearningEvidence, page *types.WikiPage) bool {
+	if !learningPage(page) {
+		return false
+	}
+	if row.SourceRef == "" || (row.EvidenceType == "memory_association" && strings.HasPrefix(row.SourceRef, "memory:")) {
+		return true
+	}
+	for _, ref := range page.SourceRefs {
+		if types.WikiSourceKnowledgeID(ref) == types.WikiSourceKnowledgeID(row.SourceRef) {
+			return true
+		}
+	}
+	return false
+}
+
+func memorySourceCurrent(row *types.LearningEvidence, sources map[string]bool) bool {
+	return !strings.HasPrefix(row.SourceRef, "memory:") || sources[row.SourceRef]
+}
+
+// Recheck the caller's active memory, so expired/deleted memories no longer
+// contribute even before another explicit sync. Keep the evidence for audit.
+func (s *Service) currentMemorySources(ctx context.Context, rows []*types.LearningEvidence) (map[string]bool, error) {
+	sources := map[string]bool{}
+	needed := false
+	for _, row := range rows {
+		if row != nil && strings.HasPrefix(row.SourceRef, "memory:") {
+			needed = true
+			break
+		}
+	}
+	memoryCtx := learningMemoryContext(ctx)
+	if !needed || s.memory == nil || !s.memory.MemoryAvailable(memoryCtx) {
+		return sources, nil
+	}
+	for offset := 0; ; {
+		items, total, err := s.memory.ListItems(memoryCtx, "active", 200, offset)
+		if err != nil {
+			return nil, err
+		}
+		for _, item := range items {
+			if item != nil && item.Status == "active" && (item.ExpiresAt == nil || item.ExpiresAt.After(s.now())) {
+				sources["memory:"+item.ID] = true
+			}
+		}
+		offset += len(items)
+		if len(items) == 0 || int64(offset) >= total {
+			break
+		}
+	}
+	return sources, nil
 }
 
 func (s *Service) ListEvidence(
@@ -421,6 +495,21 @@ func (s *Service) recomputeNode(
 	if err != nil {
 		return nil, err
 	}
+	page, err := s.wiki.GetPageBySlug(ctx, knowledgeBaseID, nodeSlug)
+	if err != nil {
+		return nil, err
+	}
+	liveMemory, err := s.currentMemorySources(ctx, rows)
+	if err != nil {
+		return nil, err
+	}
+	valid := make([]*types.LearningEvidence, 0, len(rows))
+	for _, row := range rows {
+		if row != nil && row.ProfileGeneration == profile.Generation && evidenceSourceCurrent(row, page) && memorySourceCurrent(row, liveMemory) {
+			valid = append(valid, row)
+		}
+	}
+	rows = valid
 	revision, err := s.repo.BumpProfileStateRevision(ctx, scope, knowledgeBaseID)
 	if err != nil {
 		return nil, err
@@ -478,7 +567,7 @@ func stateFromEvidence(
 func pageCandidates(pages []*types.WikiPage) []MappingCandidate {
 	candidates := make([]MappingCandidate, 0, len(pages))
 	for _, page := range pages {
-		if page == nil || page.Slug == "" || page.Status == types.WikiPageStatusArchived {
+		if !learningPage(page) {
 			continue
 		}
 		candidates = append(candidates, MappingCandidate{
@@ -684,6 +773,16 @@ func (s *Service) Export(ctx context.Context, knowledgeBaseID string) (*types.Le
 	sessions, err := s.repo.ListSessions(ctx, scope, kbID)
 	if err != nil {
 		return nil, err
+	}
+	latest, err := s.repo.GetProfile(ctx, scope, kbID)
+	if err != nil {
+		return nil, err
+	}
+	if profile == nil {
+		profile = view.Profile
+	}
+	if latest == nil || latest.Generation != profile.Generation {
+		return nil, interfaces.ErrLearningGenerationStale
 	}
 	return &types.LearningProfileExport{
 		ExportedAt:      s.now(),

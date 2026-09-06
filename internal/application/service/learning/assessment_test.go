@@ -94,16 +94,64 @@ func TestLearningWeakSignalsCannotManufactureMastery(t *testing.T) {
 	require.InDelta(t, 0.3, got.EffectiveMass, 1e-12)
 }
 
+func TestLearningRemovedSourceRevokesMasteryAndOldQuiz(t *testing.T) {
+	svc, repo, ctx := newLearningServiceTestHarness(t)
+	addTestQuiz(svc)
+	first, err := svc.StartSession(ctx, "kb-1", "concept/basics")
+	require.NoError(t, err)
+	_, err = svc.CompleteSession(ctx, "kb-1", first.ID, `{"0":0,"1":0,"2":0,"3":0}`)
+	require.NoError(t, err)
+	old, err := svc.StartSession(ctx, "kb-1", "concept/basics")
+	require.NoError(t, err)
+	svc.wiki.(*fakeLearningWiki).pages[0].SourceRefs = nil
+	view, err := svc.GetProfile(ctx, "kb-1")
+	require.NoError(t, err)
+	require.Zero(t, view.Summary.MasteredCount)
+	_, err = svc.CompleteSession(ctx, "kb-1", old.ID, `{"0":0,"1":0,"2":0,"3":0}`)
+	require.ErrorIs(t, err, ErrLearningObjectNotFound)
+	scope, _ := ResolveScope(ctx)
+	rows, err := repo.ListAllEvidence(ctx, scope, "kb-1")
+	require.NoError(t, err)
+	require.Len(t, rows, 4, "keep historical provenance; do not add stale answers")
+	recs, err := svc.Recommendations(ctx, "kb-1", 20)
+	require.NoError(t, err)
+	for _, rec := range recs {
+		require.NotEqual(t, "concept/vector", rec.NodeSlug, "revoked prerequisite must block dependent")
+	}
+}
+
+func TestLearningIndexIsNotObjective(t *testing.T) {
+	svc, _, ctx := newLearningServiceTestHarness(t)
+	w := svc.wiki.(*fakeLearningWiki)
+	w.pages = append(w.pages, &types.WikiPage{KnowledgeBaseID: "kb-1", Slug: "index", PageType: types.WikiPageTypeIndex, Status: types.WikiPageStatusPublished})
+	view, err := svc.GetProfile(ctx, "kb-1")
+	require.NoError(t, err)
+	for _, state := range view.States {
+		require.NotEqual(t, "index", state.NodeSlug)
+	}
+	_, err = svc.StartSession(ctx, "kb-1", "index")
+	require.ErrorIs(t, err, ErrLearningObjectNotFound)
+	recs, err := svc.Recommendations(ctx, "kb-1", 20)
+	require.NoError(t, err)
+	for _, rec := range recs {
+		require.NotEqual(t, "index", rec.NodeSlug)
+	}
+}
+
 type pagedLearningMemory struct {
 	fakeLearningMemory
 	contexts []uint64
 	offsets  []int
+	deleted  bool
 }
 
 func (f *pagedLearningMemory) ListItems(ctx context.Context, _ string, limit, offset int) ([]*types.MemoryItem, int64, error) {
 	tenant, _ := types.TenantIDFromContext(ctx)
 	f.contexts = append(f.contexts, tenant)
 	f.offsets = append(f.offsets, offset)
+	if f.deleted {
+		return nil, 0, nil
+	}
 	if offset == 0 {
 		return []*types.MemoryItem{{ID: "a", Topic: "检索基础", Status: "active"}}, 2, nil
 	}
@@ -117,14 +165,34 @@ func TestLearningMemoryItemsMapWithRejectionAndCallerScope(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, 2, result.Imported)
 	require.Equal(t, 1, result.Unmapped)
-	require.Equal(t, []int{0, 1}, memory.offsets)
-	require.Equal(t, []uint64{7, 7}, memory.contexts)
+	require.Contains(t, memory.offsets, 0)
+	require.Contains(t, memory.offsets, 1)
+	for _, tenant := range memory.contexts {
+		require.Equal(t, uint64(7), tenant)
+	}
 	scope, _ := ResolveScope(ctx)
 	rows, err := repo.ListAllEvidence(ctx, scope, "kb-1")
 	require.NoError(t, err)
 	for _, row := range rows {
 		require.Equal(t, "memory_association", row.EvidenceType)
 		require.NotContains(t, string(row.Details), "检索基础")
+	}
+	view, err := svc.GetProfile(ctx, "kb-1")
+	require.NoError(t, err)
+	var before float64
+	for _, state := range view.States {
+		if state.NodeSlug == "concept/basics" {
+			before = state.Mastery
+		}
+	}
+	require.Greater(t, before, 0.5, "active association contributes only weak evidence")
+	memory.deleted = true
+	view, err = svc.GetProfile(ctx, "kb-1")
+	require.NoError(t, err)
+	for _, state := range view.States {
+		if state.NodeSlug == "concept/basics" {
+			require.Equal(t, 0.5, state.Mastery)
+		}
 	}
 }
 

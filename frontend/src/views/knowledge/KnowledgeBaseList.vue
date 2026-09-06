@@ -1666,7 +1666,9 @@ const handleCardClick = (kb: KB) => {
   // Track this open in the per-user "recent" list before navigating —
   // matches the user mental model "this is what I last worked on".
   pins.touchRecent('kb', kb.id)
-  if (isInitialized(kb)) {
+  // Reading an existing Wiki and its learning evidence does not invoke models.
+  // Model setup is required for ingestion, not for opening authored material.
+  if (isInitialized(kb) || isWikiKb(kb)) {
     goDetail(kb.id)
   } else {
     goSettings(kb.id)

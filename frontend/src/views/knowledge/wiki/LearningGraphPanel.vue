@@ -98,7 +98,7 @@
             </t-popconfirm>
           </div>
 
-          <section v-if="selectedSlug" class="panel-section selected-node-section">
+          <section v-if="selectedState" class="panel-section selected-node-section">
             <div class="section-heading">
               <div>
                 <span class="section-kicker">{{ t('learningGraph.nodeDetail.kicker') }}</span>
@@ -157,6 +157,9 @@
               {{ t('learningGraph.check.start') }}
             </t-button>
 
+          </section>
+          <section class="panel-section">
+            <t-checkbox v-model="showAllEvidence" @change="loadEvidence(true)">{{ t('learningGraph.evidence.all') }}</t-checkbox>
             <div class="evidence-heading">
               <h4>{{ t('learningGraph.evidence.title') }}</h4>
               <t-button size="small" variant="text" :loading="evidenceLoading" @click="loadEvidence(true)">
@@ -202,6 +205,7 @@
                     <span>{{ directionLabel(item.direction) }}</span>
                   </div>
                   <div class="mapping-line">
+                    <strong>{{ item.node_slug || t('learningGraph.evidence.unmapped') }}</strong>
                     {{ t('learningGraph.evidence.mapping', {
                       method: item.mapping_method || t('learningGraph.evidence.unknownMapping'),
                       score: learningPercent(item.mapping_score),
@@ -381,6 +385,7 @@ const emit = defineEmits<{
 }>()
 
 const { t, te } = useI18n()
+const showAllEvidence = ref(true)
 const collapsed = ref(false)
 const profile = ref<LearningProfile | null>(null)
 const profileLoading = ref(false)
@@ -537,11 +542,6 @@ async function loadRecommendations() {
 }
 
 async function loadEvidence(reset = true) {
-  if (!props.selectedSlug) {
-    evidence.value = []
-    evidenceTotal.value = 0
-    return
-  }
   const request = ++evidenceRequest
   evidenceLoading.value = true
   evidenceError.value = ''
@@ -549,7 +549,7 @@ async function loadEvidence(reset = true) {
   const current = requestScope.capture()
   try {
     const page = normalizeEvidencePage(await listLearningEvidence(props.knowledgeBaseId, {
-      node_slug: props.selectedSlug,
+      node_slug: showAllEvidence.value ? undefined : props.selectedSlug || undefined,
       limit: 20,
       offset,
     }))
@@ -572,7 +572,7 @@ async function loadEvidence(reset = true) {
 
 async function refresh() {
   await Promise.allSettled([loadProfile(), loadRecommendations()])
-  if (props.selectedSlug) await loadEvidence(true)
+  await loadEvidence(true)
 }
 
 async function handleSync() {

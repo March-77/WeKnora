@@ -196,7 +196,7 @@ func (s *Service) Recommendations(
 	pageBySlug := make(map[string]*types.WikiPage, len(pages))
 	metadataBySlug := make(map[string]pageLearningMetadata, len(pages))
 	for _, page := range pages {
-		if page == nil || page.Slug == "" || page.Status == types.WikiPageStatusArchived {
+		if !learningPage(page) {
 			continue
 		}
 		pageBySlug[page.Slug] = page
@@ -458,7 +458,7 @@ func (s *Service) StartSession(
 	if err != nil {
 		return nil, err
 	}
-	if page == nil || page.Status == types.WikiPageStatusArchived {
+	if !learningPage(page) {
 		return nil, ErrLearningObjectNotFound
 	}
 	profile, err := s.repo.EnsureProfile(ctx, scope, kbID)
@@ -519,7 +519,7 @@ func (s *Service) CompleteSession(
 	if pageErr != nil {
 		return nil, pageErr
 	}
-	if page == nil || page.Status == types.WikiPageStatusArchived {
+	if !learningPage(page) {
 		return nil, ErrLearningObjectNotFound
 	}
 	if len(session.Assessment) > 0 {
@@ -536,30 +536,33 @@ func (s *Service) CompleteSession(
 		direction = DirectionPositive
 		weight = 0.6 + 0.6*rubric.Coverage
 	}
-	recorded, err := s.recordEvidence(ctx, recordEvidenceRequest{
-		KnowledgeBaseID:    kbID,
-		ExpectedGeneration: session.ProfileGeneration,
-		Mapping:            MappingInput{NodeSlug: session.NodeSlug},
-		EvidenceType:       types.LearningEvidenceTypeExplanation,
-		Direction:          direction,
-		Weight:             weight,
-		HalfLifeDays:       120,
-		OccurredAt:         s.now(),
-		IdempotencyKey:     "learning-session:" + session.ID,
-		Details: jsonValue(map[string]any{
-			"session_id": session.ID,
-			"rubric":     rubric,
-		}),
-	})
+	fingerprint := evidenceFingerprint(kbID, types.LearningEvidenceTypeExplanation, session.NodeSlug, "", "learning-session:"+session.ID)
+	row := &types.LearningEvidence{
+		KnowledgeBaseID: kbID, NodeSlug: session.NodeSlug, ProfileGeneration: session.ProfileGeneration,
+		EvidenceType: types.LearningEvidenceTypeExplanation, Direction: direction, Weight: weight,
+		HalfLifeDays: 120, OccurredAt: s.now(), Fingerprint: fingerprint,
+		MappingMethod: MappingDirectNode, MappingScore: 1, MappingVersion: MappingVersion,
+		Details: jsonValue(map[string]any{"session_id": session.ID, "rubric": rubric}),
+	}
+	completed, err := s.repo.CommitSessionEvidence(ctx, scope, kbID, session.ID, explanation,
+		session.ProfileGeneration, jsonValue(rubric), []*types.LearningEvidence{row})
 	if err != nil {
 		return nil, err
 	}
-	completed, err := s.repo.CompleteSession(
-		ctx, scope, kbID, session.ID, explanation, jsonValue(rubric),
-		types.LearningSessionStatusCompleted, s.now(),
-	)
+	state, err := s.recomputeNode(ctx, scope, kbID, session.NodeSlug)
 	if err != nil {
 		return nil, err
+	}
+	rows, err := s.repo.ListNodeEvidence(ctx, scope, kbID, session.NodeSlug)
+	if err != nil {
+		return nil, err
+	}
+	var stored *types.LearningEvidence
+	for _, candidate := range rows {
+		if candidate.Fingerprint == fingerprint {
+			stored = candidate
+			break
+		}
 	}
 	for _, recommendation := range mustRecommendations(s.repo.ListAllRecommendations(ctx, scope, kbID)) {
 		if recommendation != nil && recommendation.NodeSlug == session.NodeSlug &&
@@ -574,8 +577,8 @@ func (s *Service) CompleteSession(
 	}
 	return &types.LearningSessionResult{
 		Session:  completed,
-		Evidence: recorded.Evidence,
-		State:    recorded.State,
+		Evidence: stored,
+		State:    state,
 	}, nil
 }
 

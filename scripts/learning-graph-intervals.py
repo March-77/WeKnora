@@ -15,8 +15,11 @@ def estimate(rows, metric):
 def intervals(report, draws=2000, seed=20260906):
     rng = random.Random(seed)
     result = []
-    comparisons = {'mapping': ('title_exact', ['precision', 'recall']), 'mastery': ('read_count', ['brier']), 'recommendation': ('degree', ['ndcg_at_5', 'recall_at_5', 'mrr'])}
-    for kind, (baseline, metrics) in comparisons.items():
+    comparisons = [('mapping', 'title_exact', ['precision', 'recall', 'correct']),
+                   *[('mastery', b, ['brier']) for b in ('prior','read_count','training_rate','empirical_beta')],
+                   *[('recommendation', b, ['ndcg_at_5','recall_at_5','mrr']) for b in ('degree','training_popularity')]]
+    for kind, baseline, metrics in comparisons:
+        if not any(r['kind'] == kind and r['method'] == baseline for r in report['cases']): continue
         groups = defaultdict(list)
         for row in report['cases']:
             if row['kind'] == kind and row['method'] in ('production', baseline):

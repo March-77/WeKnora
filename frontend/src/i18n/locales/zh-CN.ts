@@ -4782,6 +4782,8 @@ export default {
       evidenceCount: '{count} 条证据'
     },
     evidence: {
+      all: '全部证据（含拒识）',
+      unmapped: '未关联 / 拒识',
       title: '证据时间线',
       loadFailed: '证据加载失败。',
       empty: '该节点暂未映射到证据。',
@@ -4841,6 +4843,10 @@ export default {
       start: '开始学习'
     },
     check: {
+      quizTitle: "来源练习",
+      quizSubtitle: "依据材料回答以下题目；计时仅供参考。",
+      quizScore: "正确率",
+      quizSubmit: "提交答案",
       quizHint: "结构化练习：按来源和确定答案评分。同一题目版本仅首次作答计入掌握度；复习结果不会覆盖首次证据。",
       exposureOnly: "要点覆盖仅供复述反馈，不能证明理解或单独达到已掌握。",
       title: '3 分钟费曼检查',

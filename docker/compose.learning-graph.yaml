@@ -92,7 +92,10 @@ services:
       retries: 30
   go-check:
     profiles: [verification]
-    image: golang:1.26-bookworm
+    image: weknora-learning-graph-check:local
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.learning-check
     working_dir: /workspace
     environment:
       CGO_ENABLED: "1"

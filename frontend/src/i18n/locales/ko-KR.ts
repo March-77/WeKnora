@@ -4780,6 +4780,8 @@ export default {
       evidenceCount: '증거 {count}개'
     },
     evidence: {
+      all: '전체 증거 (거부된 매핑 포함)',
+      unmapped: '연결되지 않음 / 거부됨',
       title: '증거 타임라인',
       loadFailed: '증거를 불러오지 못했습니다.',
       empty: '이 노드에 매핑된 증거가 아직 없습니다.',
@@ -4839,6 +4841,10 @@ export default {
       start: '학습 시작'
     },
     check: {
+      quizTitle: "자료 기반 연습",
+      quizSubtitle: "자료를 바탕으로 답하세요. 타이머는 참고용입니다.",
+      quizScore: "정답률",
+      quizSubmit: "답안 제출",
       quizHint: "출처와 정답이 있는 연습입니다. 문항 버전별 첫 답변만 숙련도에 반영되며 재시도는 증거를 덮어쓰지 않습니다.",
       exposureOnly: "핵심어 일치는 복습 피드백이며 이해나 숙련을 증명하지 않습니다.",
       title: '3분 파인만 확인',

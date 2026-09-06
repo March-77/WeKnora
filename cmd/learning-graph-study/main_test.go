@@ -55,3 +55,26 @@ func TestStudyRankingPenalizesShortList(t *testing.T) {
 	require.Equal(t, .5, m["recall_at_5"])
 	require.Less(t, m["ndcg_at_5"], 1.0)
 }
+
+func TestPublicStudyRequiresRealProvenanceAndAllowsPartialChains(t *testing.T) {
+	d := developmentDataset(t)
+	d.Status = "public_observed"
+	d.Annotators = nil
+	d.LabelOrigin = "Publisher actual answers"
+	for _, c := range d.Cases {
+		if c.Kind == "mastery" {
+			d.Cases = []studyCase{c}
+			break
+		}
+	}
+	d.Cases[0].Adjudicated = false
+	d.Cases[0].Reference = "KT1/u1.csv#q99"
+	d.Cases[0].OutcomeItem = "q99"
+	d.Cases[0].HistoryItems = []string{"q1"}
+	require.NoError(t, validate(d, false))
+	d.Cases[0].HistoryItems = append(d.Cases[0].HistoryItems, "q99")
+	require.Error(t, validate(d, false), "future answer cannot enter history")
+	d.Cases[0].HistoryItems = nil
+	d.Cases[0].Reference = ""
+	require.Error(t, validate(d, false))
+}
