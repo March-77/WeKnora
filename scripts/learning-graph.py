@@ -93,6 +93,15 @@ def main():
             raise SystemExit('Download publisher files first: see benchmarks/learning-graph/study/DATA.md')
         out = LOCAL / 'public-study' / datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')
         out.mkdir(parents=True, exist_ok=False)
+        # A Windows worktree .git pointer cannot resolve inside the Linux mount.
+        # Preserve host provenance instead of silently accepting "unavailable".
+        tracked = subprocess.check_output(['git','ls-files','-z'],cwd=ROOT).decode().split('\0')
+        trace = {'commit': subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
+                 'dirty': bool(subprocess.check_output(['git','status','--porcelain'],cwd=ROOT)),
+                 'tracked_files_sha256': {p:hashlib.sha256((ROOT/p).read_bytes()).hexdigest() for p in tracked if p and (ROOT/p).is_file()},
+                 'command':'python scripts/learning-graph.py public-study',
+                 'container_git_limitation':'Use this host manifest when report.commit is unavailable in Linux mounted Windows worktree.'}
+        (out/'execution.json').write_text(json.dumps(trace,indent=2),encoding='utf-8')
         with (out/'execution.log').open('x',encoding='utf-8') as log:
             run([os.sys.executable,'-m','pip','install','--target',LOCAL/'python-packages','rdflib==7.1.4','--disable-pip-version-check'],log=log)
             run([os.sys.executable,'scripts/learning-graph-ednet.py','--archive',required[0],'--questions',required[1],'--output',out/'ednet'],log=log)
