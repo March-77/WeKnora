@@ -55,6 +55,6 @@
 3. 来源删除后的仓储 Wiki-not-found 映射为404，避免旧会话500，补后端回归测试。
 4. 修正上传材料的相对图片引用，正文和出处保留。
 
-专项测试日志 `fixes-tests.log`，前端 type-check/build 和本地重部署日志 `fixes-deploy.log`。最终完整 verify 运行与计数见[验收矩阵](../docs/acceptance-matrix.md)。本轮不重新扩大公开评估；原报告的负结果保持不变。
+专项测试日志 `fixes-tests.log`，前端 type-check/build 和本地重部署日志 `fixes-deploy.log`。完整 verify 在干净提交 `b6da56fe` 上通过，目录 `verification/20260906T113417Z`（前缀 `.local/learning-graph/`）；Go1,687、前端608、国际化11、Python9，构建/文档/资产均通过。[机器汇总](hello-algo-results.json)与[验收矩阵](../docs/acceptance-matrix.md)可核对。`evidence-index.json` 为非私有原始产物提供hash索引。本轮不重新扩大公开评估；原报告的负结果保持不变。
 
 复演需新空库/新隔离身份，真实上传这三个文件并等待 Wiki。练习/权限/同步竞态脚本是本次 KB 的本地检查器，使用 `.local` 私有 auth，重新使用前需显式调整 KB 和凭据。不要在已清空的原画像上靠重复同步恢复旧证据；不要直接重跑下载/配题脚本覆盖本次留档。数据库锁只允许专属原型库且最终回滚，不操作全局资源。

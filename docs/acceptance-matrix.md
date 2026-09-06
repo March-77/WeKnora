@@ -56,4 +56,6 @@ python scripts/learning-graph.py public-study
 | 异步Wiki队列/截图质量 | 首次清空晚于解析，不标并发通过；部分PNG损坏或裁切，AX/HTTP可核对，完整桌面视觉证据仍缺 | async-timeline.log、race-first-attempt/、10-final-cleared.txt |
 | 整体算法优势 | 未建立；本轮没有新增独立有效性标签或扩大公开评估 | 原公开RESULTS及上述真实教材记录 |
 
-完整 `python scripts/learning-graph.py verify` 的本轮结果待最终运行后补记。
+完整 `python scripts/learning-graph.py verify` 已通过，运行目录 `.local/learning-graph/verification/20260906T113417Z`，基于干净代码提交 `b6da56fe287bd00b24f3ffba47809b6428f8bd77`，运行期间无代码变更，status为 `passed_engineering_checks_only`。10个Go package、1,687条测试/子测试记录通过，失败0、跳过0；前端608、国际化11、Python9全部通过，类型检查/前后端生产构建/资产检查/站点构建通过；59文档144链接无死链、61幅Mermaid无失败。后续仅追加材料与机器汇总，不改被测代码。
+
+[机器汇总](../demo/hello-algo-results.json)，[完整日志](../.local/learning-graph/verification/20260906T113417Z/acceptance.log)，[执行状态](../.local/learning-graph/verification/20260906T113417Z/status.json)。真实教材附加脚本的配题、撤权、在途同步已分别执行，不声称由verify自动运行。
