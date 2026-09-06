@@ -7,6 +7,7 @@ but holds the real worker's INSERT/UPDATE. No model response is mocked.
 """
 import importlib.util
 import json
+import hashlib
 from pathlib import Path
 import subprocess
 import time
@@ -40,6 +41,8 @@ def main():
         (p.OUT / name).write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding='utf-8')
     report = {'status': 'running', 'started_at': now(), 'kb': p.KB,
               'commit': subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
+              'dirty': bool(subprocess.check_output(['git','status','--porcelain'],cwd=ROOT,text=True).strip()),
+              'script_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
               'gate': 'SHARE lock on wiki_pages; ordinary SELECT remains possible',
               'classification': 'real model/Wiki process acceptance, not efficacy'}
     before = p.request(base + 'export')
@@ -51,13 +54,18 @@ def main():
     lock = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                             stderr=subprocess.STDOUT, text=True, bufsize=1)
     try:
-        lock.stdin.write("BEGIN; SET LOCAL idle_in_transaction_session_timeout='240s'; SET LOCAL lock_timeout='5s'; DO $$ BEGIN IF current_database()<>'weknora_learning_graph' THEN RAISE EXCEPTION 'wrong database'; END IF; END $$; LOCK TABLE wiki_pages IN SHARE MODE;\n\\echo WIKI_GATE_READY\n")
+        lock.stdin.write("BEGIN; SET LOCAL idle_in_transaction_session_timeout='240s'; SET LOCAL lock_timeout='5s'; DO $$ BEGIN IF current_database()<>'weknora_learning_graph' THEN RAISE EXCEPTION 'wrong database'; END IF; END $$; LOCK TABLE wiki_pages IN SHARE MODE; SELECT 'GATE_PID:' || pg_backend_pid();\n\\echo WIKI_GATE_READY\n")
         lock.stdin.flush()
+        gate_pid = None
         for line in lock.stdout:
+            if line.strip().startswith('GATE_PID:'):
+                gate_pid = int(line.strip().split(':')[1])
             if 'WIKI_GATE_READY' in line:
                 break
         else:
             raise RuntimeError('Wiki gate was not acquired')
+        assert gate_pid, 'Missing gate backend PID'
+        report['gate_pid'] = gate_pid
         report['gate_acquired_at'] = now()
         report['reparse_submitted_at'] = now()
         report['reparse'] = p.request(f'knowledge/{config.document}/reparse', 'POST', {})
@@ -69,7 +77,7 @@ def main():
           'lock_mode',l.mode,'blockers',pg_blocking_pids(a.pid))), '[]'::json)
           FROM pg_stat_activity a JOIN pg_locks l ON a.pid=l.pid
           WHERE a.datname='weknora_learning_graph' AND a.wait_event_type='Lock'
-          AND NOT l.granted AND l.relation='wiki_pages'::regclass""" + f" AND a.query LIKE '%{p.KB}%'"
+          AND NOT l.granted AND l.relation='wiki_pages'::regclass""" + f" AND {gate_pid} = ANY(pg_blocking_pids(a.pid))"
         deadline = time.monotonic() + 180
         while time.monotonic() < deadline:
             waiting = json.loads(sql(query))
@@ -133,6 +141,9 @@ def main():
         report['normal_wiki_pages'] = len(pages)
         report['status'] = 'passed'
         print('PASS: real Wiki completed; old evidence/session/mastery not restored; normal Wiki retained.', flush=True)
+    except Exception as exc:
+        report['failure_reason'] = str(exc)
+        raise
     finally:
         if lock.poll() is None:
             lock.stdin.close()

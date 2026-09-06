@@ -91,7 +91,7 @@ def main():
         run(['npm', 'ci', '--no-audit', '--no-fund'], cwd=ROOT / 'frontend')
         run(['npm', 'run', 'build'], cwd=ROOT / 'frontend')
         run(compose('up', '-d', '--build', '--wait', '--wait-timeout', '240'))
-        print('Prototype: http://127.0.0.1:18085; API: http://127.0.0.1:18084. Import demo pages with the documented local seeder; no model is required.')
+        print('Prototype: http://127.0.0.1:18085; API: http://127.0.0.1:18084. For real textbook replay see demo/REPLAY.md; configure a model in your isolated account.')
     elif args.action == 'verify':
         verify()
     elif args.action == 'public-study':
