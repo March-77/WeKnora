@@ -17,6 +17,20 @@ class LearningGraphToolTests(unittest.TestCase):
         self.assertIn(str(ROOT / 'docker/compose.learning-graph.yaml'), command)
         self.assertNotIn('-v', command)
         self.assertNotIn(str(ROOT / 'docker-compose.yml'), command)
+        self.assertEqual(command[command.index('--project-directory') + 1], str(ROOT))
+
+    def test_build_contexts_and_private_artifacts_stay_isolated(self):
+        composition = (ROOT / 'docker/compose.learning-graph.yaml').read_text(encoding='utf-8')
+        contexts = [line.split(':', 1)[1].strip() for line in composition.splitlines()
+                    if line.strip().startswith('context:')]
+        self.assertEqual(contexts, ['.', './frontend'])
+        self.assertIn('image: paradedb/paradedb:v0.22.2-pg17', composition)
+        self.assertIn('learning-postgres17:/var/lib/postgresql/data', composition)
+        for context in contexts:
+            self.assertTrue((ROOT / context).resolve().is_relative_to(ROOT))
+        ignored = (ROOT / '.dockerignore').read_text(encoding='utf-8').splitlines()
+        self.assertIn('.local/learning-graph/', ignored)
+        self.assertIn('.git', ignored)
 
     def test_seed_quotes_sql_literals(self):
         seed = load('learning-graph-seed')

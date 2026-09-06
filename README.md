@@ -384,7 +384,7 @@ You are free to use, modify, and distribute the code with proper attribution.
 
 ## Topic 4 Learning Graph prototype
 
-This branch includes an isolated, evidence-backed learning prototype. Read the [design](docs/learning-graph.md), [current handoff](docs/learning-graph-handoff.md), [demo](demo/runbook.md) and [offline study protocol](benchmarks/learning-graph/study/PROTOCOL.md). Tests and evaluations for this revision have not been run.
+This branch includes an isolated, evidence-backed learning prototype. Read the [design](docs/learning-graph.md), [current handoff](docs/learning-graph-handoff.md), [demo](demo/runbook.md) and [offline study protocol](benchmarks/learning-graph/study/PROTOCOL.md). Partial engineering checks and a failed verification run are recorded in the handoff; complete acceptance and effectiveness evaluation remain pending.
 
 ```bash
 python scripts/learning-graph.py prepare

@@ -28,7 +28,7 @@
 
 ## 文件与命令
 
-结构参照 `development.json` 和 Go `dataset/studyCase` 定义。证据采用生产字段名 `EvidenceType`、`Direction`、`Weight`、`OccurredAt`、`HalfLifeDays`。真实完成标注后方可使用 `status: human_adjudicated`、`split: test`；注明来源、许可和冻结协议。
+结构参照 `development.json` 和 Go `dataset/studyCase` 定义。证据采用生产字段名 `EvidenceType`、`Direction`、`Weight`、`OccurredAt`、`HalfLifeDays`。真实完成标注后方可使用 `status: human_adjudicated`、`split: test`；注明来源、许可和冻结协议。以下研究命令需要 Go 1.26（本机原有 Go 1.16 不适用），且必须在获得评测执行授权后运行；工程验收脚本使用的 Go 容器不会升级本机工具链。
 
 ```bash
 go run ./cmd/learning-graph-study -input .local/learning-graph/study-test.json -output .local/learning-graph/study-report.json

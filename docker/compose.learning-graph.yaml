@@ -2,13 +2,14 @@
 name: weknora-learning-graph
 services:
   postgres:
-    image: pgvector/pgvector:pg16
+    # Match main: retrieval migrations require both vector and pg_search.
+    image: paradedb/paradedb:v0.22.2-pg17
     environment:
       POSTGRES_DB: weknora_learning_graph
       POSTGRES_USER: learning_graph
       POSTGRES_PASSWORD: ${LG_DB_PASSWORD:?Run the prepare command}
     ports: ["127.0.0.1:15484:5432"]
-    volumes: ["learning-postgres:/var/lib/postgresql/data"]
+    volumes: ["learning-postgres17:/var/lib/postgresql/data"]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U learning_graph -d weknora_learning_graph"]
       interval: 5s
@@ -22,7 +23,7 @@ services:
   app:
     image: weknora-learning-graph-app:local
     build:
-      context: ..
+      context: .
       dockerfile: docker/Dockerfile.app
       args:
         WITH_ANYDOC: "0"
@@ -49,6 +50,12 @@ services:
       WEKNORA_SANDBOX_DOCKER_ENABLED: "false"
       GIN_MODE: release
     volumes: ["learning-files:/data/files"]
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://127.0.0.1:8080/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 60s
     depends_on:
       postgres:
         condition: service_healthy
@@ -57,12 +64,17 @@ services:
   frontend:
     image: weknora-learning-graph-ui:local
     build:
-      context: ../frontend
+      context: ./frontend
     ports: ["127.0.0.1:18085:80"]
     environment:
       APP_HOST: app
       APP_PORT: "8080"
     depends_on: [app]
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--spider", "http://127.0.0.1/"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
   postgres-test:
     profiles: [verification]
     image: postgres:16-alpine
@@ -78,7 +90,21 @@ services:
       interval: 3s
       timeout: 3s
       retries: 30
+  go-check:
+    profiles: [verification]
+    image: golang:1.26-bookworm
+    working_dir: /workspace
+    environment:
+      CGO_ENABLED: "1"
+      GOFLAGS: -buildvcs=false
+      WEKNORA_TEST_POSTGRES_DSN: postgres://learning_graph:${LG_DB_PASSWORD}@postgres-test:5432/weknora_learning_graph_test?sslmode=disable&options=-c%20app.skip_embedding%3Dtrue
+    volumes:
+      - .:/workspace
+      - learning-go-mod:/go/pkg/mod
+      - learning-go-build:/root/.cache/go-build
 volumes:
-  learning-postgres:
+  learning-postgres17:
   learning-redis:
   learning-files:
+  learning-go-mod:
+  learning-go-build:

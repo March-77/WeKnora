@@ -8,7 +8,6 @@ import secrets
 import shutil
 import subprocess
 from datetime import datetime, timezone
-from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.local' / 'learning-graph'
@@ -37,23 +36,21 @@ def compose(*args):
             '--env-file', ENV, '-f', ROOT / 'docker' / 'compose.learning-graph.yaml', *args]
 
 def verify():
-    # No caller-provided DSN is honored by this entry point.
-    env = os.environ.copy()
-    values = dict(line.split('=', 1) for line in ENV.read_text().splitlines() if '=' in line)
-    password = quote(values['LG_DB_PASSWORD'], safe='')
-    env['WEKNORA_TEST_POSTGRES_DSN'] = f'postgres://learning_graph:{password}@127.0.0.1:15485/weknora_learning_graph_test?sslmode=disable&options=-c%20app.skip_embedding%3Dtrue'
+    # Go/CGO and the test DSN are owned by the dedicated verification container.
     stamp = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')
     out = LOCAL / 'verification' / stamp
     out.mkdir(parents=True, exist_ok=False)
-    record = {'status': 'running', 'started_at': stamp, 'commit': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(), 'tests_run': True}
+    record = {'status': 'running', 'started_at': stamp, 'commit': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(), 'dirty': bool(subprocess.check_output(['git', 'status', '--porcelain'], cwd=ROOT, text=True).strip()), 'tests_run': False}
     try:
         # Recreate only the disposable test service, never the prototype DB.
         run(compose('--profile', 'verification', 'rm', '-sf', 'postgres-test'))
         run(compose('--profile', 'verification', 'up', '-d', '--wait', 'postgres-test'))
         with (out / 'acceptance.log').open('x', encoding='utf-8') as log:
-            run(['go', 'test', '-count=1', './internal/application/service/learning', './internal/application/repository', './internal/database', './internal/handler', './internal/middleware', './internal/router', './internal/types', './docs', './cmd/learning-graph-eval', './cmd/learning-graph-study'], env=env, log=log)
-            run(['go', 'build', '-tags', 'sqlite_fts5', '-o', out / 'weknora-lg-server', './cmd/server'], env=env, log=log)
-            run(['go', 'run', './cmd/learning-graph-eval', '-fixtures', 'benchmarks/learning-graph/fixtures', '-check'], env=env, log=log)
+            go = compose('--profile', 'verification', 'run', '--rm', '-T', 'go-check', 'go')
+            record['tests_run'] = True
+            run([*go, 'test', '-count=1', './internal/application/service/learning', './internal/application/repository', './internal/database', './internal/handler', './internal/middleware', './internal/router', './internal/types', './docs', './cmd/learning-graph-eval', './cmd/learning-graph-study'], log=log)
+            run([*go, 'build', '-tags', 'sqlite_fts5', '-o', '/workspace/' + (out / 'weknora-lg-server').relative_to(ROOT).as_posix(), './cmd/server'], log=log)
+            run([*go, 'run', './cmd/learning-graph-eval', '-fixtures', 'benchmarks/learning-graph/fixtures', '-check'], log=log)
             run([os.sys.executable, 'scripts/check-learning-graph-assets.py'], log=log)
             for folder, commands in [('frontend', ['test', 'check-i18n', 'type-check', 'build']), ('website-docs', ['check', 'build'])]:
                 run(['npm', 'ci', '--no-audit', '--no-fund'], cwd=ROOT / folder, log=log)
@@ -80,7 +77,7 @@ def main():
     if args.action == 'up':
         run(['npm', 'ci', '--no-audit', '--no-fund'], cwd=ROOT / 'frontend')
         run(['npm', 'run', 'build'], cwd=ROOT / 'frontend')
-        run(compose('up', '-d', '--build'))
+        run(compose('up', '-d', '--build', '--wait', '--wait-timeout', '240'))
         print('Prototype: http://127.0.0.1:18085; API: http://127.0.0.1:18084. Import demo pages with the documented local seeder; no model is required.')
     elif args.action == 'verify':
         verify()

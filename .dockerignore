@@ -1,5 +1,7 @@
 # VCS / CI
 .git/
+.git
+.local/learning-graph/
 .github/
 .gitignore
 .gitattributes
