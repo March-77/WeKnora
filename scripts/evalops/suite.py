@@ -165,9 +165,13 @@ def run_suite(args):
                "run_id": run.get("id"), "exit_code": code, "wall_seconds": time.time()-started,
                "status": run.get("status", "not_created"), "gate": detail.get("gate", {}),
                "metrics": detail.get("metrics", []), "protocol": read(path.parent / "dataset.lock.json")["protocol"]}
+        chain_errors = []
         if run.get("status") in ["succeeded", "failed", "cancelled"]:
             from collect import collect
-            collect(run["id"], out / "evidence")
+            details = collect(run["id"], out / "evidence")
+            if smoke:
+                chain_errors = smoke_chain_errors(details)
+                row["chain_errors"] = chain_errors
         results.append(row)
         # Baseline runs with only relative thresholds are intentionally inconclusive.
         rules = detail.get('gate', {}).get('rules') or detail.get('gate', {}).get('metrics') or []
@@ -176,7 +180,7 @@ def run_suite(args):
              and 'incomplete' not in r.get('reason', '')) for r in rules)
         accepted = args.establish_baseline and row["status"] == "succeeded" and code != 0 and detail.get("gate", {}).get("status") == "inconclusive" and bool(detail.get("metrics")) and missing_baseline_only
         smoke_completed = smoke and row["status"] == "succeeded" and detail.get("gate", {}).get("status") in ["pass", "inconclusive"] and bool(detail.get("metrics"))
-        failure |= row["status"] != "succeeded" or (code != 0 and not accepted and not smoke_completed)
+        failure |= bool(chain_errors) or row["status"] != "succeeded" or (code != 0 and not accepted and not smoke_completed)
         row["smoke_only"] = smoke
         row["chain_review_required"] = smoke_completed
         args.output.mkdir(parents=True, exist_ok=True)
@@ -193,6 +197,21 @@ def run_suite(args):
     if not smoke:
         (args.output / "baseline.candidate.json").write_bytes(canonical(proposed))
     return int(failure)
+
+
+def smoke_chain_errors(details):
+    """Check execution evidence independently of quality scores or gate status."""
+    errors = []
+    for detail in details:
+        case, calls = detail["case"], detail.get("calls", [])
+        embeddings = [c for c in calls if c.get("call_type") == "embedding"]
+        if not embeddings or any(c.get("input_bytes", 0) <= 0 for c in embeddings):
+            errors.append({"case_key": case["case_key"], "reason": "missing or empty retrieval embedding input"})
+        if case.get("input_snapshot", {}).get("task") != "retrieval" and not any(
+            c.get("call_type") == "chat" and c.get("provider_requests", 0) > 0 and c.get("outcome") == "success" for c in calls
+        ):
+            errors.append({"case_key": case["case_key"], "reason": "no successful cloud generation request"})
+    return errors
 
 
 def render_report(results, output):

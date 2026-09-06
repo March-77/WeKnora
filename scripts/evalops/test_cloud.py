@@ -5,13 +5,25 @@ import unittest
 
 from campaign import allocate
 from datasets import sample, rgb_scenarios
-from suite import ROOT
+from suite import ROOT, smoke_chain_errors
 from unittest.mock import patch
 from datasets import canonical, digest, prepare, cmrc
 from collect import collect_ledger
 
 
 class CloudPreparationTests(unittest.TestCase):
+    def test_smoke_rejects_empty_search_even_when_run_and_generation_succeed(self):
+        detail = {"case": {"case_key": "q", "input_snapshot": {"task": "qa"}}, "calls": [
+            {"call_type": "embedding", "input_bytes": 0},
+            {"call_type": "chat", "provider_requests": 1, "outcome": "success"}]}
+        self.assertEqual(len(smoke_chain_errors([detail])), 1)
+        detail["calls"][0]["input_bytes"] = 42
+        self.assertEqual(smoke_chain_errors([detail]), [])
+        detail["calls"].pop()
+        self.assertEqual(len(smoke_chain_errors([detail])), 1)
+        detail["case"]["input_snapshot"]["task"] = "retrieval"
+        self.assertEqual(smoke_chain_errors([detail]), [])
+
     def test_unselected_source_error_is_recorded_but_never_replaces_a_selected_case(self):
         ids = sample([{"case_key": "q1"}, {"case_key": "q2"}], 2, 2026)
         data = {"data": [{"paragraphs": [{"context": "answer", "qas": [

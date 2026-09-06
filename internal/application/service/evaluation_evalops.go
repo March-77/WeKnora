@@ -790,6 +790,10 @@ func (e *EvaluationService) executeEvaluationCase(ctx context.Context, run *type
 		ChatModelID: models.generation.ID, MaxRounds: e.config.Conversation.MaxRounds,
 		SummaryConfig:    types.SummaryConfig{Thinking: config.Generation.Thinking, Prompt: config.Generation.Prompt, ContextTemplate: config.Generation.ContextTemplate, NoMatchPrefix: e.config.Conversation.Summary.NoMatchPrefix, Temperature: config.Generation.Temperature, Seed: int(config.Generation.Seed), MaxTokens: config.Generation.MaxTokens, MaxCompletionTokens: config.Generation.MaxTokens},
 		FallbackStrategy: types.FallbackStrategyFixed, FallbackResponse: "insufficient information",
+	}, PipelineState: types.PipelineState{
+		// Evaluation skips query understanding. Search and rerank consume the
+		// initialized retrieval query, just as in the normal session entry point.
+		RewriteQuery: item.Question,
 	}}
 	stage := &types.EvaluationStage{TenantID: run.TenantID, RunID: run.ID, CaseID: item.ID, StageName: types.EvaluationStageGeneration, Attempt: max(item.Attempt, 1), Status: types.EvaluationStageStatusRunning, StartedAt: &started, InputSummary: mustEvalJSON(map[string]any{"question_bytes": len(item.Question), "top_k": config.Retrieval.TopK})}
 	_ = e.evaluationRepository.UpsertStage(ctx, run.TenantID, stage)

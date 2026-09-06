@@ -39,9 +39,14 @@ def collect(run_id, output):
         raise ValueError("run is not terminal; recovery workers may still be processing it")
     output.mkdir(parents=True, exist_ok=False)
     (output / "run.json").write_bytes(canonical(run))
-    offset, details, seen = 0, [], set()
+    offset, details, seen, expected = 0, [], set(), None
     while True:
         page = api(f"runs/{urllib.parse.quote(run_id, safe='')}/cases?limit=200&offset={offset}")
+        if expected is None:
+            expected = page["total"]
+        if expected != page["total"]:
+            raise ValueError("terminal run cases changed during export")
+        (output / f"cases-page-{offset:06d}.json").write_bytes(canonical(page))
         for item in page["items"]:
             if item['id'] in seen:
                 raise ValueError('duplicate case evidence across pages')

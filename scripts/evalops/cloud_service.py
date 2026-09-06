@@ -49,6 +49,7 @@ def main():
                 "BUILTIN_MODELS_CONFIG": str(ROOT / "config/evalops-cloud-models.yaml"), "BATCH_EMBED_SIZE": "8", "GIN_MODE": "release",
                 "JIEBA_DICT_DIR": "C:/Users/Zherui/.codex/tmp/evalops-tools/gopath/pkg/mod/github.com/yanyiwu/gojieba@v1.4.7/deps/cppjieba/dict",
                 "DUCKDB_SKIP_EXTENSION_LOAD": "1", "OLLAMA_OPTIONAL": "true", "NEO4J_ENABLE": "false", "WEKNORA_MEMORY_EVAL_MODEL": "",
+                "LOG_FORMAT": "%d %level %traceId %msg", "LOG_LEVEL": "info", "LOG_PATH": "",
                 "WEKNORA_CODE_COMMIT": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()})
     # Server startup and provider request loggers redact credentials; stderr is
     # retained locally for evidence, never echoed to the tool console.
