@@ -73,6 +73,7 @@ test('wiki source references expose only the permission-checked knowledge id', (
 	assert.equal(wikiSourceKnowledgeId('doc-123|Private display title'), 'doc-123')
 	assert.equal(wikiSourceKnowledgeId('  doc-456  '), 'doc-456')
 	assert.equal(wikiSourceKnowledgeId(null), '')
+	assert.equal(wikiSourceKnowledgeId('memory:private-item'), '', 'memory identities must not route to document preview')
 })
 
 test('recommendation factors support both interest contract spellings', () => {

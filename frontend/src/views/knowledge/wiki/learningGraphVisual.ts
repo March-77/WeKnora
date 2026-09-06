@@ -127,6 +127,7 @@ export function replaceLearningState(
 
 export function wikiSourceKnowledgeId(sourceRef: unknown): string {
   if (typeof sourceRef !== 'string') return ''
+  if (sourceRef.trim().startsWith('memory:')) return ''
   return sourceRef.split('|', 1)[0].trim()
 }
 

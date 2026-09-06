@@ -213,13 +213,14 @@
                     }) }}
                   </div>
                   <button
-                    v-if="item.source_ref"
+                    v-if="wikiSourceKnowledgeId(item.source_ref)"
                     type="button"
                     class="source-ref"
                     @click="emit('open-source', wikiSourceKnowledgeId(item.source_ref))"
                   >
                     <t-icon name="file" />{{ item.source_title || item.source_ref }}
                   </button>
+                  <span v-else-if="item.source_ref" class="source-ref">{{ item.source_ref }}</span>
                   <p v-for="line in plainEvidenceDetails(item.details)" :key="line" class="evidence-detail-line">
                     {{ line }}
                   </p>
