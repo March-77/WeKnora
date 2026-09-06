@@ -14,12 +14,12 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-const expectedPostgresLearningMigrationVersion = 85
+const expectedPostgresLearningMigrationVersion = 92
 
 func TestLearningGraphPostgresMigrationSQLParses(t *testing.T) {
 	repoRoot := postgresLearningRepoRoot(t)
 	for _, suffix := range []string{"up", "down"} {
-		path := filepath.Join(repoRoot, "migrations", "versioned", "000085_learning_graph."+suffix+".sql")
+		path := filepath.Join(repoRoot, "migrations", "versioned", "000092_learning_graph."+suffix+".sql")
 		payload, err := os.ReadFile(path)
 		require.NoError(t, err)
 		_, err = pgquery.Parse(string(payload))
