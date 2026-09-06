@@ -1,0 +1,758 @@
+[
+  {
+    "source": "ednet",
+    "result": {
+      "id": "002dab048e3bf9d2:q5108",
+      "group": "002dab048e3bf9d2",
+      "kind": "mastery",
+      "stratum": "history/part5",
+      "method": "production",
+      "metrics": {
+        "brier": 0.8281210752262612,
+        "outcome": 0,
+        "prediction": 0.9100115797209732
+      },
+      "prediction": 0.9100115797209732
+    },
+    "reference": "KT1/u280101.csv#q5108",
+    "outcome": 0,
+    "outcome_item": "q5108",
+    "stratum": "history/part5",
+    "as_of": "2018-10-27T19:44:35.431000Z",
+    "outcome_at": "2018-12-02T08:08:12.417000Z",
+    "baselines": [
+      {
+        "id": "002dab048e3bf9d2:q5108",
+        "group": "002dab048e3bf9d2",
+        "kind": "mastery",
+        "stratum": "history/part5",
+        "method": "empirical_beta",
+        "metrics": {
+          "brier": 0.81,
+          "outcome": 0,
+          "prediction": 0.9
+        },
+        "prediction": 0.9
+      },
+      {
+        "id": "002dab048e3bf9d2:q5108",
+        "group": "002dab048e3bf9d2",
+        "kind": "mastery",
+        "stratum": "history/part5",
+        "method": "prior",
+        "metrics": {
+          "brier": 0.25,
+          "outcome": 0,
+          "prediction": 0.5
+        },
+        "prediction": 0.5
+      },
+      {
+        "id": "002dab048e3bf9d2:q5108",
+        "group": "002dab048e3bf9d2",
+        "kind": "mastery",
+        "stratum": "history/part5",
+        "method": "read_count",
+        "metrics": {
+          "brier": 0.25,
+          "outcome": 0,
+          "prediction": 0.5
+        },
+        "prediction": 0.5
+      },
+      {
+        "id": "002dab048e3bf9d2:q5108",
+        "group": "002dab048e3bf9d2",
+        "kind": "mastery",
+        "stratum": "history/part5",
+        "method": "training_rate",
+        "metrics": {
+          "brier": 0.37380869285081475,
+          "outcome": 0,
+          "prediction": 0.6113989637305699
+        },
+        "prediction": 0.6113989637305699
+      }
+    ]
+  },
+  {
+    "source": "ednet",
+    "result": {
+      "id": "003bc92a7a0ccf28:q6401",
+      "group": "003bc92a7a0ccf28",
+      "kind": "mastery",
+      "stratum": "history/part5",
+      "method": "production",
+      "metrics": {
+        "brier": 0.7617715685437264,
+        "outcome": 0,
+        "prediction": 0.8727952615268523
+      },
+      "prediction": 0.8727952615268523
+    },
+    "reference": "KT1/u341538.csv#q6401",
+    "outcome": 0,
+    "outcome_item": "q6401",
+    "stratum": "history/part5",
+    "as_of": "2019-01-21T03:46:43.496000Z",
+    "outcome_at": "2019-01-25T05:07:39.995000Z",
+    "baselines": [
+      {
+        "id": "003bc92a7a0ccf28:q6401",
+        "group": "003bc92a7a0ccf28",
+        "kind": "mastery",
+        "stratum": "history/part5",
+        "method": "empirical_beta",
+        "metrics": {
+          "brier": 0.7346938775510203,
+          "outcome": 0,
+          "prediction": 0.8571428571428571
+        },
+        "prediction": 0.8571428571428571
+      },
+      {
+        "id": "003bc92a7a0ccf28:q6401",
+        "group": "003bc92a7a0ccf28",
+        "kind": "mastery",
+        "stratum": "history/part5",
+        "method": "prior",
+        "metrics": {
+          "brier": 0.25,
+          "outcome": 0,
+          "prediction": 0.5
+        },
+        "prediction": 0.5
+      },
+      {
+        "id": "003bc92a7a0ccf28:q6401",
+        "group": "003bc92a7a0ccf28",
+        "kind": "mastery",
+        "stratum": "history/part5",
+        "method": "read_count",
+        "metrics": {
+          "brier": 0.25,
+          "outcome": 0,
+          "prediction": 0.5
+        },
+        "prediction": 0.5
+      },
+      {
+        "id": "003bc92a7a0ccf28:q6401",
+        "group": "003bc92a7a0ccf28",
+        "kind": "mastery",
+        "stratum": "history/part5",
+        "method": "training_rate",
+        "metrics": {
+          "brier": 0.4402217183169564,
+          "outcome": 0,
+          "prediction": 0.6634920634920635
+        },
+        "prediction": 0.6634920634920635
+      }
+    ]
+  },
+  {
+    "source": "ednet",
+    "result": {
+      "id": "0029903321bc04f6:q4554",
+      "group": "0029903321bc04f6",
+      "kind": "mastery",
+      "stratum": "history/part5",
+      "method": "production",
+      "metrics": {
+        "brier": 0.7252333640663783,
+        "outcome": 0,
+        "prediction": 0.8516063433690347
+      },
+      "prediction": 0.8516063433690347
+    },
+    "reference": "KT1/u351917.csv#q4554",
+    "outcome": 0,
+    "outcome_item": "q4554",
+    "stratum": "history/part5",
+    "as_of": "2018-12-09T04:56:29.676000Z",
+    "outcome_at": "2018-12-09T15:53:50.121000Z",
+    "baselines": [
+      {
+        "id": "0029903321bc04f6:q4554",
+        "group": "0029903321bc04f6",
+        "kind": "mastery",
+        "stratum": "history/part5",
+        "method": "empirical_beta",
+        "metrics": {
+          "brier": 0.6944444444444445,
+          "outcome": 0,
+          "prediction": 0.8333333333333334
+        },
+        "prediction": 0.8333333333333334
+      },
+      {
+        "id": "0029903321bc04f6:q4554",
+        "group": "0029903321bc04f6",
+        "kind": "mastery",
+        "stratum": "history/part5",
+        "method": "prior",
+        "metrics": {
+          "brier": 0.25,
+          "outcome": 0,
+          "prediction": 0.5
+        },
+        "prediction": 0.5
+      },
+      {
+        "id": "0029903321bc04f6:q4554",
+        "group": "0029903321bc04f6",
+        "kind": "mastery",
+        "stratum": "history/part5",
+        "method": "read_count",
+        "metrics": {
+          "brier": 0.25,
+          "outcome": 0,
+          "prediction": 0.5
+        },
+        "prediction": 0.5
+      },
+      {
+        "id": "0029903321bc04f6:q4554",
+        "group": "0029903321bc04f6",
+        "kind": "mastery",
+        "stratum": "history/part5",
+        "method": "training_rate",
+        "metrics": {
+          "brier": 0.3775584264769923,
+          "outcome": 0,
+          "prediction": 0.6144578313253012
+        },
+        "prediction": 0.6144578313253012
+      }
+    ]
+  },
+  {
+    "source": "ednet",
+    "result": {
+      "id": "003c5a94dd1a8eba:q10164",
+      "group": "003c5a94dd1a8eba",
+      "kind": "mastery",
+      "stratum": "history/part5",
+      "method": "production",
+      "metrics": {
+        "brier": 0.718586984776224,
+        "outcome": 0,
+        "prediction": 0.8476951013048406
+      },
+      "prediction": 0.8476951013048406
+    },
+    "reference": "KT1/u444981.csv#q10164",
+    "outcome": 0,
+    "outcome_item": "q10164",
+    "stratum": "history/part5",
+    "as_of": "2019-02-01T09:32:08.373000Z",
+    "outcome_at": "2019-02-01T09:32:39.030000Z",
+    "baselines": [
+      {
+        "id": "003c5a94dd1a8eba:q10164",
+        "group": "003c5a94dd1a8eba",
+        "kind": "mastery",
+        "stratum": "history/part5",
+        "method": "empirical_beta",
+        "metrics": {
+          "brier": 0.6944444444444445,
+          "outcome": 0,
+          "prediction": 0.8333333333333334
+        },
+        "prediction": 0.8333333333333334
+      },
+      {
+        "id": "003c5a94dd1a8eba:q10164",
+        "group": "003c5a94dd1a8eba",
+        "kind": "mastery",
+        "stratum": "history/part5",
+        "method": "prior",
+        "metrics": {
+          "brier": 0.25,
+          "outcome": 0,
+          "prediction": 0.5
+        },
+        "prediction": 0.5
+      },
+      {
+        "id": "003c5a94dd1a8eba:q10164",
+        "group": "003c5a94dd1a8eba",
+        "kind": "mastery",
+        "stratum": "history/part5",
+        "method": "read_count",
+        "metrics": {
+          "brier": 0.25,
+          "outcome": 0,
+          "prediction": 0.5
+        },
+        "prediction": 0.5
+      },
+      {
+        "id": "003c5a94dd1a8eba:q10164",
+        "group": "003c5a94dd1a8eba",
+        "kind": "mastery",
+        "stratum": "history/part5",
+        "method": "training_rate",
+        "metrics": {
+          "brier": 0.3850361604207758,
+          "outcome": 0,
+          "prediction": 0.6205128205128205
+        },
+        "prediction": 0.6205128205128205
+      }
+    ]
+  },
+  {
+    "source": "ednet",
+    "result": {
+      "id": "000fd1589103bf66:next",
+      "group": "000fd1589103bf66",
+      "kind": "recommendation",
+      "stratum": "next_heldout_single_skill",
+      "method": "production",
+      "metrics": {
+        "mrr": 0,
+        "ndcg_at_5": 0,
+        "precision_at_5": 0,
+        "recall_at_5": 0
+      },
+      "prediction": [
+        "skill/77",
+        "skill/103",
+        "skill/100",
+        "skill/101",
+        "skill/102"
+      ]
+    },
+    "reference": "KT1/u737432.csv#q3697",
+    "outcome_item": "q3697",
+    "relevant": [
+      "skill/122"
+    ],
+    "stratum": "next_heldout_single_skill",
+    "as_of": "2019-08-25T02:48:32.203000Z",
+    "baselines": [
+      {
+        "id": "000fd1589103bf66:next",
+        "group": "000fd1589103bf66",
+        "kind": "recommendation",
+        "stratum": "next_heldout_single_skill",
+        "method": "degree",
+        "metrics": {
+          "mrr": 0,
+          "ndcg_at_5": 0,
+          "precision_at_5": 0,
+          "recall_at_5": 0
+        },
+        "prediction": [
+          "skill/100",
+          "skill/101",
+          "skill/102",
+          "skill/103",
+          "skill/104"
+        ]
+      },
+      {
+        "id": "000fd1589103bf66:next",
+        "group": "000fd1589103bf66",
+        "kind": "recommendation",
+        "stratum": "next_heldout_single_skill",
+        "method": "training_popularity",
+        "metrics": {
+          "mrr": 0,
+          "ndcg_at_5": 0,
+          "precision_at_5": 0,
+          "recall_at_5": 0
+        },
+        "prediction": [
+          "skill/85",
+          "skill/77",
+          "skill/76",
+          "skill/83",
+          "skill/143"
+        ]
+      }
+    ]
+  },
+  {
+    "source": "ednet",
+    "result": {
+      "id": "000ff30453bcbce9:next",
+      "group": "000ff30453bcbce9",
+      "kind": "recommendation",
+      "stratum": "next_heldout_single_skill",
+      "method": "production",
+      "metrics": {
+        "mrr": 0,
+        "ndcg_at_5": 0,
+        "precision_at_5": 0,
+        "recall_at_5": 0
+      },
+      "prediction": [
+        "skill/84",
+        "skill/123",
+        "skill/107",
+        "skill/104",
+        "skill/83"
+      ]
+    },
+    "reference": "KT1/u608651.csv#q8649",
+    "outcome_item": "q8649",
+    "relevant": [
+      "skill/77"
+    ],
+    "stratum": "next_heldout_single_skill",
+    "as_of": "2019-06-14T09:57:29.111000Z",
+    "baselines": [
+      {
+        "id": "000ff30453bcbce9:next",
+        "group": "000ff30453bcbce9",
+        "kind": "recommendation",
+        "stratum": "next_heldout_single_skill",
+        "method": "degree",
+        "metrics": {
+          "mrr": 0,
+          "ndcg_at_5": 0,
+          "precision_at_5": 0,
+          "recall_at_5": 0
+        },
+        "prediction": [
+          "skill/100",
+          "skill/101",
+          "skill/102",
+          "skill/103",
+          "skill/104"
+        ]
+      },
+      {
+        "id": "000ff30453bcbce9:next",
+        "group": "000ff30453bcbce9",
+        "kind": "recommendation",
+        "stratum": "next_heldout_single_skill",
+        "method": "training_popularity",
+        "metrics": {
+          "mrr": 0.5,
+          "ndcg_at_5": 0.6309297535714574,
+          "precision_at_5": 0.2,
+          "recall_at_5": 1
+        },
+        "prediction": [
+          "skill/85",
+          "skill/77",
+          "skill/76",
+          "skill/83",
+          "skill/143"
+        ]
+      }
+    ]
+  },
+  {
+    "source": "ednet",
+    "result": {
+      "id": "00104e269024e260:next",
+      "group": "00104e269024e260",
+      "kind": "recommendation",
+      "stratum": "next_heldout_single_skill",
+      "method": "production",
+      "metrics": {
+        "mrr": 0,
+        "ndcg_at_5": 0,
+        "precision_at_5": 0,
+        "recall_at_5": 0
+      },
+      "prediction": [
+        "skill/134",
+        "skill/96",
+        "skill/110",
+        "skill/74",
+        "skill/84"
+      ]
+    },
+    "reference": "KT1/u506622.csv#q3945",
+    "outcome_item": "q3945",
+    "relevant": [
+      "skill/76"
+    ],
+    "stratum": "next_heldout_single_skill",
+    "as_of": "2019-03-01T02:15:29.136000Z",
+    "baselines": [
+      {
+        "id": "00104e269024e260:next",
+        "group": "00104e269024e260",
+        "kind": "recommendation",
+        "stratum": "next_heldout_single_skill",
+        "method": "degree",
+        "metrics": {
+          "mrr": 0,
+          "ndcg_at_5": 0,
+          "precision_at_5": 0,
+          "recall_at_5": 0
+        },
+        "prediction": [
+          "skill/100",
+          "skill/101",
+          "skill/102",
+          "skill/103",
+          "skill/104"
+        ]
+      },
+      {
+        "id": "00104e269024e260:next",
+        "group": "00104e269024e260",
+        "kind": "recommendation",
+        "stratum": "next_heldout_single_skill",
+        "method": "training_popularity",
+        "metrics": {
+          "mrr": 0.3333333333333333,
+          "ndcg_at_5": 0.5,
+          "precision_at_5": 0.2,
+          "recall_at_5": 1
+        },
+        "prediction": [
+          "skill/85",
+          "skill/77",
+          "skill/76",
+          "skill/83",
+          "skill/143"
+        ]
+      }
+    ]
+  },
+  {
+    "source": "ednet",
+    "result": {
+      "id": "0010657d9dd9790c:next",
+      "group": "0010657d9dd9790c",
+      "kind": "recommendation",
+      "stratum": "next_heldout_single_skill",
+      "method": "production",
+      "metrics": {
+        "mrr": 0,
+        "ndcg_at_5": 0,
+        "precision_at_5": 0,
+        "recall_at_5": 0
+      },
+      "prediction": [
+        "skill/84",
+        "skill/80",
+        "skill/143",
+        "skill/76",
+        "skill/71"
+      ]
+    },
+    "reference": "KT1/u251947.csv#q4529",
+    "outcome_item": "q4529",
+    "relevant": [
+      "skill/123"
+    ],
+    "stratum": "next_heldout_single_skill",
+    "as_of": "2018-09-05T11:00:50.004000Z",
+    "baselines": [
+      {
+        "id": "0010657d9dd9790c:next",
+        "group": "0010657d9dd9790c",
+        "kind": "recommendation",
+        "stratum": "next_heldout_single_skill",
+        "method": "degree",
+        "metrics": {
+          "mrr": 0,
+          "ndcg_at_5": 0,
+          "precision_at_5": 0,
+          "recall_at_5": 0
+        },
+        "prediction": [
+          "skill/100",
+          "skill/101",
+          "skill/102",
+          "skill/103",
+          "skill/104"
+        ]
+      },
+      {
+        "id": "0010657d9dd9790c:next",
+        "group": "0010657d9dd9790c",
+        "kind": "recommendation",
+        "stratum": "next_heldout_single_skill",
+        "method": "training_popularity",
+        "metrics": {
+          "mrr": 0,
+          "ndcg_at_5": 0,
+          "precision_at_5": 0,
+          "recall_at_5": 0
+        },
+        "prediction": [
+          "skill/85",
+          "skill/77",
+          "skill/143",
+          "skill/76",
+          "skill/83"
+        ]
+      }
+    ]
+  },
+  {
+    "source": "n3",
+    "result": {
+      "id": "http://aksw.org/N3/RSS-500/147#char=194,223",
+      "group": "af37d6b85c734c08",
+      "kind": "mapping",
+      "stratum": "publisher_nil",
+      "method": "production",
+      "metrics": {
+        "accepted": 1,
+        "correct": 0,
+        "correct_accepted": 0,
+        "mappable": 0,
+        "rejected": 0
+      },
+      "prediction": "http://dbpedia.org/resource/Maine"
+    },
+    "reference": "http://aksw.org/N3/RSS-500/147#char=194,223",
+    "mapping_input": {
+      "Text": "Maine State Museum Commission"
+    },
+    "mapping_label": "",
+    "stratum": "publisher_nil",
+    "baselines": [
+      {
+        "id": "http://aksw.org/N3/RSS-500/147#char=194,223",
+        "group": "af37d6b85c734c08",
+        "kind": "mapping",
+        "stratum": "publisher_nil",
+        "method": "title_exact",
+        "metrics": {
+          "accepted": 0,
+          "correct": 1,
+          "correct_accepted": 0,
+          "mappable": 0,
+          "rejected": 1
+        },
+        "prediction": ""
+      }
+    ]
+  },
+  {
+    "source": "n3",
+    "result": {
+      "id": "http://aksw.org/N3/RSS-500/178#char=2,10",
+      "group": "a7ac3bc2d53e120c",
+      "kind": "mapping",
+      "stratum": "publisher_nil",
+      "method": "production",
+      "metrics": {
+        "accepted": 1,
+        "correct": 0,
+        "correct_accepted": 0,
+        "mappable": 0,
+        "rejected": 0
+      },
+      "prediction": "http://dbpedia.org/resource/Aurora,_Colorado"
+    },
+    "reference": "http://aksw.org/N3/RSS-500/178#char=2,10",
+    "mapping_input": {
+      "Text": "Colorado"
+    },
+    "mapping_label": "",
+    "stratum": "publisher_nil",
+    "baselines": [
+      {
+        "id": "http://aksw.org/N3/RSS-500/178#char=2,10",
+        "group": "a7ac3bc2d53e120c",
+        "kind": "mapping",
+        "stratum": "publisher_nil",
+        "method": "title_exact",
+        "metrics": {
+          "accepted": 0,
+          "correct": 1,
+          "correct_accepted": 0,
+          "mappable": 0,
+          "rejected": 1
+        },
+        "prediction": ""
+      }
+    ]
+  },
+  {
+    "source": "n3",
+    "result": {
+      "id": "http://aksw.org/N3/RSS-500/186#char=0,8",
+      "group": "d5f3a51ca862e3f1",
+      "kind": "mapping",
+      "stratum": "publisher_nil",
+      "method": "production",
+      "metrics": {
+        "accepted": 1,
+        "correct": 0,
+        "correct_accepted": 0,
+        "mappable": 0,
+        "rejected": 0
+      },
+      "prediction": "http://dbpedia.org/resource/Christine_Gregoire"
+    },
+    "reference": "http://aksw.org/N3/RSS-500/186#char=0,8",
+    "mapping_input": {
+      "Text": "Gregoire"
+    },
+    "mapping_label": "",
+    "stratum": "publisher_nil",
+    "baselines": [
+      {
+        "id": "http://aksw.org/N3/RSS-500/186#char=0,8",
+        "group": "d5f3a51ca862e3f1",
+        "kind": "mapping",
+        "stratum": "publisher_nil",
+        "method": "title_exact",
+        "metrics": {
+          "accepted": 0,
+          "correct": 1,
+          "correct_accepted": 0,
+          "mappable": 0,
+          "rejected": 1
+        },
+        "prediction": ""
+      }
+    ]
+  },
+  {
+    "source": "n3",
+    "result": {
+      "id": "http://aksw.org/N3/RSS-500/204#char=212,225",
+      "group": "ac9ad05dd852b8c0",
+      "kind": "mapping",
+      "stratum": "publisher_nil",
+      "method": "production",
+      "metrics": {
+        "accepted": 1,
+        "correct": 0,
+        "correct_accepted": 0,
+        "mappable": 0,
+        "rejected": 0
+      },
+      "prediction": "http://dbpedia.org/resource/Darrell_Brock_Jr."
+    },
+    "reference": "http://aksw.org/N3/RSS-500/204#char=212,225",
+    "mapping_input": {
+      "Text": "Darrell Brock"
+    },
+    "mapping_label": "",
+    "stratum": "publisher_nil",
+    "baselines": [
+      {
+        "id": "http://aksw.org/N3/RSS-500/204#char=212,225",
+        "group": "ac9ad05dd852b8c0",
+        "kind": "mapping",
+        "stratum": "publisher_nil",
+        "method": "title_exact",
+        "metrics": {
+          "accepted": 0,
+          "correct": 1,
+          "correct_accepted": 0,
+          "mappable": 0,
+          "rejected": 1
+        },
+        "prediction": ""
+      }
+    ]
+  }
+]

@@ -1,10 +1,10 @@
 # 知识网络与引导式学习设计
 
-Learning Graph 在现有 Wiki 图谱叠加个人学习证据，串联记忆关联、练习、反馈和下一步推荐。官方课题四的底线是设计说明、可运行原型、一种有效性验证方式、租户隔离和画像查看/导出/删除；不要求真人实验或固定指标。实现与验证准备已完成；部分工程检查及其失败记录见交接文档，完整验收和有效性结论仍待验证。
+Learning Graph 在现有 Wiki 图谱叠加个人学习证据，串联记忆关联、练习、反馈和下一步推荐。官方课题四的底线是设计说明、可运行原型、一种有效性验证方式、租户隔离和画像查看/导出/删除；不要求真人实验或固定指标。已运行隔离原型、工程检查与公开数据离线评估；实际状态与产物见验收矩阵。公开数据没有建立整体优于合理基线的证据，不能宣称因果学习增益。
 
 ## 节点与作用域
 
-知识节点是 Wiki page，身份为 `(knowledge_base_id, slug)`；普通 Wiki 链接不是先修关系。先修由教材作者在 `page_metadata.learning.prerequisites` 明确指定，schema_version=1。重命名 slug 不自动继承画像，需显式重映射。
+知识节点是非 index、未归档的 Wiki page；index 是导航页，不参与学习统计、映射或练习。节点身份为 `(knowledge_base_id, slug)`；普通 Wiki 链接不是先修关系。先修由教材作者在 `page_metadata.learning.prerequisites` 明确指定，schema_version=1。重命名 slug 不自动继承画像，需显式重映射。
 
 个人数据作用域为认证上下文的 `caller_tenant_id + principal.StorageID() + knowledge_base_id`。共享知识库 guard 可改变 Wiki 所有者 tenant，但个人数据仍锚定 caller tenant。路由先验证知识库 Viewer/read 权限；客户端不能指定 tenant/subject 或评分。所有存储查询均带完整作用域。
 
@@ -32,13 +32,13 @@ Learning Graph 在现有 Wiki 图谱叠加个人学习证据，串联记忆关�
 
 状态：有效量小于0.15为 unknown；mastery至少0.75且confidence至少0.45为 mastered；mastery低于0.40且confidence至少0.45为 blind_spot；其余为 learning。未知节点的0.5是先验，不是“已经学会一半”。权重、衰减、阈值和confidence均为工程假设，待真实历史答题数据校准。
 
-画像与推荐读取时从当前 evidence 和固定本次时刻重算，避免使用旧缓存/旧算法或忽略衰减。删除证据撤销贡献；全量导出含证据、当前状态、推荐、会话和最小 tombstone。
+画像与推荐读取时从当前 evidence 和固定本次时刻重算，避免使用旧缓存/旧算法或忽略衰减。删除证据撤销贡献；来源从页面移除、记忆过期或删除后，旧证据保留供审计但不再贡献；旧题目来源失效则拒绝提交。全量导出含证据、当前状态、推荐、会话和最小 tombstone。
 
 ## 练习与反馈
 
 Wiki 元数据可声明 `learning.quiz = {version, questions}`。题目含唯一id、prompt、2–8个不同options、从0起的answer、source_ref和rationale；来源必须属于该页 source_refs。会话持久化不可变题目快照，开始响应只返回题干和选项，完成后展示正确答案与依据。客户端提交 answers，不能提交分数或权重。
 
-每题首次作答按确定答案给予正/负1.2，半衰期120天。一个题目版本只计首次证据，重复练习显示当次结果但不覆盖首次记录或增加confidence。整个客观答题和所有证据在数据库事务内完成，锁住 profile，与 clear 串行。缺答、越界、null、未知题目或删除旧会话不产出部分证据。并发重复完成拒绝覆盖响应。
+每题首次作答按确定答案给予正/负1.2，半衰期120天。一个题目版本只计首次证据，重复练习显示当次结果但不覆盖首次记录或增加confidence。客观答题及无题库复述均与证据在数据库事务内完成，锁住 profile，与 clear 串行。缺答、越界、null、未知题目或删除旧会话不产出部分证据。并发重复完成拒绝覆盖响应。
 
 没有题库时提供阅读和要点复述；`feynman-keypoints/v1` 只是确定性关键词覆盖，不能判定理解、否定或事实正确性，按弱证据封顶。题库编辑者可见答案元数据，因此本原型是形成性学习工具，不是防作弊考试。新迁移题需作者明确发布新版本。
 
@@ -52,7 +52,7 @@ Wiki 元数据可声明 `learning.quiz = {version, questions}`。题目含唯一
 
 clear删除证据、状态、推荐、会话，保留最小generation屏障和来源fingerprint tombstone；旧sync或会话不能写回。聊天完成即时写学习证据已移除，以显式sync作为导入边界，避免晚到回答重新捕获代际。长期记忆是独立功能，删除学习画像不删除原始长期记忆；再次显式同步是新的用户操作。
 
-导出/删除入口沿用知识库读权限；权限撤销后接口不再暴露该库内容，后续若需跨已撤权知识库的统一隐私中心应单独扩展。大画像仍同步处理，多请求下的导出不是全库一致性快照，需后续容量与并发验证。
+导出/删除入口沿用知识库读权限；权限撤销后接口不再暴露该库内容，后续若需跨已撤权知识库的统一隐私中心应单独扩展。大画像仍同步处理，导出末尾复核 generation，拒绝跨清空代际的混合结果；同代际的并发新增仍不是全库快照。20轮真实PG事务竞态和5轮HTTP竞态已检查，大画像容量仍未压测。
 
 ## 实现与验证入口
 
@@ -64,3 +64,5 @@ clear删除证据、状态、推荐、会话，保留最小generation屏障和�
 - [报告模板](../benchmarks/learning-graph/study/REPORT_TEMPLATE.md)
 
 工程一键入口：`python scripts/learning-graph.py verify`。它只执行工程检查和合成回归，不自动执行真实研究。三类研究输入与生产算法比较简单基线，归档数据hash、版本、逐例结果、分层指标、配对区间及局限。独立数据未就绪时不报告效果。
+
+当前公开数据协议与实际负结果：[PUBLIC_PROTOCOL.md](../benchmarks/learning-graph/study/PUBLIC_PROTOCOL.md)、[RESULTS.md](../benchmarks/learning-graph/study/RESULTS.md)。证据时间线默认显示全部记录（含无节点拒识），可切换为选中节点。结构化练习使用独立文案，评分刷新保留已选答案。

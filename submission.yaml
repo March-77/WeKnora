@@ -1,4 +1,5 @@
-# TEMPLATE ONLY：依据官方实战流程指引 version 1；尚未验证或冻结最终提交。
+# TEMPLATE ONLY：官方 version 1；已有本地流程/工程/离线报告，最终提交尚未冻结。
+# 实际证据见 docs/acceptance-matrix.md 和 benchmarks/learning-graph/study/RESULTS.md。
 # Tag/完整 SHA 应指向最终代码提交，随后提交 YAML 的材料提交可在其后。
 version: 1
 student:

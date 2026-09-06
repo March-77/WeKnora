@@ -1,0 +1,26 @@
+{
+  "seed": "learning-graph-ednet-v1-20260906",
+  "learners": 1000,
+  "catalog_size": 78,
+  "raw_sha256": "0d13933f90201c5101c7fe8659e44474fa049e3fb93181a8ba6fb3e63267b535",
+  "questions_sha256": "137d2936b746c98e1586ef134bf9f9bc4b5a878c96b88e630b2241fe9f15d3cd",
+  "raw_archive": "C:\\Users\\Zherui\\Desktop\\WeKnora-learning-graph\\.local\\learning-graph\\public-data\\EdNet-KT1.zip",
+  "questions": "C:\\Users\\Zherui\\Desktop\\WeKnora-learning-graph\\.local\\learning-graph\\public-data\\contents\\contents\\questions.csv",
+  "baseline_policy": "Development non-heldout bundles completed strictly before each case cutoff; exclude current development learner.",
+  "development": {
+    "cases": 444,
+    "sha256": "5c87115e2b8753ae2aeeeebd7f92fb76a2f6e79f4f1b8f5e011e2ab0e25ca243",
+    "kinds": {
+      "mastery": 363,
+      "recommendation": 81
+    }
+  },
+  "test": {
+    "cases": 1613,
+    "sha256": "543213e051568ee894cf286a1e56b622b7f214c4db026eb59aa8baeafbe86e09",
+    "kinds": {
+      "mastery": 1282,
+      "recommendation": 331
+    }
+  }
+}

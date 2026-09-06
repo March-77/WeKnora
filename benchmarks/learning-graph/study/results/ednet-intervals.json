@@ -1,0 +1,130 @@
+{
+  "seed": 20260906,
+  "draws": 2000,
+  "method": "paired percentile bootstrap by anonymous learner/course cluster",
+  "evidence_class": "public_observed",
+  "dataset_sha256": "543213e051568ee894cf286a1e56b622b7f214c4db026eb59aa8baeafbe86e09",
+  "intervals": [
+    {
+      "kind": "mastery",
+      "metric": "brier",
+      "baseline": "prior",
+      "clusters": 331,
+      "delta": "production minus baseline; lower is better for brier",
+      "valid_draws": 2000,
+      "ci95": [
+        -0.007212752243978882,
+        0.006678909402202282
+      ]
+    },
+    {
+      "kind": "mastery",
+      "metric": "brier",
+      "baseline": "read_count",
+      "clusters": 331,
+      "delta": "production minus baseline; lower is better for brier",
+      "valid_draws": 2000,
+      "ci95": [
+        -0.007261029345645403,
+        0.0075429247299936275
+      ]
+    },
+    {
+      "kind": "mastery",
+      "metric": "brier",
+      "baseline": "training_rate",
+      "clusters": 331,
+      "delta": "production minus baseline; lower is better for brier",
+      "valid_draws": 2000,
+      "ci95": [
+        -0.01576963298655268,
+        0.005467905183119126
+      ]
+    },
+    {
+      "kind": "mastery",
+      "metric": "brier",
+      "baseline": "empirical_beta",
+      "clusters": 331,
+      "delta": "production minus baseline; lower is better for brier",
+      "valid_draws": 2000,
+      "ci95": [
+        -0.00046830561347221966,
+        0.0024165968514849867
+      ]
+    },
+    {
+      "kind": "recommendation",
+      "metric": "ndcg_at_5",
+      "baseline": "degree",
+      "clusters": 331,
+      "delta": "production minus baseline; lower is better for brier",
+      "valid_draws": 2000,
+      "ci95": [
+        0.010556638070266851,
+        0.0545597708033167
+      ]
+    },
+    {
+      "kind": "recommendation",
+      "metric": "recall_at_5",
+      "baseline": "degree",
+      "clusters": 331,
+      "delta": "production minus baseline; lower is better for brier",
+      "valid_draws": 2000,
+      "ci95": [
+        0.0,
+        0.0634441087613293
+      ]
+    },
+    {
+      "kind": "recommendation",
+      "metric": "mrr",
+      "baseline": "degree",
+      "clusters": 331,
+      "delta": "production minus baseline; lower is better for brier",
+      "valid_draws": 2000,
+      "ci95": [
+        0.012235649546827793,
+        0.051158106747230606
+      ]
+    },
+    {
+      "kind": "recommendation",
+      "metric": "ndcg_at_5",
+      "baseline": "training_popularity",
+      "clusters": 331,
+      "delta": "production minus baseline; lower is better for brier",
+      "valid_draws": 2000,
+      "ci95": [
+        -0.13592085547954236,
+        -0.06459662629020316
+      ]
+    },
+    {
+      "kind": "recommendation",
+      "metric": "recall_at_5",
+      "baseline": "training_popularity",
+      "clusters": 331,
+      "delta": "production minus baseline; lower is better for brier",
+      "valid_draws": 2000,
+      "ci95": [
+        -0.202416918429003,
+        -0.10574018126888216
+      ]
+    },
+    {
+      "kind": "recommendation",
+      "metric": "mrr",
+      "baseline": "training_popularity",
+      "clusters": 331,
+      "delta": "production minus baseline; lower is better for brier",
+      "valid_draws": 2000,
+      "ci95": [
+        -0.11480362537764349,
+        -0.04919436052366563
+      ]
+    }
+  ],
+  "limitations": "Descriptive offline intervals; small samples and multiple comparisons preclude broad or causal claims."
+}

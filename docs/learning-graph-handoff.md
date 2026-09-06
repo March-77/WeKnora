@@ -1,60 +1,61 @@
-# 课题四交接 2026年9月6日
+# 课题四交接：实际验证版（2026-09-06）
 
-实现与验证准备已经完成；Docker 启动后的实际操作见下方记录。未调用付费模型、开展真实用户实验、推送或创建 Tag。旧分支通过记录不能代表本次合并版本。
+本轮已按明确授权执行本地构建、工程测试、浏览器闭环、真实HTTP权限/并发检查和公开数据离线评估。没有调用模型、使用用户提供的API key、招募用户、发送消息、推送、创建Tag或运行远端CI。公开结果不支持整体优于合理基线，不能写成学习增益。
 
-## 基线与隔离
+## 工作区和版本
 
-- Worktree：`C:/Users/Zherui/Desktop/WeKnora-learning-graph`；分支 `codex/rhino-learning-graph`。
-- 从远程 `4c6c66bc` 建立 worktree，fetch 后合并 `origin/main`（`3d3bb7f6`），合并提交 `07cf8b99`。普通冲突仅涉及 SQLite schema 测试，未发现需要用户裁决的逻辑冲突。
-- 保留全部主线迁移及编号，课题迁移顺延为 PostgreSQL `000092_learning_graph`、SQLite `000014_learning_graph`。不兼容旧课题分支 85/12 迁移记录，不对其他任务数据库 force 或降级。
-- Docker 项目 `weknora-learning-graph`；原型库 `weknora_learning_graph`；临时验收库 `weknora_learning_graph_test`。API 18084、UI 18085、PG 15484、Redis 16384、验收 PG 15485，均绑定本机回环地址。
-- 原工作区文件和分支不变；开发、配置、依赖和输出留在本 worktree，Docker 资源使用独立项目命名。没有重建其他任务的数据库。
+- 唯一修改位置：`C:/Users/Zherui/Desktop/WeKnora-learning-graph`，分支 `codex/rhino-learning-graph`。开始时检查其他任务状态，旧课题任务未运行；保留原有worktree，没有抢占或重复检出。
+- 实际起点 `9610dca66089ed2d6db4e4429f4fcf0f43651ba4`，工作树干净。fetch后 `origin/main` 仍为 `3d3bb7f6`；merge返回Already up to date，既有合并提交 `07cf8b99` 有效。没有改动原工作区或其他分支。
+- 本轮代码提交：`2e761b1c`（闭环、隔离和公开评估）、`93394037`（容器研究的宿主代码溯源）、`f6ed0924`（学习节点类型修复）、`f6a204a3`（记忆来源不走文档预览）。`a9a70545`修复开发基线时间泄漏并补测试。后续材料提交不冒充算法版本，最终正式SHA/Tag仍待用户冻结。
+- 主线迁移编号不变：PostgreSQL 0–91，课题92；SQLite 0–13，课题14。本轮没有新增迁移或重建原型库。
 
-## 完成内容
+## 实际修复
 
-复用现有 Wiki 图谱和 Learning 面板，保留画像查看、导出、删除、权限和来源追溯。新增主动记忆条目映射和分页同步，遵守记忆开关；显示拒识和不确定性，不复制私人记忆全文。
+1. 已写好的Wiki可在没有模型配置时打开；默认证据时间线显示拒识和映射来源，不要求先选节点。
+2. index导航页不计学习目标、不推荐、不发练习；图谱仍显示普通导航节点。
+3. 画像根据有效来源重算：来源引用移除、页归档、记忆过期/删除后不再贡献；历史证据保留审计，失效题目会话拒绝提交。
+4. 无题库复述也采用会话和证据原子提交；读画像/导出末尾复核generation，避免跨清空结果。
+5. 评分刷新不再清空已选答案；结构化练习使用自己的标题、说明、正确率与提交文案；记忆ID仅显示来源标识，不错误打开文档预览。
+6. 专用Go检查镜像补齐sqlite3头文件；修复3处VitePress死链接；一键入口包含public-study与live-check，宿主manifest解决Windows worktree在Linux容器中Git不可解析的溯源缺口。
 
-算法 `learning-graph/v2` 对浏览、点击、引用、记忆、自报和词法复述共同封顶，不能单独达到 mastered。画像与推荐从当前证据和时间重算。结构化练习由有来源的题目快照确定性评分，同一题目版本只计首次作答；整个答题及证据写入与 clear 共用事务锁。保留 generation/tombstone，改用显式记忆 sync，避免晚到聊天回答删除后捕获新代际重建资料。
+## 隔离环境
 
-补充独立 Compose、跨平台启动/验收脚本、无模型演示种子、客观练习/事务/作用域测试、生产算法研究命令、配对聚类 bootstrap、标注协议、报告模板、官方格式 submission 模板。
+Compose项目 `weknora-learning-graph`；UI18085、API18084、原型PG15484、Redis16384，临时PG15485，仅本机回环。原型库 `weknora_learning_graph` 使用 `paradedb/paradedb:v0.22.2-pg17`；仅验收库 `weknora_learning_graph_test` 会被重建。配置、依赖、私有演示凭据和输出在 `.local/learning-graph/`，不输出密钥，不做全局清理。
+
+## 执行和证据
+
+最新完整状态、通过/失败/跳过计数及路径见 [验收矩阵](acceptance-matrix.md)。版本：Windows宿主、Go1.26.8/Linux容器、Node24.14.1、Python3.13.11、Docker29.7.2。浏览器实际记录见 [ACTUAL_RUN.md](../demo/ACTUAL_RUN.md)；数据、指标、区间和失败案例见 [RESULTS.md](../benchmarks/learning-graph/study/RESULTS.md)。
+
+历史失败记录保留，不能覆盖或当最终通过：
+
+- `verification/20260906T081706Z`：交接前handler的CRLF解析失败，已修复。
+- `verification/20260906T090738Z`：生产构建缺sqlite3.h，修复专用检查镜像。
+- `verification/20260906T090934Z`：VitePress发现3条死链接，修复后通过。
+- `verification/20260906T092722Z`：当时全项通过，但早于后续修复。
+- `verification/20260906T095048Z`：排除index后的selectedSlug类型错误，已修复。
+- `verification/20260906T095527Z`：全项通过，含608前端测试；最终固定代码运行 `verification/20260906T100204Z` 全项通过（Python9），见验收矩阵。
+
+上述路径统一前缀为 `.local/learning-graph/`。浏览器原始图谱截图 `01-initial.png` 是修复前，不用作最终证据。
 
 ## 后续命令
 
-需要 Docker Compose v2 及以上、Node/npm、Python 3.9 及以上。Go 1.26 与 CGO 由独立容器提供，不依赖本机 Go 版本。首次构建需要联网拉取官方镜像及依赖。
-
 ```powershell
 cd C:/Users/Zherui/Desktop/WeKnora-learning-graph
-python scripts/learning-graph.py prepare
+python scripts/learning-graph.py status
 python scripts/learning-graph.py up
-# UI 创建空知识库后，使用其 UUID：
-python scripts/learning-graph-seed.py --kb <KB_UUID>
-# 以下 verify 会运行测试与合成回归；获得执行授权后再运行：
 python scripts/learning-graph.py verify
+python scripts/learning-graph.py live-check
+# 首次需按 DATA.md 下载原始公开归档；已有归档可直接复跑
+python scripts/learning-graph.py public-study
+# 停止时保留独立原型数据，不删除卷
 python scripts/learning-graph.py down
 ```
 
-verify 只重建临时测试服务，日志和状态保存在 `.local/learning-graph/verification/`。它不开展真实研究。研究流程见 [协议](../benchmarks/learning-graph/study/PROTOCOL.md)。
+## 明确的未完成项和限制
 
-## Docker 启动后的操作记录
-
-- 修正独立 Compose 的构建上下文：`--project-directory` 已指定 worktree 根目录，app/UI 应使用 `.` 和 `./frontend`。本地密钥、验证产物及 worktree 的 `.git` 文件排除在后端镜像构建之外。
-- 验收入口改用隔离的 Go 1.26 容器、专用模块/编译缓存及临时 PostgreSQL，避免本机 Go 1.16 不兼容。
-- 原型数据库镜像改为与 main 相同的 `paradedb/paradedb:v0.22.2-pg17`，主线迁移依赖 `vector` 与 `pg_search`，普通 pgvector 镜像不足以运行。使用 `weknora-learning-graph_learning-postgres17` 专属卷，不对旧 PG16 卷做就地大版本升级。临时测试库仍跳过可选检索扩展，不能据此推断完整原型迁移成功。
-- 启动入口增加 API/UI 健康等待；健康响应仅表明服务可达，数据库迁移状态仍需独立查看。
-- 后端生产二进制与前后端镜像已构建，最终独立 app/frontend/postgres 均为 healthy，Redis 为 running。UI `http://127.0.0.1:18085`，API `http://127.0.0.1:18084`。只读查询确认原型库 `schema_migrations.version=92, dirty=false`，扩展 `pg_search=0.22.2`、`vector=0.8.1`。没有创建演示账号、导入教材或执行浏览器闭环。
-- 本次误将“Docker 已启动，继续”理解为可运行工程检查，实际执行了部分检查；这超出了此前“暂不运行测试、评测或 CI”的限制。发现后已暂停新增测试与评测，只继续修复和环境启动。保留真实记录，不将其写成课题验收通过。
-- 前端测试首次 604/607 通过，3 项失败源于主线测试依赖 LF 换行。修正读入时的 CRLF 归一化后重跑为 607/607 通过。前端类型检查与生产构建完成；构建提示部分 chunk 较大。
-- Python 工具测试当时 4 项通过，资产静态检查完成。此后新增的构建隔离用例未运行。
-- Go 命令覆盖 10 个 package：9 个通过，handler 因 `TestDeploymentCapabilityKeysMatchFrontend` 的 CRLF 解析失败，整条验收命令失败并停止，未执行后续评测。已修正先去空白再去逗号的解析顺序，未重跑。仓库/数据库测试使用独立临时库，结束后该服务已移除。
-- 原始记录位于 `.local/learning-graph/verification/20260906T081706Z/`，status 为 `failed`，代码标识为 `246f0768` 加未提交修改；不能代表后续修订版本。前端日志在 `.local/learning-graph/frontend-test.log` 和 `frontend-type.log`。
-
-## 已知问题与限制
-
-- 工程验收尚未完整通过；最新修改、浏览器闭环、隔离交互和有效性均待授权后的验证。已执行的部分检查不能替代完整验收。
-- Docker Desktop Linux 引擎可用，独立配置已生成。Docker Hub 元数据请求曾超时，通过预拉取官方基础镜像后重试构建；没有修改 Docker 全局镜像源或其他项目资源。
-- 结构化练习是形成性反馈，Wiki 编辑者能看到答案元数据，不能作为防作弊考试。词法复述不能理解否定、事实错误或同义改写，仅提供辅助反馈。
-- 权重和阈值是工程假设，尚未校准。独立标注与历史答题数据尚未采集，不能由合成数据推导真实效果。
-- 同题版本仅计首次作答，新迁移题需作者发布新版本。无题库页面只有阅读和复述，不会通过反复复述变绿。
-- 节点身份取 Wiki slug，重命名需显式重新关联；画像仍为全量同步读写，大画像容量和多请求一致性待压力验证。
-- 清空学习画像不会删除长期记忆；再次显式 sync 是重新导入，已 tombstone 的来源仍拒绝。
-- 官方只要求设计说明、可运行原型、一种有效性验证方式、隔离和画像管理。8–12 人实验、推荐接受率目标、固定演示时长均为可选扩展。
+- 中文课程记忆映射、教学推荐适切性没有匹配的独立标签；需要授权课程Wiki/先修图与盲标相关性。现有N3只支持英文实体映射诊断，EdNet只支持后续作答预测及下一交互排序。没有因果学习增益证据。
+- 掌握度confidence和阈值仍是工程启发式，未校准；EdNet未建立Brier优势，推荐低于开发热门技能基线。保留负结果，不在测试集上调参。
+- 同题版本只记首次作答；新增迁移题需作者发布新版本。形成性练习的答案元数据对作者可见，不能作为防作弊考试。
+- 失效来源检查以当前Wiki引用与active记忆为准；没有声称覆盖主线异步Wiki撤稿的每个时序窗口。同代际并发导出并非全库快照；大画像容量/长期压力和移动端适配未全面验证。
+- slug重命名不自动继承画像；删除学习画像不删除独立长期记忆。保留最小generation/tombstone以阻止旧任务复活。
+- `submission.yaml`遵守官方version1格式，姓名/GitHub身份/公开URL/最终SHA/Tag仍明确占位；不捏造或擅自发布。

@@ -1,0 +1,46 @@
+{
+  "seed": 20260906,
+  "draws": 2000,
+  "method": "paired percentile bootstrap by anonymous learner/course cluster",
+  "evidence_class": "public_observed",
+  "dataset_sha256": "26d3eddebdba74b6f57ba57fc26386e20f3e6a6b813909965f0bcbe8125482f8",
+  "intervals": [
+    {
+      "kind": "mapping",
+      "metric": "precision",
+      "baseline": "title_exact",
+      "clusters": 328,
+      "delta": "production minus baseline; lower is better for brier",
+      "valid_draws": 2000,
+      "ci95": [
+        -0.10965356754119282,
+        -0.02791277906281675
+      ]
+    },
+    {
+      "kind": "mapping",
+      "metric": "recall",
+      "baseline": "title_exact",
+      "clusters": 328,
+      "delta": "production minus baseline; lower is better for brier",
+      "valid_draws": 2000,
+      "ci95": [
+        0.2519230769230769,
+        0.36043360433604343
+      ]
+    },
+    {
+      "kind": "mapping",
+      "metric": "correct",
+      "baseline": "title_exact",
+      "clusters": 328,
+      "delta": "production minus baseline; lower is better for brier",
+      "valid_draws": 2000,
+      "ci95": [
+        0.09034653465346532,
+        0.1556603773584906
+      ]
+    }
+  ],
+  "limitations": "Descriptive offline intervals; small samples and multiple comparisons preclude broad or causal claims."
+}

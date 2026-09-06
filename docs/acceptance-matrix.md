@@ -1,23 +1,42 @@
-# 课题四验收矩阵
+# 课题四验收矩阵：2026-09-06实际证据
 
-所有状态均为**待运行**。官方文档只给开放题方向和底线，不把旧方案的真人实验、人数、接受率或固定演示时长当硬性要求。
+工程流程与公开数据效果分开验收。官方要求设计说明、可运行原型、至少一种有效性验证方式、租户隔离、画像查看/导出/删除；不把真人实验人数或固定接受率当官方硬性标准。**工程专项通过，公开评估已执行，但整体有效性优势未建立。**
 
-| 官方底线/闭环 | 实现与准备 | 后续证据 |
+| 项目 | 实际结果 | 证据 |
 | --- | --- | --- |
-| 设计说明 | learning-graph.md 定义节点、证据、数据、边界和评估 | 审阅设计 |
-| 可运行原型 | 独立Compose、Wiki overlay、记忆同步、客观题、状态和下一步推荐 | learning-graph.py up + 演示流程 |
-| 有效性验证方式 | study/PROTOCOL.md、生产算法研究命令、三类基线、区间和报告模板 | 独立标注与历史答题数据的真实运行结果 |
-| 租户隔离和画像管理 | caller tenant/subject/KB全作用域，查看/导出/删除、generation/tombstone | 服务、repository、handler、router测试与双身份演示 |
-| 掌握度证据 | 弱信号共同封顶，首次客观题事务，拒绝重复刷分与旧会话 | assessment_test.go、mastery_test.go |
-| 迁移 | 主线PG0–91/SQLite0–13完整保留，课题PG92/SQLite14 | 双数据库fresh/up/down与升级测试 |
-| 前端 | Wiki图谱、四态、证据来源、推荐理由、客观练习和复述限制 | npm test/type-check/check-i18n/build + 人工浏览器检查 |
-| 官方提交格式 | 根目录submission.yaml与example均为version1模板 | 最终冻结后填姓名、URL、完整SHA及Tag |
+| 设计与官方提交格式 | 已更新设计、API、官方version1模板；个人信息和最终SHA/Tag仍占位 | [设计](learning-graph.md)、[submission](../submission.yaml) |
+| 真实浏览器闭环 | 关联/拒识→4题正确→85%/70%已掌握→推荐向量；错答→15%/70%盲点；导出、单条删除、清空均实际执行 | [实际演示](../demo/ACTUAL_RUN.md)、[截图](../.local/learning-graph/demo/04-mastered-next.png) |
+| 迁移与原型 | PG92、dirty=false；pg_search0.22.2、vector0.8.1；专项迁移测试通过，未重建原型库 | [原型只读查询](../.local/learning-graph/prototype-migration.txt) |
+| 后端 | 10个package，1,685条测试/子测试记录通过，失败0、跳过0；生产二进制构建通过 | [整体验收日志](../.local/learning-graph/verification/20260906T100204Z/acceptance.log) |
+| 前端 | 608通过/0失败/0跳过；国际化11通过；类型检查和生产构建通过 | 同一整体验收日志 |
+| 文档与Python | 59份站点文档/144内部链接，无死链；61幅Mermaid无失败；站点构建通过；Python9通过/0失败/0跳过；资产检查通过 | 同一日志；[最终Python/资产复核](../.local/learning-graph/final-python-assets.log) |
+| 权限/幂等/HTTP竞态 | 9组真实检查通过；同租户双用户、跨租户、共享caller归属、撤权、重复答题、旧会话与5轮提交/清空竞态 | [HTTP结果](../.local/learning-graph/live-check/20260906T095527Z/result.json) |
+| PG事务竞态 | 独立测试schema内20轮提交/清空并发；race detector通过，Bob数据保留 | [race日志](../.local/learning-graph/concurrency.log) |
+| 失效来源/异步返回 | 页引用移除撤销掌握、旧题提交拒绝；记忆删除/过期失效；generation、请求scope、重复提交测试通过 | 后端专项测试与前端learningRequestScope测试；不能外推到主线撤稿队列的全部时序 |
+| 知识库切换 | 从列表打开第二个无模型Wiki，独立空画像；最终记忆来源无错误文档按钮 | [切换](../.local/learning-graph/demo/09-kb-switch.txt)、[最终来源](../.local/learning-graph/demo/11-final-memory-source.txt) |
+| 合成回归 | 一键verify实际执行并通过，仅作工程确定性诊断 | 整体验收日志中的learning-graph-eval -check |
+| 映射实际评估 | RSS-500测试844条；召回0.73647高于精确匹配0.43294，精度0.89943低于0.96335；25条NIL误接受 | [公开结果](../benchmarks/learning-graph/study/RESULTS.md) |
+| 掌握度实际评估 | EdNet1,282个独立未来作答/331人；Brier0.250205，未优于0.25先验及0.249232个人Beta基线 | 同上及逐例结果 |
+| 推荐实际评估 | EdNet331条未来交互；NDCG@5 0.048206，低于截止时间前开发热门基线0.148052 | 同上，含95%区间和失败案例 |
+| 中文课程标签/真人学习增益/移动端/压力 | 未验证，不标通过；输入缺口、尝试过的来源和最小外部数据已列明 | [数据说明](../benchmarks/learning-graph/study/DATA.md)、[限制](learning-graph-handoff.md) |
 
-```bash
-python scripts/learning-graph.py prepare
+## 范围与版本
+
+完整入口 `python scripts/learning-graph.py verify` 最终运行目录为 `verification/20260906T100204Z`，status为 `passed_engineering_checks_only`。开始于 `f6a204a3`；运行期间后端/前端未再修改，评估适配器的时间审计修正提交 `a9a70545` 在最后Python阶段之前完成，日志实际为9项。其后再次独立执行Python/资产检查。测试不是整个仓库所有package，而是课题相关服务、repository、database、handler、middleware、router、types、docs及两个评估命令共10包。[机器汇总](../benchmarks/learning-graph/study/results/engineering.json)。
+
+工具版本：Go1.26.8（Linux容器）、Node24.14.1、Python3.13.11、Docker29.7.2；未替换系统Go1.16。生产构建仍有大chunk提示，不把警告当测试失败或移动端性能通过。
+
+公开研究最终路径 `public-study/20260906T100542Z`，宿主SHA/每文件hash补充Linux容器无法解析Windows worktree的Git限制。旧时间无约束开发基线保留，已标为被替代；样本/标签/生产逐例输出不变，审计断言通过。没有把固定fixture或study/development合成数据改名充当真实数据。
+
+## 失败与后续命令
+
+本轮发现的sqlite头文件、3条站点死链、前端可空slug类型、评分选项重置和来源路由问题均已修复；历史失败日志不删除，详见[交接](learning-graph-handoff.md)。没有跳过失败测试或降低断言。
+
+```powershell
+python scripts/learning-graph.py status
 python scripts/learning-graph.py verify
+python scripts/learning-graph.py live-check
+python scripts/learning-graph.py public-study
 ```
 
-此命令在独立临时PG测试库执行专项Go、迁移、前端、文档与回归检查；执行状态写入 `.local/learning-graph/verification/`。依赖见交接文档。所有新增测试代码本轮未运行。
-
-固定fixtures与study/development均为synthetic regression。有效性表只能填写独立数据的离线结果；真人学习增益、真实接受率和因果效果均未检验，也不是本轮要求。完整命令、数据来源/许可/hash、代码版本、逐例结果、区间及失败原因应一并归档，不能用旧提交通过记录代替。
+所有路径位于课题四worktree；verify只重建专属临时库，live-check只创建本地一次性身份与教材。原型服务healthy仅是可用性信号，不能替代上述证据。未推送、未打Tag、未跑远端CI、未调用付费模型。

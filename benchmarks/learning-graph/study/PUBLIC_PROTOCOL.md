@@ -63,3 +63,7 @@ entity mention-to-page matching and publisher NIL labels, not Chinese personal
 memory-to-course semantics. No new human annotation or inter-annotator agreement
 is claimed. Sources attempted but unavailable: MPI KORE50 (403), Yovisto mirror
 (502), KIT KORE50-DYWC (404); record these separately, not as evaluated data.
+
+## 2026-09-06 时间审计勘误（不调生产参数）
+
+初版开发基线误聚合了开发用户全时间记录，可能晚于个别预测截止时间。修正版对每个案例仅使用 `end < cutoff` 的开发记录，开发自身评估还排除同一学习者；仍排除全部留出bundle。测试分组、样本、结果标签和生产算法不变。旧运行保留，最终基线来自 `public-study/20260906T100542Z`。这是查看测试结果后的方法修复，必须披露，不能冒称首次盲测。

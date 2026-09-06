@@ -1,0 +1,33 @@
+{
+  "verification": "C:\\Users\\Zherui\\Desktop\\WeKnora-learning-graph\\.local\\learning-graph\\verification\\20260906T100204Z",
+  "status": {
+    "status": "passed_engineering_checks_only",
+    "started_at": "20260906T100204Z",
+    "commit": "f6a204a34006d71bb049f394b914dc334ebecef5",
+    "dirty": true,
+    "tests_run": true,
+    "tracked_diff_sha256": "0cf5674020217ca4ae8e0716c06e585d481cf18b84ea43f6e352419cb2913e40"
+  },
+  "go_test_records_including_subtests": {
+    "pass": 1685
+  },
+  "go_packages": {
+    "pass": 10
+  },
+  "frontend": {
+    "passed": 608,
+    "failed": 0,
+    "skipped": 0
+  },
+  "i18n": {
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0
+  },
+  "python": {
+    "passed": 9,
+    "failed": 0,
+    "skipped": 0
+  },
+  "note": "Run began at f6a204a3; adapter temporal correction a9a70545 was added before the final Python phase (9 tests). Backend/frontend unchanged during this final run. Separate public study records a9a70545 host hashes. Docs changed during run."
+}

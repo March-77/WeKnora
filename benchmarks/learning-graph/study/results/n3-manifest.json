@@ -1,0 +1,27 @@
+{
+  "source_sha256": "b63fbafd2c4b234d0ce69a02bcdcadc35d4f1e2bcd79d1078867cbc188acbb99",
+  "catalog": 400,
+  "contexts": 500,
+  "components": 395,
+  "raw_mentions": 1000,
+  "development": {
+    "cases": 156,
+    "strata": {
+      "linked": 95,
+      "publisher_nil": 57,
+      "ambiguous_surface": 4
+    },
+    "clusters": 67,
+    "sha256": "c51ec16488ab3d9d5415b698c3313343ec9cff34ea1a8fa68e07b88bbca659fb"
+  },
+  "test": {
+    "cases": 844,
+    "strata": {
+      "linked": 394,
+      "publisher_nil": 419,
+      "ambiguous_surface": 31
+    },
+    "clusters": 328,
+    "sha256": "26d3eddebdba74b6f57ba57fc26386e20f3e6a6b813909965f0bcbe8125482f8"
+  }
+}

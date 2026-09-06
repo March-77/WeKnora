@@ -1,0 +1,74 @@
+{
+  "algorithm": "learning-graph/v2",
+  "claim_limit": "Offline association, held-out prediction and expert relevance; no causal learning gain or online acceptance claim",
+  "commit": "unavailable",
+  "created_at": "2026-09-06T10:06:32.951312983Z",
+  "dataset_sha256": "26d3eddebdba74b6f57ba57fc26386e20f3e6a6b813909965f0bcbe8125482f8",
+  "dirty": true,
+  "evidence_class": "public_observed",
+  "go": "go1.26.8",
+  "license": "CC-BY-NC-SA-4.0",
+  "mapping": "wiki-page-mapping/v1",
+  "protocol": "benchmarks/learning-graph/study/PUBLIC_PROTOCOL.md#n3-rss-500-v1",
+  "source": "https://github.com/AKSW/n3-collection/blob/master/RSS-500.ttl",
+  "split": "test",
+  "status": "executed_offline",
+  "summary": {
+    "mapping/ambiguous_surface/production": {
+      "accuracy": 0.2903225806451613,
+      "n": 31,
+      "precision": 0.6,
+      "recall": 0.2903225806451613,
+      "rejection_rate": 0.5161290322580645
+    },
+    "mapping/ambiguous_surface/title_exact": {
+      "accuracy": 0.0967741935483871,
+      "n": 31,
+      "precision": 0.3333333333333333,
+      "recall": 0.0967741935483871,
+      "rejection_rate": 0.7096774193548387
+    },
+    "mapping/linked/production": {
+      "accuracy": 0.7715736040609137,
+      "n": 394,
+      "precision": 0.987012987012987,
+      "recall": 0.7715736040609137,
+      "rejection_rate": 0.2182741116751269
+    },
+    "mapping/linked/title_exact": {
+      "accuracy": 0.4593908629441624,
+      "n": 394,
+      "precision": 0.9945054945054945,
+      "recall": 0.4593908629441624,
+      "rejection_rate": 0.5380710659898477
+    },
+    "mapping/production": {
+      "accuracy": 0.8376777251184834,
+      "n": 844,
+      "precision": 0.8994252873563219,
+      "recall": 0.7364705882352941,
+      "rejection_rate": 0.5876777251184834
+    },
+    "mapping/publisher_nil/production": {
+      "accuracy": 0.9403341288782816,
+      "n": 419,
+      "precision": 0,
+      "recall": null,
+      "rejection_rate": 0.9403341288782816
+    },
+    "mapping/publisher_nil/title_exact": {
+      "accuracy": 1,
+      "n": 419,
+      "precision": null,
+      "recall": null,
+      "rejection_rate": 1
+    },
+    "mapping/title_exact": {
+      "accuracy": 0.7144549763033176,
+      "n": 844,
+      "precision": 0.9633507853403142,
+      "recall": 0.4329411764705882,
+      "rejection_rate": 0.773696682464455
+    }
+  }
+}

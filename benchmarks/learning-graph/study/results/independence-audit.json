@@ -1,0 +1,20 @@
+{
+  "ednet": {
+    "development_cases": 444,
+    "test_cases": 1613,
+    "test_groups": 331,
+    "group_overlap": 0,
+    "duplicate_case_ids": 0,
+    "production_outputs_unchanged_after_baseline_correction": true,
+    "test_identities_and_labels_unchanged": true
+  },
+  "n3": {
+    "development_cases": 156,
+    "test_cases": 844,
+    "test_groups": 328,
+    "group_overlap": 0,
+    "duplicate_case_ids": 0,
+    "production_outputs_unchanged_after_baseline_correction": true,
+    "test_identities_and_labels_unchanged": true
+  }
+}

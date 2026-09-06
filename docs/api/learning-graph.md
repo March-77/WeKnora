@@ -300,3 +300,12 @@ POST /sessions 响应增加可空quiz，包含version和questions（id/prompt/op
 缺题、多题、越界或null答案返回400；重复完成或已清除代际返回409/404。同一题目版本仅首次作答入账，整次客观题事务提交；rubric.version为authored-quiz/v1，当次复习成绩不覆盖首次证据。无quiz的feynman-keypoints/v1只度量词法覆盖，不能证明理解。
 
 POST /sync检查记忆开关，分页导入active且未过期的记忆主题/内容映射与文档亲和度。新增memory_association类型，画像不复制私人记忆全文；mapping_candidates、runner_up_score、mapping_rejected及不确定性由服务端生成。聊天完成不会自动写学习画像。算法learning-graph/v2共同封顶所有辅助证据为0.30，客观题每条1.2。导出和推荐显示基于当前证据的状态，非旧缓存。
+
+## 2026-09-06 边界补充
+
+- `index` 导航页不再作为学习目标；已归档/移除来源的旧练习拒绝完成。
+- 画像读取按当前证据、来源及 active 记忆重算；失效记录仍可从证据列表/导出审计。
+- 证据列表不指定 `node_slug` 时包含拒识记录，前端默认展示全部证据。
+- 客观题和无题库复述都通过同一事务提交会话与证据；清空使用 generation 屏障。
+- 导出跨清空代际时拒绝返回混合资料；不能把这项保证解释为所有并发新增的全库快照。
+- 实际HTTP权限、幂等、清空竞态检查：`python scripts/learning-graph.py live-check`，只使用专属项目和一次性演示身份。

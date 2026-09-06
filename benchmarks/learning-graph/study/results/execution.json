@@ -1,0 +1,33 @@
+{
+  "commit": "a9a705452091a3d88211a617a3c559311e67c226",
+  "dirty": true,
+  "command": "python scripts/learning-graph.py public-study",
+  "container_git_limitation": "Use this host manifest when report.commit is unavailable in Linux mounted Windows worktree.",
+  "artifacts": "C:\\Users\\Zherui\\Desktop\\WeKnora-learning-graph\\.local\\learning-graph\\public-study\\20260906T100542Z",
+  "host_manifest_sha256": "d27ba6cfb38c17cc85f269060948d3767ec82b814d73c200aff80259227afb7a",
+  "production_files_sha256": {
+    "cmd/learning-graph-study/main.go": "76ce4e2fafc326dd55a0e53d15f76b7f47ddae170f7a687d6651d354234e022a",
+    "cmd/learning-graph-study/main_test.go": "6b536f87078f7b65b136f2fc9991a0e3fe6477cb402adedc3bc7459ee2afcb52",
+    "internal/application/service/learning/assessment.go": "26fcaf8f1de35ea30bac132ccccfb757d37f83e6ec6d2a20da4e2f86dc75bc8b",
+    "internal/application/service/learning/assessment_test.go": "28f5b36bb4404a0467f9696062605b17da56f6f69ff9a48c5c9a7995c3a955e4",
+    "internal/application/service/learning/mapping.go": "0b81062c82edcb84e7df6b3f305a12664422856706ab8d109efa7e3d02e7694f",
+    "internal/application/service/learning/mapping_test.go": "4a2043c9a578a237e6af9c58732159d95085e2e478b5627797ed74345c670973",
+    "internal/application/service/learning/mastery.go": "b10cec8b0f481e4e79fb4622fa613d3db5410ac74f5550784ce1404ec21e7453",
+    "internal/application/service/learning/mastery_test.go": "32304991c1b0e775b3a25650f465f79850db011d332b7fc38c660504f47c4d32",
+    "internal/application/service/learning/metrics.go": "5134d197b9a2d02ae0fd749b44a541e76b4d112cd7e0016e43fe4b964e7852a8",
+    "internal/application/service/learning/metrics_test.go": "72716bf885f02d8660e7af7713dcd86a63fda759d125b7c81f6e41929c7a671f",
+    "internal/application/service/learning/recommend.go": "fda1bd250570aee2b995f593b3f2103271743fac788f2903e9dbcb766b9ac9e4",
+    "internal/application/service/learning/recommend_test.go": "9cb8d1759ab46fc2e66b0bc6658434f9b95bd62977cf90eb3ba71afc2fd099b3",
+    "internal/application/service/learning/rubric.go": "d51bda72224c00f9ea4041748725504996f424888f770d33333c78f5ec40c279",
+    "internal/application/service/learning/rubric_test.go": "0b8b1511a3a84acaa4eabcc7e511220ae155e3424c4990c522931d650d330e1b",
+    "internal/application/service/learning/service.go": "52dd8c1eac23afb3d6ac8fe9c845b5b5ace3f7e00d9bbab4ca50f7c0816aa15a",
+    "internal/application/service/learning/service_test.go": "c71f233a6eb1d6483494569b09845515907841cc2b6117d354c856bf7779b781",
+    "internal/application/service/learning/workflow.go": "06908e8444be986e520f98994c824b18764af7b3e65d73bada1a2fc98f86dd5c",
+    "scripts/learning-graph-ednet.py": "5924434a510c313ec06ea59fc2abba0e5b238a6946c4d80bf5c3371a25c47e5e",
+    "scripts/learning-graph-intervals.py": "a8bfcf54acb8f2e9cb423ea7de7b661124237bffc2d21f07e70b74f2fc3e6d6c",
+    "scripts/learning-graph-live-check.py": "d308fa08eba1ea2b531d69b1e21918755aba68079ec3dac39aa495a0dede4906",
+    "scripts/learning-graph-n3.py": "2816d71d66bacf561d30ecb0bd95940a03951e9c0be175c50f04af0388ba7bb3",
+    "scripts/learning-graph-seed.py": "b19cc5a296fa73c58d56d4e6561506dfb55fa9d5cbac607b6367afa363b8004b"
+  },
+  "note": "Host manifest supplements unavailable container Git; raw reports unchanged. Previous baseline statistics superseded due temporal audit. Test labels and production outputs unchanged."
+}

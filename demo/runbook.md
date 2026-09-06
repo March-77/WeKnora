@@ -1,6 +1,6 @@
 # 无模型学习闭环演示
 
-状态：独立环境已启动，PostgreSQL 迁移版本 92 且非 dirty；教材导入与学习闭环尚未演示。全部教材和题目为仓库人工编写的合成演示数据，不能作为有效性证据。无需配置或调用模型。最新实际执行记录见 `docs/learning-graph-handoff.md`。
+状态：已实际完成桌面浏览器关联→练习→状态/推荐变化→导出→删除闭环，见 [ACTUAL_RUN.md](ACTUAL_RUN.md)。全部教材和题目为合成演示材料，只证明工程流程，不作为有效性数据。无需配置或调用模型。
 
 ## 启动和准备
 
@@ -9,7 +9,7 @@ python scripts/learning-graph.py prepare
 python scripts/learning-graph.py up
 ```
 
-打开 http://127.0.0.1:18085，注册演示账号并创建一个空知识库，记录地址中的KB UUID。若UI要求模型配置，先创建普通空库；种子脚本仅插入已写好的教材和Wiki并启用Wiki索引，不调用文档生成。
+打开 http://127.0.0.1:18085，注册演示账号并创建一个空知识库，记录地址中的KB UUID。已写好Wiki的库可以直接打开，不要求配置模型；首次创建空库可通过知识库API（参见live-check入口）；种子脚本仅插入已写好的教材和Wiki并启用Wiki索引，不调用文档生成。
 
 ```bash
 python scripts/learning-graph-seed.py --kb <KB_UUID>
@@ -34,6 +34,9 @@ UI检查：键盘可完成radio选择，图例文字/形状可分辨状态，窄
 
 ```bash
 python scripts/learning-graph.py verify
+python scripts/learning-graph.py live-check
+# 原始公开数据准备后，另行执行离线研究：
+python scripts/learning-graph.py public-study
 python scripts/learning-graph.py down
 ```
 
