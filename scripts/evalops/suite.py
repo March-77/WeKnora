@@ -25,12 +25,18 @@ def read(path):
 
 
 def command(argv, cwd=ROOT, log=None, env=None):
-    result = subprocess.run([str(x) for x in argv], cwd=cwd, text=True,
-                            env=env, stdout=subprocess.PIPE if log else None, stderr=subprocess.STDOUT if log else None)
-    if log:
-        Path(log).parent.mkdir(parents=True, exist_ok=True)
-        Path(log).write_text(result.stdout, encoding="utf-8")
-    return result.returncode
+    if not log:
+        return subprocess.run([str(x) for x in argv], cwd=cwd, env=env).returncode
+    Path(log).parent.mkdir(parents=True, exist_ok=True)
+    # Stream raw output to disk: long builds stay observable and Windows locale
+    # decoding cannot discard the check's evidence after the command completes.
+    with Path(log).open("wb") as output:
+        try:
+            return subprocess.run([str(x) for x in argv], cwd=cwd, env=env,
+                                  stdout=output, stderr=subprocess.STDOUT).returncode
+        except OSError as error:
+            output.write(f"could not start command: {error}\n".encode("utf-8"))
+            return 127
 
 
 def config_for(manifest, profile, embedding, generation, paid=False):
@@ -170,12 +176,13 @@ def test_suite(args):
     out = args.output
     out.mkdir(parents=True, exist_ok=True)
     checks = [([sys.executable, "-m", "unittest", "discover", "-s", "scripts/evalops", "-p", "test_*.py"], ROOT, "adapters"),
-              (["go", "test", "-json", "./internal/evalops/...", "./evaldata/wiki-prompt-cache", "./internal/types/...", "./internal/models/modelcall/...", "./internal/models/embedding/...", "./internal/models/chat/...", "./internal/models/rerank/...", "./internal/application/repository/...", "./internal/application/service/...", "./internal/database/...", "./internal/handler/...", "./internal/router/...", "./client/..."], ROOT, "backend"),
+              (["go", "test", "-json", "./internal/evalops/...", "./evaldata/wiki-prompt-cache", "./internal/types/...", "./internal/models/modelcall/...", "./internal/models/embedding/...", "./internal/models/chat/...", "./internal/models/rerank/...", "./internal/application/repository/...", "./internal/application/service/...", "./internal/database/...", "./internal/handler/...", "./internal/router/...", "./internal/container/..."], ROOT, "backend"),
+              (["go", "test", "-json", "./..."], ROOT / "client", "client"),
               (["go", "test", "-json", "./cmd/eval/..."], ROOT / "cli", "cli"),
               (["npm.cmd" if os.name == "nt" else "npm", "run", "test:evalops"], ROOT / "frontend", "frontend")]
-    # Existing optional memory eval tests are opt-in through this variable.
-    # Never inherit that opt-in into the offline regression job.
-    offline_env = {**os.environ, "WEKNORA_MEMORY_EVAL_MODEL": ""}
+    # Never inherit opt-ins for upstream live model tests into this offline job.
+    offline_env = {**os.environ, "WEKNORA_MEMORY_EVAL_MODEL": "",
+                   "DEEPSEEK_API_KEY": "", "ALIYUN_API_KEY": ""}
     results = {name: command(argv, cwd, out / f"{name}.log", env=offline_env) for argv, cwd, name in checks}
     (out / "checks.json").write_bytes(canonical(results))
     return int(any(results.values()))

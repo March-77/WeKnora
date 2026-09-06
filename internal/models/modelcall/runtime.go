@@ -97,10 +97,10 @@ func EvalScopeFromContext(ctx context.Context) EvalScope {
 type cacheObservationKey struct{}
 type CacheObservation struct {
 	ProviderRequests atomic.Int64
-	Hits         atomic.Int64
-	Misses       atomic.Int64
-	BytesRead    atomic.Int64
-	BytesWritten atomic.Int64
+	Hits             atomic.Int64
+	Misses           atomic.Int64
+	BytesRead        atomic.Int64
+	BytesWritten     atomic.Int64
 	// Provider* captures only cache misses actually sent upstream. It remains
 	// zero for a full hit and lets the outer logical-call ledger price the real
 	// provider work instead of every requested text.

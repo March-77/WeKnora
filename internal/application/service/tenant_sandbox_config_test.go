@@ -1456,6 +1456,7 @@ func TestSanitizeSandboxConfigRejectsUnknownType(t *testing.T) {
 // Without an AES key the Value() hook would write these secrets as plaintext,
 // so saving must be refused rather than silently downgrading storage security.
 func TestSanitizeSandboxConfigRefusesSecretsWithoutAESKey(t *testing.T) {
+	t.Setenv("DOCKER_HOST", "unix:///var/run/docker.sock") // config validation needs no daemon
 	t.Setenv("SYSTEM_AES_KEY", "")
 	incoming := &types.TenantSandboxConfig{
 		SandboxType: "e2b",
@@ -1484,6 +1485,7 @@ func TestSandboxesStillLiveErrorSupportsErrorsIs(t *testing.T) {
 }
 
 func TestCreateAcceptsDockerNamedSandboxBackend(t *testing.T) {
+	t.Setenv("DOCKER_HOST", "unix:///var/run/docker.sock")
 	sandbox.ClearDockerBackendEnabledOverride()
 	t.Cleanup(sandbox.ClearDockerBackendEnabledOverride)
 	t.Setenv(sandbox.DockerBackendEnabledEnv, "true")
@@ -1661,6 +1663,7 @@ func TestDeleteWithForceProceedsAndRecordsThePartialSuccess(t *testing.T) {
 }
 
 func TestDeleteMarksBuildingSnapshotsWhenProviderHasNoSnapshotClient(t *testing.T) {
+	t.Setenv("DOCKER_HOST", "unix:///var/run/docker.sock")
 	repo := &fakeConfigRepo{entity: &types.TenantSandboxConfigEntity{
 		ID: "cfg-a", TenantID: 7, Name: "docker", SandboxType: "docker",
 		Config: &types.TenantSandboxConfig{

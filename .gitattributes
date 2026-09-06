@@ -6,6 +6,9 @@
 *.go text eol=lf
 cli/acceptance/testdata/**/*.json text eol=lf
 
+# These bytes are SHA256-locked in the committed smoke benchmark configs.
+benchmarks/evalops-smoke/*.jsonl text eol=lf
+
 # Trellis: append-only developer journals should merge cleanly across
 # parallel sessions/worktrees — each session only appends a new block, so
 # there is nothing to actually conflict on.

@@ -96,10 +96,6 @@ func main() {
 			sig := <-signals
 			logger.Infof(context.Background(), "Received signal: %v, starting server shutdown...", sig)
 
-			// Close listener first to release port immediately,
-			// so the next process can bind during our graceful drain.
-			listener.Close()
-
 			shutdownTimeout := cfg.Server.ShutdownTimeout
 			if shutdownTimeout == 0 {
 				shutdownTimeout = 30 * time.Second
@@ -114,6 +110,9 @@ func main() {
 				server.Close()
 			}()
 
+			// Shutdown closes listeners before draining active connections. Closing
+			// the listener ourselves first makes Serve return net.ErrClosed instead
+			// of http.ErrServerClosed, which would abort resource cleanup below.
 			if err := server.Shutdown(shutdownCtx); err != nil {
 				logger.Errorf(context.Background(), "Server forced to shutdown: %v", err)
 				server.Close()

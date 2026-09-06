@@ -41,21 +41,21 @@ const EvaluationBenchmarkConfigVersion = 1
 
 // EvaluationBenchmarkConfig is the versioned benchmark.yaml contract.
 type EvaluationBenchmarkConfig struct {
-	CorpusScope string `json:"corpus_scope,omitempty" yaml:"corpusScope,omitempty"`
-	EmbeddingCacheNamespace string `json:"embedding_cache_namespace,omitempty" yaml:"embeddingCacheNamespace,omitempty"`
-	Budget *EvaluationBudget `json:"budget,omitempty" yaml:"budget,omitempty"`
-	EmbeddingCacheBypass bool `json:"embedding_cache_bypass,omitempty" yaml:"embeddingCacheBypass,omitempty"`
-	Version       int                            `json:"version" yaml:"version"`
-	Name          string                         `json:"name" yaml:"name"`
-	Dataset       EvaluationDatasetConfig        `json:"dataset" yaml:"dataset"`
-	KnowledgeBase EvaluationKnowledgeBaseConfig  `json:"knowledge_base" yaml:"knowledgeBase"`
-	Retrieval     EvaluationRetrievalConfig      `json:"retrieval" yaml:"retrieval"`
-	Generation    EvaluationGenerationConfig     `json:"generation" yaml:"generation"`
-	Judge         *EvaluationJudgeConfig         `json:"judge,omitempty" yaml:"judge,omitempty"`
-	Metrics       []string                       `json:"metrics" yaml:"metrics"`
-	Thresholds    map[string]EvaluationThreshold `json:"thresholds,omitempty" yaml:"thresholds,omitempty"`
-	Compare       *EvaluationCompareConfig       `json:"compare,omitempty" yaml:"compare,omitempty"`
-	Seed          int64                          `json:"seed,omitempty" yaml:"seed,omitempty"`
+	CorpusScope             string                         `json:"corpus_scope,omitempty" yaml:"corpusScope,omitempty"`
+	EmbeddingCacheNamespace string                         `json:"embedding_cache_namespace,omitempty" yaml:"embeddingCacheNamespace,omitempty"`
+	Budget                  *EvaluationBudget              `json:"budget,omitempty" yaml:"budget,omitempty"`
+	EmbeddingCacheBypass    bool                           `json:"embedding_cache_bypass,omitempty" yaml:"embeddingCacheBypass,omitempty"`
+	Version                 int                            `json:"version" yaml:"version"`
+	Name                    string                         `json:"name" yaml:"name"`
+	Dataset                 EvaluationDatasetConfig        `json:"dataset" yaml:"dataset"`
+	KnowledgeBase           EvaluationKnowledgeBaseConfig  `json:"knowledge_base" yaml:"knowledgeBase"`
+	Retrieval               EvaluationRetrievalConfig      `json:"retrieval" yaml:"retrieval"`
+	Generation              EvaluationGenerationConfig     `json:"generation" yaml:"generation"`
+	Judge                   *EvaluationJudgeConfig         `json:"judge,omitempty" yaml:"judge,omitempty"`
+	Metrics                 []string                       `json:"metrics" yaml:"metrics"`
+	Thresholds              map[string]EvaluationThreshold `json:"thresholds,omitempty" yaml:"thresholds,omitempty"`
+	Compare                 *EvaluationCompareConfig       `json:"compare,omitempty" yaml:"compare,omitempty"`
+	Seed                    int64                          `json:"seed,omitempty" yaml:"seed,omitempty"`
 }
 
 type EvaluationDatasetConfig struct {
@@ -91,13 +91,13 @@ type EvaluationRetrievalConfig struct {
 }
 
 type EvaluationGenerationConfig struct {
-	Prompt string `json:"prompt,omitempty" yaml:"prompt,omitempty"`
-	ContextTemplate string `json:"context_template,omitempty" yaml:"contextTemplate,omitempty"`
-	ModelRef      string  `json:"model_ref" yaml:"modelRef"`
-	Temperature   float64 `json:"temperature" yaml:"temperature"`
-	Seed          int64   `json:"seed,omitempty" yaml:"seed,omitempty"`
-	MaxTokens     int     `json:"max_tokens,omitempty" yaml:"maxTokens,omitempty"`
-	PromptVersion string  `json:"prompt_version,omitempty" yaml:"promptVersion,omitempty"`
+	Prompt          string  `json:"prompt,omitempty" yaml:"prompt,omitempty"`
+	ContextTemplate string  `json:"context_template,omitempty" yaml:"contextTemplate,omitempty"`
+	ModelRef        string  `json:"model_ref" yaml:"modelRef"`
+	Temperature     float64 `json:"temperature" yaml:"temperature"`
+	Seed            int64   `json:"seed,omitempty" yaml:"seed,omitempty"`
+	MaxTokens       int     `json:"max_tokens,omitempty" yaml:"maxTokens,omitempty"`
+	PromptVersion   string  `json:"prompt_version,omitempty" yaml:"promptVersion,omitempty"`
 }
 
 type EvaluationJudgeConfig struct {
@@ -364,7 +364,7 @@ type WikiPromptCacheExperimentCase struct {
 }
 
 type WikiPromptCacheExperimentRequest struct {
-	Budget *EvaluationBudget `json:"budget,omitempty"`
+	Budget        *EvaluationBudget               `json:"budget,omitempty"`
 	ModelID       string                          `json:"model_id"`
 	SystemRules   string                          `json:"system_rules"`
 	SharedContext string                          `json:"shared_context"`
@@ -409,7 +409,7 @@ type WikiPromptCacheVariantSummary struct {
 }
 
 type WikiPromptCacheExperimentReport struct {
-	RunID string `json:"run_id,omitempty"`
+	RunID               string                          `json:"run_id,omitempty"`
 	ModelID             string                          `json:"model_id,omitempty"`
 	InputFingerprint    string                          `json:"input_fingerprint"`
 	PriceVersion        string                          `json:"price_version,omitempty"`
@@ -621,5 +621,5 @@ type EvaluationBudget struct {
 	PerCallCostNanos int64  `json:"per_call_cost_nanos" yaml:"perCallCostNanos"`
 	MaxInputBytes    int64  `json:"max_input_bytes" yaml:"maxInputBytes"`
 	MaxOutputTokens  int64  `json:"max_output_tokens" yaml:"maxOutputTokens"`
-	Currency        string `json:"currency" yaml:"currency"`
+	Currency         string `json:"currency" yaml:"currency"`
 }

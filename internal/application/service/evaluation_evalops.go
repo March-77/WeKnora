@@ -879,6 +879,7 @@ func evaluationGenerationCheckpoint(
 	metrics []*types.EvaluationMetricValue,
 	retrievalOnly ...bool,
 ) (*evaluationGenerationOutput, bool) {
+	retrieval := len(retrievalOnly) > 0 && retrievalOnly[0]
 	deterministic := make(map[string]struct{}, evaluationDeterministicMetricCount)
 	for _, metric := range metrics {
 		if metric != nil && metric.MetricVersion == evaluationMetricVersion {
@@ -886,7 +887,7 @@ func evaluationGenerationCheckpoint(
 		}
 	}
 	for _, required := range evaluationDeterministicMetricNames {
-		if len(retrievalOnly) > 0 && retrievalOnly[0] && (strings.HasPrefix(required, "bleu") || strings.HasPrefix(required, "rouge")) {
+		if retrieval && (strings.HasPrefix(required, "bleu") || strings.HasPrefix(required, "rouge")) {
 			continue
 		}
 		if _, found := deterministic[required]; !found {
@@ -903,9 +904,11 @@ func evaluationGenerationCheckpoint(
 		case types.EvaluationStageJudge:
 			judgeComplete = true
 		case types.EvaluationStageGeneration:
-			var output evaluationGenerationOutput
-			if json.Unmarshal(stage.OutputSnapshot, &output) == nil && output.GeneratedAnswer != "" {
-				checkpoint = &output
+			var output *evaluationGenerationOutput
+			// Retrieval-only cases deliberately have no generated answer. Their
+			// successful stage plus complete metrics is still a durable checkpoint.
+			if json.Unmarshal(stage.OutputSnapshot, &output) == nil && output != nil && (retrieval || output.GeneratedAnswer != "") {
+				checkpoint = output
 			}
 		}
 	}

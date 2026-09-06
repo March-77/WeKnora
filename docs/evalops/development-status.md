@@ -1,4 +1,51 @@
-# 本轮开发交接（2026-09-06）
+# 课题三开发交接（2026-09-06，续轮验证后）
+
+当前结论：Windows/Linux 离线专项、前后端编译、数据库扩展与回退重做、本地推理桩配合真实 Redis worker 的跨进程恢复、无外网完整服务启动/重启/退出均已实际验证。**尚无真实模型/评测证据，不能宣称课题验收或质量门禁通过。** 命令、证据和跳过项见 [续轮验证记录](validation-2026-09-06-phase2.md)；[首轮记录](validation-2026-09-06.md) 保留为历史。
+
+## 本轮 worktree 与验证结果
+
+- 先阅读此前的本文件，再从本地 `codex/rhino-evalops` 最新提交 `4cf4e61ecccf038625d67faa1d0abd2a3f8174c4` 创建新 worktree，保留全部未推送实现。
+- 位置：`C:/Users/Zherui/Desktop/WeKnora-evalops-validation`；分支：`codex/rhino-evalops-validation`。原工作区、原分支和 main 指针不变。
+- 本轮修复和记录保存在该工作分支；没有 fetch、推送、远程 CI、Tag 或发送材料。
+
+| 项目 | 实际结果 |
+|---|---|
+| Python | 12 项微型格式/脚本契约测试通过 |
+| Windows/Linux 专项入口 | `suite.py test` 五组退出码均为 0，`-count=1`；后端顶层 Windows 2880 通过/6 跳过，Linux 2878 通过/8 跳过 |
+| CLI 全模块 | Windows `go test -count=1 ./...`、`go vet ./...`、构建通过；Unix 文件权限测试在 Windows 跳过 |
+| 前端 | Node 22 干净安装、19 项测试、类型检查和生产构建通过；兼容依赖升级后 npm audit 从 9 项变为 0 项已知告警 |
+| 服务端 | 最新修复的 Windows/Linux `cmd/server` 编译与相关包 go vet 通过；Linux 完整服务健康检查、SIGKILL 后重启、正常停止 exit 0 通过 |
+| SQLite | 空库→16、主线 13→16、已有 v4 升级、usage 与重复迁移预算保留、16→13→16 通过 |
+| PostgreSQL | 17.2 非检索模式及 17.9 扩展模式空库→94、主线 91→94、usage/预算保留通过；后者 vector/pg_search/pg_trgm、halfvec 运算和 94→91→94 通过 |
+| SQLite 进程恢复 | 真实迁移的磁盘库；非正常退出后新进程接管同一 run ID，成功案例/checkpoint/预算保留，旧 worker 终态写入拒绝，第三进程复核终态/释放标记通过 |
+| Redis worker 恢复 | RAG、纯检索、配置漂移三个场景通过；真实队列/服务/仓储/账本/KB 删除链，推理与索引使用桩；完成案例/检查点无重复调用，预算延续、旧 owner 拒绝、真实行/文件清理通过 |
+
+## 本轮修复
+
+1. 前端依赖锁与 `@intlify/core-base` 声明不同步导致 `npm ci` 失败。
+2. 专项入口错误地从根模块执行独立 client 模块；补充屏蔽继承的 DeepSeek/Aliyun/Memory 真实模型测试开关及入口测试。
+3. 子进程日志改为实时原始字节写入，避免 Windows 解码失败或长编译期间无日志；缺失可执行文件写日志并计为失败。
+4. CLI 在 Windows 接受根路径的缺陷；补充盘符、UNC、目录穿越拒绝和合法嵌套路径测试。
+5. 对 SHA256 锁定烟测 JSONL 指定 LF，避免 checkout 改变数据字节；没有修改锁内预期哈希。
+6. 前后端能力键测试的 CRLF 解析、SQLite 数据源测试未关闭连接；Go 1.26 gofmt 整理前轮剩余格式。
+7. 新增 PostgreSQL 临时库迁移测试和 SQLite 非正常进程退出/恢复测试。
+8. 修复纯检索空答案 checkpoint 被忽略导致恢复重放、耗尽预算；增加空答案/不完整指标/null 输出和队列恢复回归。
+9. 恢复由仅启动扫描改为启动即扫描并每分钟重扫，单次超时 30 秒，随资源清理取消并等待退出；专项入口覆盖 container 调度测试。
+10. 修复 `cmd/server` 提前关闭 listener 导致正常停止被误报 FATAL、资源清理提前中断。实际停止从 exit 1 变为 exit 0。
+11. 固定 Docker 配置测试端点；shell 测试路径统一斜杠；Python marker 用跨平台假条件，不可读权限测试在 Windows 明确跳过。没有宣称支持原生 npipe 沙箱。
+12. 前端按现有版本范围升级审计命中的兼容依赖；新增 PostgreSQL 扩展/回退与 SQLite 回退重做验证。
+
+## 剩余事项
+
+- **未执行**真实模型/评测、正常质量回归/真实退化阻断、quick/full 数据准备、完整数据集下载、真实缓存 A/B、官方 scorer、远程 CI、分支保护设置。
+- worker 恢复使用两条自写数据和本地桩；完整 app 启停使用空业务库。这两组证据不等于经 HTTP/CLI 发起的真实模型在途请求恢复。checkpoint 提交前崩溃仍可重试并继续占用预算，不承诺供应商 exactly-once。
+- 未验证真实向量库检索与官方 scorer、旧冲突编号桥接；用户没有旧分支数据库，当前环境不需要桥接。回退删除新表数据，不是无损降级。
+- 跳过的真实 API/Memory 评测、POSIX 权限及旧不可 mock 连接测试不算通过。原生 Windows Docker npipe 沙箱未验证；完整服务检查关闭 DuckDB 外部扩展下载，Excel/spatial 导入不在覆盖范围。
+- 下一步需另行允许真实模型/评测，固定模型/价格、核实许可和人工审阅基线，再做真实回归、退化阻断、真实在途请求恢复、full 与缓存实验。报告模板和 submission.yaml 不填模拟结果或未经验证的身份/SHA。
+
+---
+
+# 前轮开发交接历史（2026-09-06，以下“未执行”是验证前状态）
 
 ## Git 与迁移
 

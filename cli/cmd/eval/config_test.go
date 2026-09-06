@@ -148,9 +148,19 @@ func TestLoadBenchmarkBundleRejectsHashMismatchBeforeNetwork(t *testing.T) {
 }
 
 func TestResolveBundlePathRejectsTraversalAndAbsolute(t *testing.T) {
-	for _, path := range []string{"../dataset.jsonl", "/tmp/dataset.jsonl"} {
+	for _, path := range []string{"", "../dataset.jsonl", "/tmp/dataset.jsonl", `\tmp\dataset.jsonl`, `..\dataset.jsonl`, `C:\data\dataset.jsonl`, `C:dataset.jsonl`, `\\server\share\dataset.jsonl`, "dataset.jsonl:stream"} {
 		if _, err := resolveBundlePath(t.TempDir(), path); err == nil {
 			t.Fatalf("path %q was accepted", path)
+		}
+	}
+}
+
+func TestResolveBundlePathAcceptsPortableNestedPaths(t *testing.T) {
+	dir := t.TempDir()
+	for _, path := range []string{"data/dataset.jsonl", `data\dataset.jsonl`} {
+		got, err := resolveBundlePath(dir, path)
+		if err != nil || got != filepath.Join(dir, "data", "dataset.jsonl") {
+			t.Fatalf("path %q: got %q, error %v", path, got, err)
 		}
 	}
 }

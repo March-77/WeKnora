@@ -480,13 +480,8 @@ func BuildContainer(container *dig.Container) *dig.Container {
 	return container
 }
 
-func recoverEvaluationRuns(evaluation interfaces.EvaluationService) {
-	if evaluation == nil {
-		return
-	}
-	if err := evaluation.RecoverRuns(context.Background()); err != nil {
-		logger.Errorf(context.Background(), "[EvalOps] recovery scan failed: %v", err)
-	}
+func recoverEvaluationRuns(evaluation interfaces.EvaluationService, cleaner interfaces.ResourceCleaner) {
+	startEvaluationRecovery(evaluation, cleaner, time.Minute)
 }
 
 func registerModelCallRecorder(recorder interfaces.ModelCallRecorder, cleaner interfaces.ResourceCleaner) {

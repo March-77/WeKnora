@@ -28,6 +28,9 @@ temp/
 logs/
 *.pid
 
+# Disposable databases, binaries, dependency/build logs from local validation.
+/artifacts/validation/
+
 WeKnora
 WeKnora-lite
 cmd/desktop/build/bin/

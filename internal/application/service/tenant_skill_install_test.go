@@ -253,8 +253,8 @@ func TestVerifySkillTreeIssuesOneCommandRegardlessOfScriptCount(t *testing.T) {
 // that report is the data the budget constant is tuned from.
 func TestCacheBudgetGuardKeepsSmallWipesBig(t *testing.T) {
 	dir := t.TempDir()
-	small := filepath.Join(dir, "small")
-	big := filepath.Join(dir, "big")
+	small := filepath.ToSlash(filepath.Join(dir, "small"))
+	big := filepath.ToSlash(filepath.Join(dir, "big"))
 	require.NoError(t, os.MkdirAll(small, 0o755))
 	require.NoError(t, os.MkdirAll(big, 0o755))
 	require.NoError(t, os.WriteFile(

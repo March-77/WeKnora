@@ -1,6 +1,6 @@
 # 课题三开发与复现入口
 
-本轮状态：代码与材料已准备，本地已合并最新 origin/main。用户已确认没有运行过旧评测分支，迁移撞号已按追加方案解决：SQLite 14/15/16，PostgreSQL 92/93/94。尚未运行测试、数据库迁移、评测、模型调用或 CI，不能宣称验收通过。迁移范围见 [迁移审查](migration-review.md)。本页替代旧说明中对 12/13、85/86 的直接升级建议和未经复跑的性能数字。
+本轮状态：新 worktree 已完成 Windows/Linux 离线专项、前后端编译、临时数据库升级/回退重做、带本地推理桩的 Redis worker 跨进程恢复，以及无外网完整服务的启动/重启/退出检查。详见 [续轮验证记录](validation-2026-09-06-phase2.md)、[首轮历史记录](validation-2026-09-06.md) 和 [开发状态](development-status.md)。真实模型、评测和 CI 未执行，不能宣称质量门禁或课题验收通过。迁移编号为 SQLite 14/15/16、PostgreSQL 92/93/94，范围见 [迁移审查](migration-review.md)。
 
 ## 入口和依赖
 
@@ -13,13 +13,15 @@ python -m pip install -r scripts/evalops/requirements.txt
 npm ci --prefix frontend
 ```
 
-独立的测试入口（**本轮未执行**）：
+独立的离线测试入口（本轮 Windows/Linux 最终五组通过，跳过项和所用工具链配置见验证记录）：
 
 ```bash
 python scripts/evalops/suite.py test
 ```
 
-它顺序执行 Python 转换/完整性测试、Go 后端持久化/缓存/指标/handler 测试、CLI 测试和前端 EvalOps 测试，保存每项原始日志与退出码。不隐式发起公开模型请求。
+它顺序执行 Python 转换/完整性测试、Go 后端持久化/缓存/指标/handler/恢复调度测试、独立 client 和 CLI 测试、前端 EvalOps 测试，保存每项原始日志与退出码。不隐式发起公开模型请求。
+
+可选集成检查只接受 loopback 地址：设置 `EVALOPS_TEST_POSTGRES_DSN` 后，数据库测试在独立随机库中验证迁移；另设 `EVALOPS_TEST_POSTGRES_EMBEDDING=true` 覆盖 vector/pg_search/pg_trgm。设置 `EVALOPS_TEST_REDIS_ADDR` 后，worker 测试使用独立 UUID 队列、临时 SQLite 和本地推理桩验证崩溃恢复。应使用本轮专用临时服务，测试不迁移 PostgreSQL 管理库，也不清空 Redis 全库。未设置开关时明确跳过。
 
 ## 数据下载与固定配置
 
@@ -94,7 +96,7 @@ python scripts/evalops/acceptance.py --profile quick \
 
 每个 run 保存 run.json、gate.json、cases.jsonl、junit.xml、summary.md、provenance.json、benchmark.resolved.json 与带 SHA256 的 manifest；全量 case 分页收集，每页 200，不会只归档首屏。补充的 evidence/ 包含 case-details、stage、原文证据 IDs 及预测。suite.json 与 report-zh.md/report-en.md 分别归档中英文，失败 run 也保留。
 
-CLI 等待前先写 run receipt。进程重启后可继续在页面查看同一 run，服务端定期回收过期租约；用 `python scripts/evalops/collect.py --run <id> --output <新目录>` 只读导出终态任务。预算和已完成 checkpoint 都保存在数据库。恢复须验证源数据/模型/价格/配置仍可匹配，不能用重新提交新任务替代恢复实验。
+CLI 等待前先写 run receipt。进程重启后可继续在页面查看同一 run，服务端启动后立即扫描，并每分钟重新扫描过期租约（单次扫描超时 30 秒）；用 `python scripts/evalops/collect.py --run <id> --output <新目录>` 只读导出终态任务。预算和已完成 checkpoint 都保存在数据库，包括无生成答案的纯检索 checkpoint。恢复须验证源数据/模型/价格/配置仍可匹配，不能用重新提交新任务替代恢复实验。已提交 checkpoint 的恢复避免再次调用；调用已发出但 checkpoint 未提交的崩溃窗口仍可能重试，不能承诺供应商请求 exactly-once，已预留预算不会退还。
 
 ## 缓存实测
 
@@ -117,8 +119,8 @@ GitHub 分支保护必须手动把 `EvalOps quick regression` 和适用的 `Eval
 
 ## 后续验证顺序
 
-1. 在隔离环境验证空库与主线旧库升级；迁移编号和本地 merge 已处理。用户确认没有旧评测分支数据库，因此不需要为当前环境执行桥接。
-2. 执行专项测试、前端 type-check 和 build。当前机器 PATH 中 Go 为 1.16.15，不能用于本仓库 1.26 代码的编译验收。
+1. 本轮空库与主线旧库升级已验证；PostgreSQL 检索扩展和迁移回滚仍未验证。用户确认没有旧评测分支数据库，当前环境不需要桥接。
+2. 本轮已使用独立 Go 1.26/Node 22 完成离线专项、前端 type-check/build 与服务端编译。复跑时显式选择匹配工具链，避免 PATH 中原 Go 1.16.15；平台差异见验证记录。
 3. 固定模型/价格、准备 quick 数据和人工批准基线，完成正常回归与真实退化注入，检查退出码、页面定位、JUnit。
 4. 运行中重启 app/worker，核对旧 run ID、成功 case/checkpoint、预算预留、重复账本、临时资源释放与租户隔离。
 5. 执行 full 和缓存 A/B，填写报告；只把实际有证据的数据写入结论。

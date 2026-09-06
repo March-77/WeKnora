@@ -2,6 +2,7 @@ package service
 
 import (
 	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/Tencent/WeKnora/internal/evalops"
@@ -71,6 +72,27 @@ func TestEvaluationGenerationCheckpointRequiresCompleteMetrics(t *testing.T) {
 	}
 	if checkpoint, _ := evaluationGenerationCheckpoint([]*types.EvaluationStage{stage}, arbitrary); checkpoint != nil {
 		t.Fatal("unrelated metric names must not satisfy the generation checkpoint")
+	}
+}
+
+func TestEvaluationRetrievalCheckpointAcceptsEmptyAnswer(t *testing.T) {
+	stage := &types.EvaluationStage{StageName: types.EvaluationStageGeneration, Status: types.EvaluationStageStatusSucceeded,
+		OutputSnapshot: mustEvalJSON(evaluationGenerationOutput{})}
+	var metrics []*types.EvaluationMetricValue
+	for _, name := range evaluationDeterministicMetricNames {
+		if !strings.HasPrefix(name, "bleu") && !strings.HasPrefix(name, "rouge") {
+			metrics = append(metrics, &types.EvaluationMetricValue{MetricName: name, MetricVersion: evaluationMetricVersion})
+		}
+	}
+	if checkpoint, _ := evaluationGenerationCheckpoint([]*types.EvaluationStage{stage}, metrics, true); checkpoint == nil {
+		t.Fatal("a completed retrieval checkpoint must not repeat upstream calls")
+	}
+	if checkpoint, _ := evaluationGenerationCheckpoint([]*types.EvaluationStage{stage}, metrics[:len(metrics)-1], true); checkpoint != nil {
+		t.Fatal("partial retrieval metrics must not make a checkpoint")
+	}
+	stage.OutputSnapshot = []byte("null")
+	if checkpoint, _ := evaluationGenerationCheckpoint([]*types.EvaluationStage{stage}, metrics, true); checkpoint != nil {
+		t.Fatal("missing retrieval output must not make a checkpoint")
 	}
 }
 

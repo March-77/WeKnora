@@ -430,8 +430,11 @@ func validateReferences(cases []sdk.EvaluationInputCase, fixtures []sdk.Evaluati
 }
 
 func resolveBundlePath(baseDir, relative string) (string, error) {
-	if filepath.IsAbs(relative) {
-		return "", errors.New("absolute paths are not portable")
+	// Benchmark bundles are portable across hosts. Windows rooted paths such
+	// as /tmp/file have no drive and IsAbs alone does not reject them there.
+	relative = strings.ReplaceAll(relative, `\`, "/")
+	if !filepath.IsLocal(relative) || strings.Contains(relative, ":") {
+		return "", errors.New("path must be portable and relative to the benchmark directory")
 	}
 	clean := filepath.Clean(relative)
 	if clean == "." || clean == ".." || strings.HasPrefix(clean, ".."+string(filepath.Separator)) {
