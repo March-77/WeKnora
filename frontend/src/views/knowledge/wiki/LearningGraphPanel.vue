@@ -151,7 +151,7 @@
               theme="primary"
               variant="outline"
               :loading="sessionLoading"
-              @click="openLearningSession(selectedSlug)"
+              @click="openLearningSession(selectedState.node_slug)"
             >
               <template #icon><t-icon name="play-circle" /></template>
               {{ t('learningGraph.check.start') }}
