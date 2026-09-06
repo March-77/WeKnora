@@ -11,12 +11,15 @@
     },
     "duretrieval-zh": {
       "status": "unverified",
-      "reason": "Locked dataset card contains no license; no permission inferred."
+      "reason": "Locked dataset card contains no license; no permission inferred.",
+      "operator_use_accepted": true,
+      "independent_license_evidence": "still_unverified"
     },
     "rgb": {
-      "status": "noncommercial_confirmation_pending",
+      "status": "noncommercial_operator_confirmed",
       "spdx": "CC-BY-NC-SA-4.0",
-      "source": "https://github.com/chen700564/RGB/blob/65ec39e40e7dc9abb50e9bf1b4f32be3f6f16615/LICENSE.txt"
+      "source": "https://github.com/chen700564/RGB/blob/65ec39e40e7dc9abb50e9bf1b4f32be3f6f16615/LICENSE.txt",
+      "operator_confirmation": "2026-09-06 user confirms all listed use conditions; this execution is noncommercial research"
     }
   }
 }

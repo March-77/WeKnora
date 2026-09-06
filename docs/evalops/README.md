@@ -1,5 +1,7 @@
 # 课题三开发与复现入口
 
+最新状态：[云端 pilot 真实结果](real-results-2026-09-06-cloud-pilot.md)、[阶段验证与预算](validation-2026-09-06-cloud-pilot.md)。首轮发现缺陷后仅补测4条通过，未形成正式基线；160/640/full及缓存实验未执行。
+
 本轮状态：新 worktree 已完成 Windows/Linux 离线专项、前后端编译、临时数据库升级/回退重做、带本地推理桩的 Redis worker 跨进程恢复，以及无外网完整服务的启动/重启/退出检查。详见 [续轮验证记录](validation-2026-09-06-phase2.md)、[首轮历史记录](validation-2026-09-06.md) 和 [开发状态](development-status.md)。真实模型、评测和 CI 未执行，不能宣称质量门禁或课题验收通过。迁移编号为 SQLite 14/15/16、PostgreSQL 92/93/94，范围见 [迁移审查](migration-review.md)。
 
 ## 入口和依赖
