@@ -2,7 +2,10 @@
   <t-dialog
     v-model:visible="dialogVisible"
     :header="t(session?.quiz ? 'learningGraph.check.quizTitle' : 'learningGraph.check.title')"
+    attach="body"
+    top="5vh"
     width="640px"
+    :dialog-style="{ maxHeight: '90vh', overflowY: 'auto' }"
     :footer="false"
     destroy-on-close
   >
