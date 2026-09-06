@@ -208,7 +208,16 @@ func buildProfileView(
 // Index pages are navigation, not learning objectives. A removed source cannot
 // continue to establish mastery; its evidence remains exportable for audit.
 func learningPage(page *types.WikiPage) bool {
-	return page != nil && page.Slug != "" && page.Status != types.WikiPageStatusArchived && page.PageType != types.WikiPageTypeIndex
+	if page == nil || page.Slug == "" || page.Status == types.WikiPageStatusArchived || page.PageType == types.WikiPageTypeIndex || page.PageType == types.WikiPageTypeSummary {
+		return false
+	}
+	root, _ := page.PageMetadata.Map()
+	if metadata, ok := root["learning"].(map[string]any); ok {
+		if enabled, ok := metadata["enabled"].(bool); ok && !enabled {
+			return false
+		}
+	}
+	return true
 }
 func evidenceSourceCurrent(row *types.LearningEvidence, page *types.WikiPage) bool {
 	if !learningPage(page) {

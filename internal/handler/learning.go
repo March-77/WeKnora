@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/Tencent/WeKnora/internal/application/repository"
 	"github.com/Tencent/WeKnora/internal/application/service/learning"
 	"github.com/Tencent/WeKnora/internal/types"
 	"github.com/Tencent/WeKnora/internal/types/interfaces"
@@ -417,7 +418,7 @@ func (h *LearningHandler) fail(c *gin.Context, err error) {
 		errors.Is(err, learning.ErrUnsupportedEvidence),
 		errors.Is(err, learning.ErrInvalidFeedback):
 		status, message = http.StatusBadRequest, err.Error()
-	case errors.Is(err, learning.ErrLearningObjectNotFound):
+	case errors.Is(err, learning.ErrLearningObjectNotFound), errors.Is(err, repository.ErrWikiPageNotFound):
 		status, message = http.StatusNotFound, "learning object not found"
 	case errors.Is(err, interfaces.ErrLearningEvidenceTombstoned),
 		errors.Is(err, interfaces.ErrLearningGenerationStale),

@@ -500,6 +500,16 @@ func (h *WikiPageHandler) UpdatePage(c *gin.Context) {
 	// their value — the service's UpdatePage semantics are "full intended
 	// state", and sending it a half-empty struct would clear real data.
 	page := *existing
+	if req.PageMetadata != nil {
+		if _, err := req.PageMetadata.Map(); err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "page_metadata must be an object"})
+			return
+		}
+		page.PageMetadata = *req.PageMetadata
+	}
+	if req.SourceRefs != nil {
+		page.SourceRefs = *req.SourceRefs
+	}
 	if req.Title != nil {
 		page.Title = strings.TrimSpace(*req.Title)
 	}

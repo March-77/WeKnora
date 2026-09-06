@@ -39,4 +39,21 @@ python scripts/learning-graph.py live-check
 python scripts/learning-graph.py public-study
 ```
 
-所有路径位于课题四worktree；verify只重建专属临时库，live-check只创建本地一次性身份与教材。原型服务healthy仅是可用性信号，不能替代上述证据。未推送、未打Tag、未跑远端CI、未调用付费模型。
+所有路径位于课题四worktree；verify只重建专属临时库，live-check只创建本地一次性身份与教材。原型服务healthy仅是可用性信号，不能替代上述证据。未推送、未打Tag、未跑远端CI。此前验收未调用模型；下述真实教材补充使用已授权 DeepSeek。
+
+## 本轮真实教材补充（起点4a2cdf0e）
+
+详细来源、时间线、截图限制和每步结果见[Hello 算法记录](../demo/HELLO_ALGO_RUN.md)。上述旧运行计数保留历史含义，不冒充本轮测试结果。
+
+| 项目 | 本轮实际结果 | 证据（前缀 .local/learning-graph/hello-algo/） |
+| --- | --- | --- |
+| 真实上传与生成 | 浏览器空库上传三节，真实解析、DeepSeek生成13页；未用种子 | documents-completed.json、generated-before-authoring.json、01/02文本与PNG |
+| 可核验练习与状态 | 12答案代码核验；浏览器8对4错；数组/链表85%/70%，栈15%/70%，推荐变化 | practice-validation.json、04/07/08文本与PNG |
+| 导出与删除 | 浏览器导出、原数组文档删除、画像清空；最终generation3证据/会话0 | export-complete-before-clear.json、source-delete-after-fix.json、final-export.json |
+| Wiki编辑/失效来源 | 浏览器正文v2→v3；作者HTTP移除引用后贡献失效、旧题404 | 06-wiki-edited.txt、wiki-source-edit.json |
+| 权限撤销 | 真实教材跨租户共享/撤权；viewer不能编辑；撤权后6类请求403 | permissions.json |
+| 在途同步与清空 | 专属PG暂停真实同步读取，先清空再释放，旧generation409且未写回 | sync-race-waiting.json、sync-race-result.json |
+| 异步Wiki队列/截图质量 | 首次清空晚于解析，不标并发通过；部分PNG损坏或裁切，AX/HTTP可核对，完整桌面视觉证据仍缺 | async-timeline.log、race-first-attempt/、10-final-cleared.txt |
+| 整体算法优势 | 未建立；本轮没有新增独立有效性标签或扩大公开评估 | 原公开RESULTS及上述真实教材记录 |
+
+完整 `python scripts/learning-graph.py verify` 的本轮结果待最终运行后补记。

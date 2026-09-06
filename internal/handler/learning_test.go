@@ -1,14 +1,25 @@
 package handler
 
 import (
+	"fmt"
+	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
 
+	"github.com/Tencent/WeKnora/internal/application/repository"
 	"github.com/Tencent/WeKnora/internal/types"
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/require"
 )
+
+func TestLearningDeletedWikiReturnsNotFound(t *testing.T) {
+	response := httptest.NewRecorder()
+	ctx, _ := gin.CreateTestContext(response)
+	(&LearningHandler{}).fail(ctx, fmt.Errorf("load source page: %w", repository.ErrWikiPageNotFound))
+	require.Equal(t, http.StatusNotFound, response.Code)
+	require.NotContains(t, response.Body.String(), "load source")
+}
 
 func learningJSONContext(t *testing.T, body string) *gin.Context {
 	t.Helper()

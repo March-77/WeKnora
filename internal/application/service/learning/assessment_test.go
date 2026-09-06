@@ -138,6 +138,25 @@ func TestLearningIndexIsNotObjective(t *testing.T) {
 	}
 }
 
+func TestLearningSummariesAndAuthorExcludedPagesAreNotObjectives(t *testing.T) {
+	svc, _, ctx := newLearningServiceTestHarness(t)
+	w := svc.wiki.(*fakeLearningWiki)
+	w.pages[0].PageType = types.WikiPageTypeSummary
+	w.pages[1].PageMetadata = jsonValue(map[string]any{"learning": map[string]any{"enabled": false}})
+	view, err := svc.GetProfile(ctx, "kb-1")
+	require.NoError(t, err)
+	require.Len(t, view.States, 1)
+	for _, slug := range []string{"concept/basics", "concept/vector"} {
+		_, err = svc.StartSession(ctx, "kb-1", slug)
+		require.ErrorIs(t, err, ErrLearningObjectNotFound)
+	}
+	recs, err := svc.Recommendations(ctx, "kb-1", 20)
+	require.NoError(t, err)
+	for _, rec := range recs {
+		require.Equal(t, "concept/rerank", rec.NodeSlug)
+	}
+}
+
 type pagedLearningMemory struct {
 	fakeLearningMemory
 	contexts []uint64
