@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Download only three authorized Hello Algo sections at an immutable revision."""
 import ast
+import argparse
 import hashlib
 import json
 from pathlib import Path
@@ -17,6 +18,15 @@ SECTIONS = [('chapter_array_and_linkedlist', 'array'),
             ('chapter_stack_and_queue', 'stack')]
 
 def main():
+    global OUT
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--output', type=Path, required=True, help='New directory in this worktree; existing evidence is never overwritten')
+    args = parser.parse_args()
+    OUT = args.output.resolve()
+    if not OUT.is_relative_to(ROOT):
+        parser.error('Output must stay inside this worktree')
+    if (OUT / 'manifest.json').exists():
+        parser.error('Existing manifest: reuse the fixed inputs or choose a new output directory')
     OUT.mkdir(parents=True, exist_ok=True)
     manifest = {'revision': REV, 'downloaded_at': datetime.now(timezone.utc).isoformat(),
                 'author': '陈振宇 (krahets) 与 Hello 算法贡献者',

@@ -21,6 +21,7 @@ def load(name,path):
 
 def main():
     p=load('practice','learning-graph-hello-practice.py');lg=load('lg','learning-graph.py')
+    config=p.configure()
     command=[str(x) for x in lg.compose('exec','-T','postgres','psql','-U','learning_graph','-d','weknora_learning_graph','-v','ON_ERROR_STOP=1')]
     process=subprocess.Popen(command,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,bufsize=1)
     started=datetime.now(timezone.utc).isoformat()
@@ -31,9 +32,9 @@ def main():
             lines.append(line)
             if 'LG_LOCK_READY' in line:break
         else:raise RuntimeError('Failed to acquire controlled read gate')
-        auth=json.loads((p.OUT/'private-auth.json').read_text())
+        auth=config.identity
         def sync():
-            req=urllib.request.Request(f'http://127.0.0.1:18084/api/v1/knowledgebase/{p.KB}/learning/sync',method='POST',data=b'{}',headers={'Content-Type':'application/json','Authorization':'Bearer '+auth['token']})
+            req=urllib.request.Request(f'{config.api}knowledgebase/{p.KB}/learning/sync',method='POST',data=b'{}',headers={'Content-Type':'application/json','Authorization':'Bearer '+auth['token']})
             try:
                 with urllib.request.urlopen(req,timeout=180) as r:return {'status':r.status,'body':json.load(r)}
             except urllib.error.HTTPError as e:return {'status':e.code,'body':json.load(e)}

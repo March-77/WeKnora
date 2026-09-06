@@ -8,6 +8,7 @@ import secrets
 import hashlib
 import shutil
 import subprocess
+import time
 from datetime import datetime, timezone
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -37,6 +38,7 @@ def compose(*args):
             '--env-file', ENV, '-f', ROOT / 'docker' / 'compose.learning-graph.yaml', *args]
 
 def verify():
+    started_clock = time.monotonic()
     # Go/CGO and the test DSN are owned by the dedicated verification container.
     stamp = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')
     out = LOCAL / 'verification' / stamp
@@ -67,6 +69,12 @@ def verify():
         record['status'] = 'failed'
         raise
     finally:
+        record['finished_at'] = datetime.now(timezone.utc).isoformat()
+        record['duration_seconds'] = round(time.monotonic() - started_clock, 3)
+        record['end_commit'] = subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()
+        record['end_dirty'] = bool(subprocess.check_output(['git','status','--porcelain'],cwd=ROOT,text=True).strip())
+        if record['end_commit'] != record['commit']:
+            record['status'] = 'failed_version_changed_during_verification'
         (out / 'status.json').write_text(json.dumps(record, indent=2) + '\n')
         run(compose('--profile', 'verification', 'rm', '-sf', 'postgres-test'))
         print(f'Verification artifacts: {out}')

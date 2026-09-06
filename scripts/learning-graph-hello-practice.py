@@ -9,20 +9,28 @@ import json
 from pathlib import Path
 import urllib.request
 import urllib.error
+from learning_graph_hello_config import arguments
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / '.local/learning-graph/hello-algo'
-KB = 'fc326c0e-99f1-4708-b6f3-e28663efc179'
+OUT = None
+KB = None
+CONFIG = None
+
+def configure(extra=None):
+    global CONFIG, OUT, KB
+    CONFIG = arguments(__doc__, extra)
+    OUT, KB = CONFIG.output, CONFIG.kb
+    return CONFIG
 
 def request(path, method='GET', data=None):
-    auth = json.loads((OUT/'private-auth.json').read_text())
-    req = urllib.request.Request('http://127.0.0.1:18084/api/v1/'+path, method=method,
+    auth = CONFIG.identity
+    req = urllib.request.Request(CONFIG.api+path, method=method,
         headers={'Content-Type':'application/json','Authorization':'Bearer '+auth['token']},
         data=json.dumps(data,ensure_ascii=False).encode() if data is not None else None)
     with urllib.request.urlopen(req,timeout=30) as response: return json.load(response)
 
 def instruments():
-    array_code = (OUT/'raw/codes/python/chapter_array_and_linkedlist/array.py').read_text(encoding='utf8')
+    array_code = (CONFIG.inputs/'raw/codes/python/chapter_array_and_linkedlist/array.py').read_text(encoding='utf8')
     ns = {}; exec(compile(array_code,'publisher-array.py','exec'),ns)
     nums=[1,3,2,5,4]; assert nums[2]==2
     ns['insert'](nums,9,1); assert nums==[1,9,3,2,5]
@@ -35,7 +43,7 @@ def instruments():
     # the publisher's whole utilities tree (outside the authorized three sections).
     class ListNode:
         def __init__(self,val): self.val=val; self.next=None
-    code=(OUT/'raw/codes/python/chapter_array_and_linkedlist/linked_list.py').read_text(encoding='utf8')
+    code=(CONFIG.inputs/'raw/codes/python/chapter_array_and_linkedlist/linked_list.py').read_text(encoding='utf8')
     nodes=ast.parse(code); funcs=[n for n in nodes.body if isinstance(n,ast.FunctionDef)]
     linked={'ListNode':ListNode};exec(compile(ast.Module(body=funcs,type_ignores=[]),'publisher-linked.py','exec'),linked)
     h=ListNode(1);h.next=ListNode(3);h.next.next=ListNode(2)
@@ -61,15 +69,18 @@ def instruments():
     }
 
 def main():
+    configure()
     quizzes=instruments()
     pages=request(f'knowledgebase/{KB}/wiki/pages?page_size=100')['pages']
     (OUT/'generated-before-authoring.json').write_text(json.dumps(pages,ensure_ascii=False,indent=2),encoding='utf8')
     report={'classification':'formative process test; code-verified answers; not independent efficacy labels','assertions_passed':12,'pages':[]}
     for slug, questions in quizzes.items():
+        original_slug = slug
+        slug = {'concept/array':CONFIG.array_slug,'entity/linked-list':CONFIG.linked_slug,'concept/stack':CONFIG.stack_slug}[slug]
         matches=[p for p in pages if p['slug']==slug]; assert len(matches)==1,slug
         page=matches[0]; assert page['source_refs'],slug
         # Resolve the actual uploaded source rather than accepting an arbitrary ref.
-        section={'concept/array':'array.md','entity/linked-list':'linked_list.md','concept/stack':'stack.md'}[slug]
+        section={'concept/array':'array.md','entity/linked-list':'linked_list.md','concept/stack':'stack.md'}[original_slug]
         docs=request(f'knowledge-bases/{KB}/knowledge')['data']
         if isinstance(docs,dict): docs=docs.get('data',docs.get('items',[]))
         doc=next(d for d in docs if d['file_name']==section)
