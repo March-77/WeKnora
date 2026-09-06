@@ -15,3 +15,7 @@ cli/acceptance/testdata/**/*.json text eol=lf
 # picking either side (task state lives in task.json, not index.md). See
 # .trellis/spec/cli/backend/directory-structure.md for details.
 .trellis/workspace/*/journal-*.md merge=union
+
+# Preserve the exact publisher and prepared-input bytes recorded in manifests.
+demo/textbook/** -text
+demo/evidence/** -text
