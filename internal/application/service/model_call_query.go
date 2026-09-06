@@ -171,6 +171,10 @@ func (s *modelCallQueryService) Summary(
 			aggregates[key] = agg
 		}
 		agg.summary.Calls++
+		agg.summary.ProviderRequests += row.ProviderRequests
+		if row.CostStatus != "priced_reported" && row.CostStatus != "priced_estimated" {
+			agg.summary.UnpricedCalls++
+		}
 		if row.Outcome != "success" {
 			agg.summary.Errors++
 		}

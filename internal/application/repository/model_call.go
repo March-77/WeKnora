@@ -63,7 +63,7 @@ func (r *modelCallRepository) ListForSummary(
 	}
 	var rows []*types.ModelCallLedger
 	err := applyModelCallFilter(r.db.WithContext(ctx), tenantID, filter).
-		Select("model_id", "model_name", "purpose", "call_type", "currency", "outcome",
+		Select("model_id", "model_name", "purpose", "call_type", "currency", "outcome", "cost_status", "provider_requests",
 			"provider_cache_status", "app_cache_hits", "app_cache_misses",
 			"prompt_tokens", "completion_tokens", "total_tokens",
 			"estimated_cost_nanos", "duration_ms", "created_at").

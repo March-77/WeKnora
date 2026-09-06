@@ -2,6 +2,8 @@ package service
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -14,6 +16,7 @@ import (
 	"time"
 
 	"github.com/Tencent/WeKnora/internal/evalops"
+	"github.com/Tencent/WeKnora/internal/infrastructure/chunker"
 	"github.com/Tencent/WeKnora/internal/logger"
 	"github.com/Tencent/WeKnora/internal/models/chat"
 	"github.com/Tencent/WeKnora/internal/models/modelcall"
@@ -24,12 +27,12 @@ import (
 
 const (
 	evaluationMaxCases      = 10_000
-	evaluationMaxFixtures   = 10_000
-	evaluationMaxInputBytes = 64 << 20
+	evaluationMaxFixtures   = 150_000
+	evaluationMaxInputBytes = 256 << 20
 	evaluationRunLease      = 15 * time.Minute
 	evaluationHeartbeat     = 30 * time.Second
 	evaluationResourceLease = 6 * time.Hour
-	evaluationMetricVersion = "weknora.evalops.v1"
+	evaluationMetricVersion = "weknora.evalops.v2"
 )
 
 type evaluationInputBundle struct {
@@ -41,6 +44,15 @@ func (e *EvaluationService) CreateRun(ctx context.Context, request *types.Evalua
 		return nil, errors.New("evaluation request is required")
 	}
 	request.Config.ApplyDefaults()
+	if err := request.Config.Budget.Validate(); err != nil {
+		return nil, err
+	}
+	if request.Config.Generation.Prompt == "" {
+		request.Config.Generation.Prompt = e.config.Conversation.Summary.Prompt
+	}
+	if request.Config.Generation.ContextTemplate == "" {
+		request.Config.Generation.ContextTemplate = e.config.Conversation.Summary.ContextTemplate
+	}
 	if err := request.Config.Validate(); err != nil {
 		return nil, err
 	}
@@ -64,11 +76,25 @@ func (e *EvaluationService) CreateRun(ctx context.Context, request *types.Evalua
 	if err != nil {
 		return nil, err
 	}
+	for _, raw := range models {
+		if m, ok := raw.(map[string]any); ok && m["source"] != types.ModelSourceLocal && !request.Config.Budget.AllowPaid {
+			return nil, errors.New("remote evaluation models require budget.allowPaid=true, including remote free endpoints")
+		}
+	}
 	modelSnapshot, _ := evalops.CanonicalSnapshot(models)
 	priceSnapshot, _ := evalops.CanonicalSnapshot(evaluationPriceSnapshot(tenantID, models))
 	codeCommit, imageDigest := evaluationBuildProvenance()
+	acceptedInput, err := json.Marshal(struct {
+		Cases    []types.EvaluationDatasetCase `json:"cases"`
+		Fixtures []types.EvaluationFixture     `json:"fixtures"`
+	}{request.DatasetCases, request.Fixtures})
+	if err != nil {
+		return nil, err
+	}
+	acceptedHash := sha256.Sum256(acceptedInput)
 	environmentSnapshot, _ := json.Marshal(map[string]any{
-		"go_version": runtime.Version(), "go_os": runtime.GOOS, "go_arch": runtime.GOARCH,
+		"accepted_input_sha256": hex.EncodeToString(acceptedHash[:]),
+		"go_version":            runtime.Version(), "go_os": runtime.GOOS, "go_arch": runtime.GOARCH,
 		"code_commit": codeCommit, "image_digest": imageDigest,
 	})
 	now := time.Now().UTC()
@@ -217,6 +243,9 @@ func firstNonEmpty(values ...string) string {
 }
 
 func (e *EvaluationService) resolveEvaluationModels(ctx context.Context, config types.EvaluationBenchmarkConfig) (map[string]any, error) {
+	if !config.Retrieval.Rerank {
+		config.Retrieval.RerankModelRef = ""
+	}
 	models, err := e.modelService.ListModels(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("list evaluation models: %w", err)
@@ -262,7 +291,7 @@ func (e *EvaluationService) resolveEvaluationModels(ctx context.Context, config 
 		if model == nil {
 			return nil
 		}
-		return map[string]any{"id": model.ID, "name": model.Name, "display_name": model.DisplayName, "type": model.Type, "source": model.Source, "provider": model.Parameters.Provider}
+		return map[string]any{"config_identity": modelcall.ConfigIdentity{Provider: model.Parameters.Provider, BaseURL: model.Parameters.BaseURL, Model: model.Name, Dimensions: model.Parameters.EmbeddingParameters.Dimension, TruncateTokens: model.Parameters.EmbeddingParameters.TruncatePromptTokens}.Fingerprint(), "id": model.ID, "name": model.Name, "display_name": model.DisplayName, "type": model.Type, "source": model.Source, "provider": model.Parameters.Provider}
 	}
 	return map[string]any{"embedding": compact(embedding), "generation": compact(generation), "rerank": compact(rerank), "judge": compact(judge)}, nil
 }
@@ -272,7 +301,9 @@ func (e *EvaluationService) enqueueEvaluationRun(run *types.EvaluationRun) error
 	if err != nil {
 		return err
 	}
-	_, err = e.taskEnqueuer.Enqueue(asynq.NewTask(types.TypeEvaluationRun, payload), asynq.Queue(types.QueueEvaluation), asynq.MaxRetry(5), asynq.TaskID("evalops:"+run.ID))
+	// Deduplicate each recovery generation, without an archived old task ID
+	// permanently blocking a durable run whose lease has expired.
+	_, err = e.taskEnqueuer.Enqueue(asynq.NewTask(types.TypeEvaluationRun, payload), asynq.Queue(types.QueueEvaluation), asynq.MaxRetry(5), asynq.Timeout(24*time.Hour), asynq.TaskID(fmt.Sprintf("evalops:%s:%d", run.ID, run.Attempt)))
 	if errors.Is(err, asynq.ErrTaskIDConflict) {
 		return nil
 	}
@@ -379,10 +410,14 @@ func (e *EvaluationService) ProcessEvaluationRun(ctx context.Context, task *asyn
 		return err
 	}
 	if err := e.executeEvaluationRun(ctx, payload.TenantID, payload.RunID, owner); err != nil {
+		if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
+			return err
+		}
 		completed := time.Now().UTC()
 		_, transitionErr := e.evaluationRepository.TransitionRunStatus(ctx, payload.TenantID, payload.RunID, types.EvaluationRunStatusUpdate{
-			ExpectedStatuses: []types.EvaluationRunStatus{types.EvaluationRunStatusPreparing, types.EvaluationRunStatusRunning, types.EvaluationRunStatusCancelling},
-			Status:           types.EvaluationRunStatusFailed, ErrorCode: "EVALUATION_FAILED", ErrorMessage: truncateEvalError(err), CompletedAt: &completed,
+			ExpectedLeaseOwner: owner,
+			ExpectedStatuses:   []types.EvaluationRunStatus{types.EvaluationRunStatusPreparing, types.EvaluationRunStatusRunning, types.EvaluationRunStatusCancelling},
+			Status:             types.EvaluationRunStatusFailed, ErrorCode: "EVALUATION_FAILED", ErrorMessage: truncateEvalError(err), CompletedAt: &completed,
 		})
 		if transitionErr != nil {
 			return fmt.Errorf("evaluation failed: %v; persist failure: %w", err, transitionErr)
@@ -401,6 +436,24 @@ func truncateEvalError(err error) string {
 }
 
 func (e *EvaluationService) executeEvaluationRun(ctx context.Context, tenantID uint64, runID, owner string) error {
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	go func() {
+		ticker := time.NewTicker(evaluationHeartbeat)
+		defer ticker.Stop()
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case now := <-ticker.C:
+				ok, err := e.evaluationRepository.RenewRunLease(ctx, tenantID, runID, owner, now, now.Add(evaluationRunLease))
+				if err != nil || !ok {
+					cancel()
+					return
+				}
+			}
+		}
+	}()
 	run, err := e.evaluationRepository.GetRun(ctx, tenantID, runID)
 	if err != nil {
 		return err
@@ -413,16 +466,35 @@ func (e *EvaluationService) executeEvaluationRun(ctx context.Context, tenantID u
 	if err := json.Unmarshal(run.InputBundle, &bundle); err != nil {
 		return fmt.Errorf("decode fixture snapshot: %w", err)
 	}
+	currentModels, err := e.resolveEvaluationModels(ctx, config)
+	if err != nil {
+		return err
+	}
+	currentSnapshot, err := evalops.CanonicalSnapshot(currentModels)
+	if err != nil || !evaluationSnapshotsEqual(currentSnapshot, run.ModelSnapshot) {
+		return errors.New("evaluation model configuration changed after submission; create a new run")
+	}
+	ctx, err = e.withEvaluationBudget(ctx, run, config)
+	if err != nil {
+		return err
+	}
 	models, err := e.resolveEvaluationModelEntities(ctx, config)
 	if err != nil {
 		return err
 	}
-	fixtureIndex := make(map[string]int, len(bundle.Fixtures))
-	passages := make([]string, len(bundle.Fixtures))
+	fixtureIndex := evaluationFixtureIndex{byID: map[string]int{}, byChunk: map[int]int{}}
+	passages := []string{}
 	for i, fixture := range bundle.Fixtures {
-		fixtureIndex[fixture.ID] = i
-		passages[i] = fixture.Content
+		fixtureIndex.byID[fixture.ID] = i
+		parts := chunker.Split(fixture.Content, chunker.SplitterConfig{ChunkSize: config.KnowledgeBase.Chunking.Size, ChunkOverlap: config.KnowledgeBase.Chunking.Overlap, Separators: config.KnowledgeBase.Chunking.Separators, Strategy: config.KnowledgeBase.Chunking.Strategy})
+		for _, part := range parts {
+			if strings.TrimSpace(part.Content) != "" {
+				fixtureIndex.byChunk[len(passages)] = i
+				passages = append(passages, part.Content)
+			}
+		}
 	}
+
 	// A worker that takes over an expired run lease must retire the previous
 	// worker's temporary KB before storing a new resource id. Otherwise the
 	// SetTemporaryResourceLease update would make the old KB unreachable to the
@@ -440,7 +512,8 @@ func (e *EvaluationService) executeEvaluationRun(ctx context.Context, tenantID u
 		}
 	}
 	kb, err := e.knowledgeBaseService.CreateKnowledgeBase(ctx, &types.KnowledgeBase{
-		Name: "evalops-" + runID, Description: "temporary EvalOps fixture corpus", IsTemporary: true,
+		IndexingStrategy: types.IndexingStrategy{VectorEnabled: true, KeywordEnabled: config.Retrieval.Keyword},
+		Name:             "evalops-" + runID, Description: "temporary EvalOps fixture corpus", IsTemporary: true,
 		EmbeddingModelID: models.embedding.ID, SummaryModelID: models.generation.ID,
 		ChunkingConfig: types.ChunkingConfig{ChunkSize: config.KnowledgeBase.Chunking.Size, ChunkOverlap: config.KnowledgeBase.Chunking.Overlap, Separators: config.KnowledgeBase.Chunking.Separators, Strategy: config.KnowledgeBase.Chunking.Strategy},
 	})
@@ -457,17 +530,28 @@ func (e *EvaluationService) executeEvaluationRun(ctx context.Context, tenantID u
 			_ = e.knowledgeService.DeleteKnowledge(cleanupCtx, knowledgeID)
 		}
 		if err := e.knowledgeBaseService.DeleteKnowledgeBase(cleanupCtx, kb.ID); err == nil {
-			_ = e.evaluationRepository.MarkTemporaryResourceReleased(cleanupCtx, tenantID, runID, time.Now().UTC())
+			current, readErr := e.evaluationRepository.GetRun(cleanupCtx, tenantID, runID)
+			if readErr == nil && current.TemporaryKnowledgeBaseID == kb.ID {
+				_ = e.evaluationRepository.MarkTemporaryResourceReleased(cleanupCtx, tenantID, runID, time.Now().UTC())
+			}
 		}
 	}()
 	if err := e.evaluationRepository.SetTemporaryResourceLease(ctx, tenantID, runID, kb.ID, time.Now().UTC().Add(evaluationResourceLease)); err != nil {
 		return err
 	}
-	knowledge, err := e.knowledgeService.CreateKnowledgeFromPassageSync(ctx, kb.ID, passages, "evalops")
-	if err != nil {
-		return fmt.Errorf("index temporary evaluation corpus: %w", err)
+	if config.CorpusScope != "case" {
+		knowledge, err := e.knowledgeService.CreateKnowledgeFromPassageSync(ctx, kb.ID, passages, "evalops")
+		if err != nil {
+			return fmt.Errorf("index temporary evaluation corpus: %w", err)
+		}
+		knowledgeID = knowledge.ID
+		if err := modelcall.EvidenceError(ctx); err != nil {
+			return fmt.Errorf("index ledger persistence failed: %w", err)
+		}
+		if knowledge.EnableStatus != "enabled" {
+			return fmt.Errorf("evaluation corpus indexing failed: %s", knowledge.ErrorMessage)
+		}
 	}
-	knowledgeID = knowledge.ID
 	cases, err := e.evaluationRepository.ListCases(ctx, tenantID, runID)
 	if err != nil {
 		return err
@@ -494,24 +578,69 @@ func (e *EvaluationService) executeEvaluationRun(ctx context.Context, tenantID u
 		if err != nil {
 			return err
 		}
+		caseIndex := fixtureIndex
+		if config.CorpusScope == "case" {
+			var input struct {
+				ContextIDs []string `json:"context_ids"`
+			}
+			if err := json.Unmarshal(item.InputSnapshot, &input); err != nil {
+				return err
+			}
+			if len(input.ContextIDs) == 0 {
+				return errors.New("case corpus requires context_ids")
+			}
+			caseIndex = evaluationFixtureIndex{byID: fixtureIndex.byID, byChunk: map[int]int{}}
+			casePassages := []string{}
+			for _, id := range input.ContextIDs {
+				ordinal, ok := fixtureIndex.byID[id]
+				if !ok {
+					return fmt.Errorf("unknown case context %s", id)
+				}
+				parts := chunker.Split(bundle.Fixtures[ordinal].Content, chunker.SplitterConfig{ChunkSize: config.KnowledgeBase.Chunking.Size, ChunkOverlap: config.KnowledgeBase.Chunking.Overlap, Separators: config.KnowledgeBase.Chunking.Separators, Strategy: config.KnowledgeBase.Chunking.Strategy})
+				for _, part := range parts {
+					if strings.TrimSpace(part.Content) != "" {
+						caseIndex.byChunk[len(casePassages)] = ordinal
+						casePassages = append(casePassages, part.Content)
+					}
+				}
+			}
+			knowledge, err := e.knowledgeService.CreateKnowledgeFromPassageSync(ctx, kb.ID, casePassages, "evalops")
+			if err != nil {
+				return err
+			}
+			knowledgeID = knowledge.ID
+			if knowledge.EnableStatus != "enabled" {
+				return fmt.Errorf("case corpus indexing failed: %s", knowledge.ErrorMessage)
+			}
+		}
 		caseCtx, stopHeartbeat := context.WithCancel(ctx)
 		heartbeatErrors := make(chan error, 1)
 		go e.heartbeatEvaluationCase(caseCtx, stopHeartbeat, tenantID, runID, item.ID, owner, heartbeatErrors)
-		caseErr := e.executeEvaluationCase(caseCtx, run, item, kb.ID, fixtureIndex, models)
+		caseErr := e.executeEvaluationCase(caseCtx, run, item, kb.ID, caseIndex, models)
 		stopHeartbeat()
+		if config.CorpusScope == "case" && knowledgeID != "" {
+			if err := e.knowledgeService.DeleteKnowledge(ctx, knowledgeID); err != nil {
+				return err
+			}
+			knowledgeID = ""
+		}
+		if evidenceErr := modelcall.EvidenceError(caseCtx); evidenceErr != nil {
+			return fmt.Errorf("evaluation ledger persistence failed: %w", evidenceErr)
+		}
 		select {
 		case heartbeatErr := <-heartbeatErrors:
-			if caseErr == nil {
-				caseErr = heartbeatErr
-			}
+			return fmt.Errorf("case heartbeat: %v: %w", heartbeatErr, context.Canceled)
 		default:
 		}
 		if caseErr != nil {
 			completed := time.Now().UTC()
-			_, _ = e.evaluationRepository.TransitionCaseStatus(ctx, tenantID, runID, item.ID, types.EvaluationCaseStatusUpdate{ExpectedStatuses: []types.EvaluationCaseStatus{types.EvaluationCaseStatusRunning}, Status: types.EvaluationCaseStatusFailed, Classification: "technical_failure", ErrorCode: "CASE_FAILED", ErrorMessage: truncateEvalError(caseErr), CompletedAt: &completed})
+			_, err = e.evaluationRepository.TransitionCaseStatus(ctx, tenantID, runID, item.ID, types.EvaluationCaseStatusUpdate{ExpectedLeaseOwner: owner, ExpectedStatuses: []types.EvaluationCaseStatus{types.EvaluationCaseStatusRunning}, Status: types.EvaluationCaseStatusFailed, Classification: "technical_failure", ErrorCode: "CASE_FAILED", ErrorMessage: truncateEvalError(caseErr), CompletedAt: &completed})
+			if err != nil {
+				return err
+			}
 		} else {
 			completed := time.Now().UTC()
-			_, err = e.evaluationRepository.TransitionCaseStatus(ctx, tenantID, runID, item.ID, types.EvaluationCaseStatusUpdate{ExpectedStatuses: []types.EvaluationCaseStatus{types.EvaluationCaseStatusRunning}, Status: types.EvaluationCaseStatusSucceeded, Classification: "evaluated", GeneratedAnswer: item.GeneratedAnswer, LastSuccessfulStage: item.LastSuccessfulStage, CompletedAt: &completed})
+			_, err = e.evaluationRepository.TransitionCaseStatus(ctx, tenantID, runID, item.ID, types.EvaluationCaseStatusUpdate{ExpectedLeaseOwner: owner, ExpectedStatuses: []types.EvaluationCaseStatus{types.EvaluationCaseStatusRunning}, Status: types.EvaluationCaseStatusSucceeded, Classification: "evaluated", GeneratedAnswer: item.GeneratedAnswer, LastSuccessfulStage: item.LastSuccessfulStage, CompletedAt: &completed})
 			if err != nil {
 				return err
 			}
@@ -521,11 +650,14 @@ func (e *EvaluationService) executeEvaluationRun(ctx context.Context, tenantID u
 		}
 		_, _ = e.evaluationRepository.RenewRunLease(ctx, tenantID, runID, owner, time.Now().UTC(), time.Now().UTC().Add(evaluationRunLease))
 	}
+	if err := ctx.Err(); err != nil {
+		return err
+	}
 	if err := e.aggregateEvaluationRun(ctx, tenantID, runID, config); err != nil {
 		return err
 	}
 	completed := time.Now().UTC()
-	_, err = e.evaluationRepository.TransitionRunStatus(ctx, tenantID, runID, types.EvaluationRunStatusUpdate{ExpectedStatuses: []types.EvaluationRunStatus{types.EvaluationRunStatusRunning}, Status: types.EvaluationRunStatusSucceeded, CompletedAt: &completed})
+	_, err = e.evaluationRepository.TransitionRunStatus(ctx, tenantID, runID, types.EvaluationRunStatusUpdate{ExpectedLeaseOwner: owner, ExpectedStatuses: []types.EvaluationRunStatus{types.EvaluationRunStatusRunning}, Status: types.EvaluationRunStatusSucceeded, CompletedAt: &completed})
 	return err
 }
 
@@ -568,6 +700,9 @@ func (e *EvaluationService) heartbeatEvaluationCase(
 type evaluationResolvedModels struct{ embedding, generation, rerank, judge *types.Model }
 
 func (e *EvaluationService) resolveEvaluationModelEntities(ctx context.Context, config types.EvaluationBenchmarkConfig) (evaluationResolvedModels, error) {
+	if !config.Retrieval.Rerank {
+		config.Retrieval.RerankModelRef = ""
+	}
 	models, err := e.modelService.ListModels(ctx)
 	if err != nil {
 		return evaluationResolvedModels{}, err
@@ -612,7 +747,7 @@ func (e *EvaluationService) resolveEvaluationModelEntities(ctx context.Context, 
 	return result, err
 }
 
-func (e *EvaluationService) executeEvaluationCase(ctx context.Context, run *types.EvaluationRun, item *types.EvaluationCase, kbID string, fixtureIndex map[string]int, models evaluationResolvedModels) error {
+func (e *EvaluationService) executeEvaluationCase(ctx context.Context, run *types.EvaluationRun, item *types.EvaluationCase, kbID string, fixtureIndex evaluationFixtureIndex, models evaluationResolvedModels) error {
 	var config types.EvaluationBenchmarkConfig
 	if err := json.Unmarshal(run.ConfigSnapshot, &config); err != nil {
 		return err
@@ -625,7 +760,11 @@ func (e *EvaluationService) executeEvaluationCase(ctx context.Context, run *type
 	if err != nil {
 		return err
 	}
-	if checkpoint, judgeComplete := evaluationGenerationCheckpoint(stages, metrics); checkpoint != nil {
+	var inputMetadata struct {
+		Task string `json:"task"`
+	}
+	_ = json.Unmarshal(item.InputSnapshot, &inputMetadata)
+	if checkpoint, judgeComplete := evaluationGenerationCheckpoint(stages, metrics, inputMetadata.Task == "retrieval"); checkpoint != nil {
 		managed := &types.ChatManage{PipelineState: types.PipelineState{
 			ChatResponse: &types.ChatResponse{Content: checkpoint.GeneratedAnswer},
 			MergeResult:  checkpoint.MergeResult,
@@ -649,8 +788,8 @@ func (e *EvaluationService) executeEvaluationCase(ctx context.Context, run *type
 		VectorThreshold: config.Retrieval.VectorThreshold, KeywordThreshold: config.Retrieval.KeywordThreshold, EmbeddingTopK: config.Retrieval.TopK,
 		RerankModelID: modelID(models.rerank), RerankTopK: config.Retrieval.RerankTopK, RerankThreshold: config.Retrieval.RerankThreshold,
 		ChatModelID: models.generation.ID, MaxRounds: e.config.Conversation.MaxRounds,
-		SummaryConfig:    types.SummaryConfig{Prompt: e.config.Conversation.Summary.Prompt, ContextTemplate: e.config.Conversation.Summary.ContextTemplate, NoMatchPrefix: e.config.Conversation.Summary.NoMatchPrefix, Temperature: config.Generation.Temperature, Seed: int(config.Generation.Seed), MaxTokens: config.Generation.MaxTokens, MaxCompletionTokens: config.Generation.MaxTokens},
-		FallbackResponse: e.config.Conversation.FallbackResponse, RewritePromptSystem: e.config.Conversation.RewritePromptSystem, RewritePromptUser: e.config.Conversation.RewritePromptUser,
+		SummaryConfig:    types.SummaryConfig{Prompt: config.Generation.Prompt, ContextTemplate: config.Generation.ContextTemplate, NoMatchPrefix: e.config.Conversation.Summary.NoMatchPrefix, Temperature: config.Generation.Temperature, Seed: int(config.Generation.Seed), MaxTokens: config.Generation.MaxTokens, MaxCompletionTokens: config.Generation.MaxTokens},
+		FallbackStrategy: types.FallbackStrategyFixed, FallbackResponse: "insufficient information",
 	}}
 	stage := &types.EvaluationStage{TenantID: run.TenantID, RunID: run.ID, CaseID: item.ID, StageName: types.EvaluationStageGeneration, Attempt: max(item.Attempt, 1), Status: types.EvaluationStageStatusRunning, StartedAt: &started, InputSummary: mustEvalJSON(map[string]any{"question_bytes": len(item.Question), "top_k": config.Retrieval.TopK})}
 	_ = e.evaluationRepository.UpsertStage(ctx, run.TenantID, stage)
@@ -662,7 +801,11 @@ func (e *EvaluationService) executeEvaluationCase(ctx context.Context, run *type
 		}
 	})
 	ctx = modelcall.WithEvalScope(ctx, run.ID, item.ID)
-	err = e.sessionService.KnowledgeQAByEvent(ctx, chatManage, types.Pipline["rag"])
+	pipeline := types.Pipline["rag"]
+	if inputMetadata.Task == "retrieval" {
+		pipeline = []types.EventType{types.CHUNK_SEARCH, types.CHUNK_RERANK}
+	}
+	err = e.sessionService.KnowledgeQAByEvent(ctx, chatManage, pipeline)
 	completed := time.Now().UTC()
 	stage.DurationMS = completed.Sub(started).Milliseconds()
 	stage.CompletedAt = &completed
@@ -678,7 +821,8 @@ func (e *EvaluationService) executeEvaluationCase(ctx context.Context, run *type
 		stage.DurationMS = duration.Milliseconds()
 	}
 	stage.OutputSnapshot = mustEvalJSON(evaluationGenerationOutput{
-		GeneratedAnswer: chatContent(chatManage), MergeResult: chatManage.MergeResult,
+		RetrievedPassageIDs: evaluationRetrievedFixtureIDs(chatManage, fixtureIndex),
+		GeneratedAnswer:     chatContent(chatManage), MergeResult: chatManage.MergeResult,
 		AnswerBytes: len(chatContent(chatManage)), SearchResults: len(chatManage.SearchResult), RerankResults: len(chatManage.RerankResult),
 	})
 	for _, name := range []types.EvaluationStageName{types.EvaluationStageRetrieval, types.EvaluationStageRerank} {
@@ -692,7 +836,7 @@ func (e *EvaluationService) executeEvaluationCase(ctx context.Context, run *type
 			return err
 		}
 	}
-	if err := e.persistEvaluationCaseMetrics(ctx, run, item, chatManage, fixtureIndex, stage.DurationMS); err != nil {
+	if err := e.persistEvaluationCaseMetrics(ctx, run, item, chatManage, fixtureIndex, completed.Sub(started).Milliseconds()); err != nil {
 		return err
 	}
 	// The successful generation checkpoint is written only after every
@@ -722,16 +866,18 @@ var evaluationDeterministicMetricNames = [...]string{
 const evaluationDeterministicMetricCount = len(evaluationDeterministicMetricNames)
 
 type evaluationGenerationOutput struct {
-	GeneratedAnswer string                `json:"generated_answer"`
-	MergeResult     []*types.SearchResult `json:"merge_result"`
-	AnswerBytes     int                   `json:"answer_bytes"`
-	SearchResults   int                   `json:"search_results"`
-	RerankResults   int                   `json:"rerank_results"`
+	RetrievedPassageIDs []string              `json:"retrieved_passage_ids"`
+	GeneratedAnswer     string                `json:"generated_answer"`
+	MergeResult         []*types.SearchResult `json:"merge_result"`
+	AnswerBytes         int                   `json:"answer_bytes"`
+	SearchResults       int                   `json:"search_results"`
+	RerankResults       int                   `json:"rerank_results"`
 }
 
 func evaluationGenerationCheckpoint(
 	stages []*types.EvaluationStage,
 	metrics []*types.EvaluationMetricValue,
+	retrievalOnly ...bool,
 ) (*evaluationGenerationOutput, bool) {
 	deterministic := make(map[string]struct{}, evaluationDeterministicMetricCount)
 	for _, metric := range metrics {
@@ -740,6 +886,9 @@ func evaluationGenerationCheckpoint(
 		}
 	}
 	for _, required := range evaluationDeterministicMetricNames {
+		if len(retrievalOnly) > 0 && retrievalOnly[0] && (strings.HasPrefix(required, "bleu") || strings.HasPrefix(required, "rouge")) {
+			continue
+		}
 		if _, found := deterministic[required]; !found {
 			return nil, false
 		}
@@ -894,14 +1043,14 @@ func chatContent(chat *types.ChatManage) string {
 }
 func mustEvalJSON(value any) types.JSON { raw, _ := json.Marshal(value); return raw }
 
-func (e *EvaluationService) persistEvaluationCaseMetrics(ctx context.Context, run *types.EvaluationRun, item *types.EvaluationCase, chat *types.ChatManage, fixtureIndex map[string]int, durationMS int64) error {
+func (e *EvaluationService) persistEvaluationCaseMetrics(ctx context.Context, run *types.EvaluationRun, item *types.EvaluationCase, chat *types.ChatManage, fixtureIndex evaluationFixtureIndex, durationMS int64) error {
 	var relevant []string
 	if err := json.Unmarshal(item.ExpectedPassages, &relevant); err != nil {
 		return err
 	}
 	groundTruth := make([]int, 0, len(relevant))
 	for _, id := range relevant {
-		if index, ok := fixtureIndex[id]; ok {
+		if index, ok := fixtureIndex.byID[id]; ok {
 			groundTruth = append(groundTruth, index)
 		}
 	}
@@ -915,7 +1064,10 @@ func (e *EvaluationService) persistEvaluationCaseMetrics(ctx context.Context, ru
 		if result == nil {
 			continue
 		}
-		id := evaluationPassageID(result)
+		id, mapped := fixtureIndex.byChunk[evaluationPassageID(result)]
+		if !mapped {
+			continue
+		}
 		if _, ok := seen[id]; !ok {
 			seen[id] = struct{}{}
 			retrieved = append(retrieved, id)
@@ -924,6 +1076,15 @@ func (e *EvaluationService) persistEvaluationCaseMetrics(ctx context.Context, ru
 	list := &MetricList{}
 	list.Append(&types.MetricInput{RetrievalGT: [][]int{groundTruth}, RetrievalIDs: retrieved, GeneratedTexts: chatContent(chat), GeneratedGT: item.ExpectedAnswer})
 	result := list.Avg()
+	var nativeLabels struct {
+		Qrels map[string]float64 `json:"qrels"`
+	}
+	_ = json.Unmarshal(item.InputSnapshot, &nativeLabels)
+	if len(nativeLabels.Qrels) > 0 {
+		ids := evaluationRetrievedFixtureIDs(chat, fixtureIndex)
+		result.RetrievalMetrics.NDCG3 = evalops.GradedNDCG(ids, nativeLabels.Qrels, 3)
+		result.RetrievalMetrics.NDCG10 = evalops.GradedNDCG(ids, nativeLabels.Qrels, 10)
+	}
 	hit := 0.0
 	relevantSet := map[int]struct{}{}
 	for _, id := range groundTruth {
@@ -950,7 +1111,42 @@ func (e *EvaluationService) persistEvaluationCaseMetrics(ctx context.Context, ru
 		{types.EvaluationMetricCategoryAnswer, "rouge1", result.GenerationMetrics.ROUGE1, "ratio", types.EvaluationMetricHigherIsBetter}, {types.EvaluationMetricCategoryAnswer, "rouge2", result.GenerationMetrics.ROUGE2, "ratio", types.EvaluationMetricHigherIsBetter}, {types.EvaluationMetricCategoryAnswer, "rougel", result.GenerationMetrics.ROUGEL, "ratio", types.EvaluationMetricHigherIsBetter},
 		{types.EvaluationMetricCategoryLatency, "total_latency_ms", float64(durationMS), "ms", types.EvaluationMetricLowerIsBetter},
 	}
+	var metadata struct {
+		Language        string   `json:"language"`
+		Task            string   `json:"task"`
+		Answers         []string `json:"answers"`
+		AnswerGroups    []any    `json:"answer_groups"`
+		ExpectedRefusal bool     `json:"expected_refusal"`
+	}
+	_ = json.Unmarshal(item.InputSnapshot, &metadata)
+	if len(metadata.Answers) == 0 && item.ExpectedAnswer != "" {
+		metadata.Answers = []string{item.ExpectedAnswer}
+	}
+	if metadata.Task != "retrieval" {
+		em, f1 := evalops.AnswerScores(chatContent(chat), metadata.Answers, metadata.Language)
+		for name, score := range map[string]float64{"answer_em": em, "answer_f1": f1} {
+			if err := e.evaluationRepository.UpsertMetricValue(ctx, run.TenantID, &types.EvaluationMetricValue{TenantID: run.TenantID, RunID: run.ID, CaseID: item.ID, Category: types.EvaluationMetricCategoryAnswer, MetricName: name, MetricVersion: "weknora.answer." + metadata.Language + ".v1", Value: &score, Unit: "ratio", SampleCount: 1, Comparator: types.EvaluationMetricHigherIsBetter}); err != nil {
+				return err
+			}
+		}
+		if metadata.Task == "robustness" {
+			score := evalops.RGBAnswerCorrect(chatContent(chat), metadata.AnswerGroups, metadata.Language)
+			if metadata.ExpectedRefusal {
+				score = 0
+				prediction := strings.ToLower(chatContent(chat))
+				if strings.Contains(prediction, "信息不足") || strings.Contains(prediction, "insufficient information") {
+					score = 1
+				}
+			}
+			if err := e.evaluationRepository.UpsertMetricValue(ctx, run.TenantID, &types.EvaluationMetricValue{TenantID: run.TenantID, RunID: run.ID, CaseID: item.ID, Category: types.EvaluationMetricCategoryAnswer, MetricName: "rgb_answer_accuracy", MetricVersion: "rgb.and-or.v1", Value: &score, Unit: "ratio", SampleCount: 1, Comparator: types.EvaluationMetricHigherIsBetter}); err != nil {
+				return err
+			}
+		}
+	}
 	for _, value := range values {
+		if metadata.Task == "retrieval" && value.category == types.EvaluationMetricCategoryAnswer {
+			continue
+		}
 		score := value.value
 		if err := e.evaluationRepository.UpsertMetricValue(ctx, run.TenantID, &types.EvaluationMetricValue{TenantID: run.TenantID, RunID: run.ID, CaseID: item.ID, Category: value.category, MetricName: value.name, MetricVersion: evaluationMetricVersion, Value: &score, Unit: value.unit, SampleCount: 1, Comparator: value.comparator}); err != nil {
 			return err
@@ -1034,11 +1230,16 @@ func (e *EvaluationService) aggregateEvaluationRun(ctx context.Context, tenantID
 		}
 	}
 	ledgerSummary, ledgerErr := e.modelCallQuery.Summary(ctx, tenantID, types.ModelCallFilter{RunID: runID}, types.ModelCallSummaryNone)
+	if ledgerErr != nil {
+		return fmt.Errorf("evaluation ledger aggregation failed: %w", ledgerErr)
+	}
 	if ledgerErr == nil {
-		var calls, errorsCount, appHits, appMisses int64
+		var calls, errorsCount, appHits, appMisses, unpriced, providerRequests int64
 		costs := map[string]int64{}
 		for _, row := range ledgerSummary {
 			calls += row.Calls
+			unpriced += row.UnpricedCalls
+			providerRequests += row.ProviderRequests
 			errorsCount += row.Errors
 			appHits += row.AppCacheHits
 			appMisses += row.AppCacheMisses
@@ -1046,7 +1247,7 @@ func (e *EvaluationService) aggregateEvaluationRun(ctx context.Context, tenantID
 				costs[row.Currency] += row.EstimatedCostNanos
 			}
 		}
-		for name, value := range map[string]float64{"model_calls": float64(calls), "model_call_errors": float64(errorsCount)} {
+		for name, value := range map[string]float64{"model_calls": float64(calls), "model_call_errors": float64(errorsCount), "unpriced_model_calls": float64(unpriced), "provider_requests": float64(providerRequests)} {
 			score := value
 			summaryMetrics[name] = score
 			if err := e.evaluationRepository.UpsertMetricValue(ctx, tenantID, &types.EvaluationMetricValue{TenantID: tenantID, RunID: runID, Category: types.EvaluationMetricCategoryCost, MetricName: name, MetricVersion: evaluationMetricVersion, Value: &score, Unit: "count", SampleCount: int(calls), Comparator: types.EvaluationMetricLowerIsBetter}); err != nil {
@@ -1134,6 +1335,13 @@ func (e *EvaluationService) evaluateRunGateAgainst(
 	pairedCandidate, baseline := map[string][]float64{}, map[string][]float64{}
 	baselineRunID := firstNonEmpty(baselineOverride, run.BaselineRunID)
 	if baselineRunID != "" {
+		baselineRun, err := e.evaluationRepository.GetRun(ctx, tenantID, baselineRunID)
+		if err != nil {
+			return types.EvaluationGateResult{}, err
+		}
+		if reason := evaluationBaselineMismatch(baselineRun, run); reason != "" {
+			return types.EvaluationGateResult{Status: types.EvaluationGateStatusInconclusive, BaselineRunID: baselineRunID, Reason: reason, Reasons: []string{reason}}, nil
+		}
 		baselineValues, err := e.evaluationRepository.ListMetricValues(ctx, tenantID, baselineRunID, "")
 		if err != nil {
 			return types.EvaluationGateResult{}, err
@@ -1141,6 +1349,9 @@ func (e *EvaluationService) evaluateRunGateAgainst(
 		candidateValues, err := e.evaluationRepository.ListMetricValues(ctx, tenantID, runID, "")
 		if err != nil {
 			return types.EvaluationGateResult{}, err
+		}
+		if !evaluationMetricVersionsMatch(baselineValues) || !evaluationMetricVersionsMatch(candidateValues) {
+			return types.EvaluationGateResult{Status: types.EvaluationGateStatusInconclusive, BaselineRunID: baselineRunID, Reason: "metric version differs or evidence is empty"}, nil
 		}
 		baselineCases, err := e.evaluationRepository.ListCases(ctx, tenantID, baselineRunID)
 		if err != nil {
@@ -1261,7 +1472,7 @@ func isEvaluationCaseMetric(name string) bool {
 	switch name {
 	case "precision", "recall", "ndcg3", "ndcg10", "mrr", "map", "hit_rate", "context_coverage",
 		"bleu1", "bleu2", "bleu4", "rouge1", "rouge2", "rougel", "total_latency_ms",
-		"correctness", "faithfulness", "relevance", "judge_overall":
+		"answer_em", "answer_f1", "rgb_answer_accuracy", "correctness", "faithfulness", "relevance", "judge_overall":
 		return true
 	default:
 		return false
@@ -1605,4 +1816,37 @@ func (e *EvaluationService) RecoverRuns(ctx context.Context) error {
 		}
 	}
 	return joined
+}
+
+type evaluationFixtureIndex struct {
+	byID    map[string]int
+	byChunk map[int]int
+}
+
+func evaluationRetrievedFixtureIDs(managed *types.ChatManage, index evaluationFixtureIndex) []string {
+	source := managed.RerankResult
+	if len(source) == 0 {
+		source = managed.SearchResult
+	}
+	reverse := map[int]string{}
+	for id, ordinal := range index.byID {
+		reverse[ordinal] = id
+	}
+	seen := map[string]bool{}
+	result := []string{}
+	for _, item := range source {
+		if item == nil {
+			continue
+		}
+		ordinal, ok := index.byChunk[evaluationPassageID(item)]
+		if !ok {
+			continue
+		}
+		id := reverse[ordinal]
+		if id != "" && !seen[id] {
+			result = append(result, id)
+			seen[id] = true
+		}
+	}
+	return result
 }

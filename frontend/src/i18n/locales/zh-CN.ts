@@ -2053,6 +2053,11 @@ export default {
       columns: { field: '字段' },
     },
     ledger: {
+      startTime: '开始时间（本地）',
+      endTime: '结束时间（本地）',
+      invalidTimeRange: '请选择有效的起止时间，结束须晚于开始。',
+      unpricedNotice: '{count} 次调用未完整定价；未知费用不计为零。',
+
       catalogTab: '模型目录', usageTab: '调用台账', title: '模型调用台账',
       description: '审计模型调用量、Token、缓存行为、延迟、错误与预估成本。',
       estimatedCostNotice: '费用按调用时记录的价格版本估算，最终以模型供应商账单为准。',

@@ -1,0 +1,72 @@
+name: EvalOps
+
+on:
+  pull_request:
+  schedule:
+    - cron: '17 19 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: evalops-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  quick:
+    name: EvalOps quick regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --prefix frontend
+      - name: Contract, persistence, cache, and regression rejection checks
+        run: python scripts/evalops/suite.py test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evalops-quick-${{ github.sha }}
+          path: artifacts/evalops-tests
+          retention-days: 30
+          if-no-files-found: error
+
+  live:
+    name: EvalOps end-to-end gate
+    # The ephemeral runner has only local/free models, a disposable tenant and
+    # a pre-reviewed data cache. Never execute fork code on this runner.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, linux, evalops-ephemeral]
+    environment: evalops-local
+    timeout-minutes: 720
+    env:
+      WEKNORA_HOST: ${{ vars.EVALOPS_HOST }}
+      WEKNORA_API_KEY: ${{ secrets.EVALOPS_DISPOSABLE_API_KEY }}
+      EVALOPS_EMBEDDING_MODEL_ID: ${{ vars.EVALOPS_EMBEDDING_MODEL_ID }}
+      EVALOPS_CHAT_MODEL_ID: ${{ vars.EVALOPS_CHAT_MODEL_ID }}
+      EVALOPS_BASELINES: ${{ vars.EVALOPS_BASELINES }}
+      EVALOPS_CACHE: ${{ vars.EVALOPS_DATA_CACHE }}
+      WEKNORA_CODE_COMMIT: ${{ github.sha }}
+      EVALOPS_PROFILE: ${{ github.event_name == 'pull_request' && 'quick' || 'full' }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Build and evaluate this exact server revision
+        run: bash scripts/evalops/ci-live.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evalops-live-${{ github.sha }}
+          path: artifacts/ci-evalops
+          retention-days: 90
+          if-no-files-found: error

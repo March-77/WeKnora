@@ -95,12 +95,13 @@ func (e *EvaluationService) Evaluation(
 		topK = 10
 	}
 	benchmark := types.EvaluationBenchmarkConfig{
+		Budget:  &types.EvaluationBudget{MaxCalls: 10000, MaxInputBytes: 1 << 20, MaxOutputTokens: 512, Currency: "USD"},
 		Version: types.EvaluationBenchmarkConfigVersion, Name: "legacy-" + datasetID,
 		Dataset: types.EvaluationDatasetConfig{Path: "server:" + datasetID, SHA256: datasetHash, Format: "server"},
 		KnowledgeBase: types.EvaluationKnowledgeBaseConfig{
 			Fixtures: "server:" + datasetID, FixtureSHA256: fixtureHash,
 			EmbeddingRef: embeddingModelID,
-			Chunking:     types.EvaluationChunkingConfig{Size: chunkSize, Overlap: chunkOverlap, Strategy: "legacy"},
+			Chunking:     types.EvaluationChunkingConfig{Size: chunkSize, Overlap: chunkOverlap, Strategy: "recursive"},
 		},
 		Retrieval: types.EvaluationRetrievalConfig{
 			TopK: topK, Keyword: true, Rerank: rerankModelID != "", RerankModelRef: rerankModelID,
@@ -114,6 +115,9 @@ func (e *EvaluationService) Evaluation(
 		},
 		Metrics: []string{"precision", "recall", "ndcg3", "ndcg10", "mrr", "map", "hit_rate", "context_coverage", "bleu1", "bleu2", "bleu4", "rouge1", "rouge2", "rougel", "total_latency_ms"},
 		Seed:    2026,
+	}
+	if benchmark.Generation.MaxTokens <= 0 || benchmark.Generation.MaxTokens > 512 {
+		benchmark.Generation.MaxTokens = 512
 	}
 	run, err := e.CreateRun(ctx, &types.EvaluationCreateRunRequest{
 		Config: benchmark, DatasetCases: cases, Fixtures: fixtures,

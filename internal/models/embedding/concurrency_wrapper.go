@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/Tencent/WeKnora/internal/models/limiter"
+	"github.com/Tencent/WeKnora/internal/models/modelcall"
 )
 
 // Embedding is the highest-volume background model call: document ingestion
@@ -32,12 +33,20 @@ type concurrencyEmbedder struct {
 func (w *concurrencyEmbedder) Embed(ctx context.Context, text string) ([]float32, error) {
 	release := limiter.GateNamedN(ctx, w.inner.GetModelID(), w.inner.GetModelName(), w.limit)
 	defer release()
+	if err := reserveEmbedding(ctx, w.GetModelID(), []string{text}); err != nil {
+		return nil, err
+	}
+	modelcall.ObserveProviderRequest(ctx)
 	return w.inner.Embed(ctx, text)
 }
 
 func (w *concurrencyEmbedder) BatchEmbed(ctx context.Context, texts []string) ([][]float32, error) {
 	release := limiter.GateNamedN(ctx, w.inner.GetModelID(), w.inner.GetModelName(), w.limit)
 	defer release()
+	if err := reserveEmbedding(ctx, w.GetModelID(), texts); err != nil {
+		return nil, err
+	}
+	modelcall.ObserveProviderRequest(ctx)
 	return w.inner.BatchEmbed(ctx, texts)
 }
 

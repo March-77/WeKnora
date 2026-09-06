@@ -1,8 +1,10 @@
 # EvalOps 运维与复现手册
 
+当前入口以 [新版手册](evalops/README.md) 为准。下列旧 API 示例需要按新版增加预算；本轮所有验证均未执行。
+
 ## 1. 数据库和 worker
 
-升级应用时保持 `AUTO_MIGRATE=true`，或显式执行迁移。PostgreSQL 版本化迁移为 `000085_evalops`、`000086_model_observability`；Lite/SQLite 对应 `000012`、`000013`。升级后确认以下表存在：
+用户已确认没有运行过旧分支，历史撞号已解决。主线迁移不变，EvalOps 追加 SQLite 14/15/16、PostgreSQL 92/93/94；实际升级尚未测试。按 [迁移审查](evalops/migration-review.md) 和 [新版运行手册](evalops/README.md) 在隔离环境验证。升级后需核对以下表及 evaluation_budget_usage：
 
 ```text
 evaluation_runs
@@ -20,7 +22,7 @@ curl -sS "$WEKNORA_HOST/api/v1/evaluation/model-calls/recorder" \
   -H "X-API-Key: $WEKNORA_API_KEY"
 ```
 
-`status=degraded`、`dropped_queue_full` 或 `dropped_db_error` 增长表示台账证据不完整，但主请求仍可用。先排查数据库延迟/连接，再评估 recorder queue/batch 配置；不要通过同步写台账来修复。
+`status=degraded`、`dropped_queue_full` 或 `dropped_db_error` 增长表示台账证据不完整，但主请求仍可用。先排查数据库延迟/连接，再评估 recorder queue/batch 配置；普通在线流量保持异步 fail-open；带 run ID 的评测流量同步持久化，台账失败会使评测停止，避免产出不完整的费用证据。
 
 ## 2. 发布价格版本
 
@@ -108,7 +110,7 @@ Web 路径为 `/platform/evaluations`，case 页面展示 retrieval/rerank/gener
 
 ## 6. 缓存实验
 
-Embedding 的自动验收覆盖相同语料 warm run、单条内容变化和模型变化。它证明相同语料第二轮 provider 调用下降 100%（高于建议的 80%），但这是确定性的 wrapper fixture，不等于某个生产集群的 wall-clock 提升；生产报告必须同时记录实例数、语料、模型和时间窗。
+Embedding 单元测试使用模拟 provider 验证命中、失效和并发，不作为收益报告。真实前后实验使用 [新版手册](evalops/README.md) 中的 cache_experiment.py；本轮未运行，所有效果数值待实测。
 
 Wiki A/B 固定三页面数据及渲染器位于 `evaldata/wiki-prompt-cache`。渲染器使用 revision `6fb85810^` 冻结的完整 `WikiPageModifyPrompt` 和当前 `WikiPageModifySystemPrompt`/`WikiPageModifyUserPrompt`，不会靠操作者手工拼 prompt：
 

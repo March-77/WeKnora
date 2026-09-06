@@ -18,6 +18,7 @@ import (
 	"github.com/Tencent/WeKnora/internal/logger"
 	"github.com/Tencent/WeKnora/internal/models/chat"
 	"github.com/Tencent/WeKnora/internal/models/embedding"
+	"github.com/Tencent/WeKnora/internal/models/modelcall"
 	"github.com/Tencent/WeKnora/internal/searchutil"
 	"github.com/Tencent/WeKnora/internal/tracing/langfuse"
 	"github.com/Tencent/WeKnora/internal/types"
@@ -651,12 +652,20 @@ func (s *knowledgeService) processChunks(ctx context.Context,
 		now,
 	)
 
+	evaluationIndexing := kb.IsTemporary && modelcall.EvalScopeFromContext(ctx).RunID != ""
+	if evaluationIndexing {
+		knowledge.ParseStatus = types.ParseStatusCompleted
+		knowledge.SummaryStatus = types.SummaryStatusNone
+	}
 	if err := s.repo.UpdateKnowledge(ctx, knowledge); err != nil {
 		logger.GetLogger(ctx).WithField("error", err).Errorf("processChunks update knowledge failed")
 	}
 
-	// Enqueue multimodal tasks for images (async, non-blocking)
-	if options.EnableMultimodel && len(options.StoredImages) > 0 {
+	// Evaluation corpora stop at indexing so no detached, unbudgeted model
+	// work escapes into the ordinary enrichment queue.
+	if evaluationIndexing {
+		s.skipStage(ctx, knowledge.ID, types.StageMultimodal, "evaluation_index_only")
+	} else if options.EnableMultimodel && len(options.StoredImages) > 0 {
 		s.beginStage(ctx, knowledge.ID, types.StageMultimodal, types.JSONMap{
 			"image_count":    len(options.StoredImages),
 			"enable_ocr":     true,

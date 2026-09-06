@@ -6,6 +6,7 @@ import "time"
 // Provider prompt-cache accounting and application embedding-cache accounting
 // are deliberately separate because an embedding batch can partially hit.
 type ModelCallLedger struct {
+	ProviderRequests   int64   `json:"provider_requests" gorm:"not null;default:0"`
 	ID                 string  `json:"id" gorm:"type:varchar(36);primaryKey"`
 	TenantID           uint64  `json:"tenant_id" gorm:"not null;index:idx_model_call_ledgers_tenant_created,priority:1;index:idx_model_call_ledgers_tenant_model_created,priority:1;index:idx_model_call_ledgers_tenant_purpose_created,priority:1"`
 	ModelOwnerTenantID *uint64 `json:"model_owner_tenant_id,omitempty"`
@@ -98,6 +99,8 @@ const (
 )
 
 type ModelCallSummary struct {
+	UnpricedCalls      int64     `json:"unpriced_calls"`
+	ProviderRequests   int64     `json:"provider_requests"`
 	BucketStart        time.Time `json:"bucket_start,omitempty"`
 	ModelID            string    `json:"model_id,omitempty"`
 	ModelName          string    `json:"model_name,omitempty"`

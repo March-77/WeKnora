@@ -13,6 +13,13 @@ export interface UsageTimeRange {
   bucket: 'hour' | 'day'
 }
 
+export function customUsageTimeRange(start: string, end: string): UsageTimeRange | null {
+  const left = new Date(start), right = new Date(end)
+  const span = right.getTime() - left.getTime()
+  if (!start || !end || !Number.isFinite(span) || span <= 0) return null
+  return { start_time: left.toISOString(), end_time: right.toISOString(), bucket: span <= 86400000 ? 'hour' : 'day' }
+}
+
 export function resolveUsageTimeRange(
   preset: UsageTimePreset,
   now = new Date(),
@@ -74,6 +81,7 @@ export function groupTimeSeries(
   for (const point of points) {
     const timestamp = String(point.timestamp || point.bucket_start || '')
     const raw = point[valueKey]
+    if (raw === null || raw === undefined) continue
     const value = typeof raw === 'number' ? raw : Number(raw)
     if (!timestamp || !Number.isFinite(value)) continue
     const key = groupKey ? String(point[groupKey] || 'all') : 'all'

@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"sort"
 	"sync"
 	"time"
 	"unicode/utf8"
@@ -115,8 +116,8 @@ func (c *cacheEmbedder) BatchEmbed(ctx context.Context, texts []string) ([][]flo
 		return [][]float32{}, nil
 	}
 	tenantID, ok := types.TenantIDFromContext(ctx)
-	if !ok || tenantID == 0 {
-		return c.inner.BatchEmbed(ctx, texts)
+	if !ok || tenantID == 0 || modelcall.EmbeddingCacheBypassed(ctx) {
+		return c.inner.BatchEmbedWithPool(ctx, c.inner, texts)
 	}
 	purpose, _ := types.LLMCallMetadataFromContext(ctx)
 	results := make([][]float32, len(texts))
@@ -125,7 +126,7 @@ func (c *cacheEmbedder) BatchEmbed(ctx context.Context, texts []string) ([][]flo
 	hits, misses, bytesRead, bytesWritten := int64(0), int64(0), int64(0), int64(0)
 	now := time.Now()
 	for index, text := range texts {
-		key := c.key(tenantID, purpose, text)
+		key := c.key(tenantID, purpose+"\x00"+modelcall.EmbeddingCacheNamespace(ctx), text)
 		positions[key] = append(positions[key], index)
 		keyText[key] = text
 	}
@@ -149,6 +150,7 @@ func (c *cacheEmbedder) BatchEmbed(ctx context.Context, texts []string) ([][]flo
 			misses++
 		}
 	}
+	sort.Strings(owners)
 	if len(owners) > 0 {
 		ownerTexts := make([]string, len(owners))
 		providerBytes, providerTokens := int64(0), int64(0)
@@ -160,7 +162,7 @@ func (c *cacheEmbedder) BatchEmbed(ctx context.Context, texts []string) ([][]flo
 			}
 		}
 		modelcall.ObserveCacheProvider(ctx, int64(len(ownerTexts)), providerBytes, providerTokens)
-		vectors, err := c.inner.BatchEmbed(ctx, ownerTexts)
+		vectors, err := c.inner.BatchEmbedWithPool(ctx, c.inner, ownerTexts)
 		if err != nil {
 			for _, key := range owners {
 				defaultEmbeddingCache.resolve(key, promises[key], nil, err)
@@ -192,7 +194,11 @@ func (c *cacheEmbedder) BatchEmbed(ctx context.Context, texts []string) ([][]flo
 			continue
 		}
 		promise := promises[key]
-		<-promise.done
+		select {
+		case <-promise.done:
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		}
 		if promise.err != nil {
 			modelcall.ObserveCache(ctx, hits, misses, bytesRead, bytesWritten)
 			return nil, promise.err
@@ -230,4 +236,12 @@ func wrapEmbeddingCache(inner Embedder, config Config) Embedder {
 	}
 	identity := modelcall.ConfigIdentity{Provider: provider, BaseURL: config.BaseURL, Model: config.ModelName, Dimensions: config.Dimensions, TruncateTokens: config.TruncatePromptTokens, SemanticFlags: []string{embeddingCacheNormalizationVersion}}.Fingerprint()
 	return &cacheEmbedder{inner: inner, identity: identity, dimension: config.Dimensions}
+}
+
+func reserveEmbedding(ctx context.Context, modelID string, texts []string) error {
+	var size int64
+	for _, text := range texts {
+		size += int64(len(text))
+	}
+	return modelcall.Reserve(ctx, modelID, size, 0)
 }

@@ -14,6 +14,8 @@
       <t-radio-group v-model="preset" variant="default-filled" size="small">
         <t-radio-button value="24h">24h</t-radio-button><t-radio-button value="7d">7d</t-radio-button><t-radio-button value="30d">30d</t-radio-button>
       </t-radio-group>
+      <label class="usage-date">{{ t('evalOps.ledger.startTime') }}<input v-model="customStart" type="datetime-local" /></label>
+      <label class="usage-date">{{ t('evalOps.ledger.endTime') }}<input v-model="customEnd" type="datetime-local" /></label>
       <t-select v-model="modelFilter" clearable filterable :placeholder="t('evalOps.ledger.filters.model')">
         <t-option v-for="model in modelOptions" :key="model.value" :value="model.value" :label="model.label" />
       </t-select>
@@ -27,6 +29,7 @@
         <t-option v-for="status in cacheStatuses" :key="status" :value="status" :label="t(`evalOps.cache.${status}`)" />
       </t-select>
     </div>
+    <t-alert v-if="Number(summary?.unpriced_calls) > 0" theme="warning" :message="t('evalOps.ledger.unpricedNotice', { count: summary?.unpriced_calls })" />
 
     <t-alert v-if="error" theme="error" :message="error"><template #operation><t-button size="small" @click="load(true)">{{ t('evalOps.common.retry') }}</t-button></template></t-alert>
 
@@ -43,7 +46,7 @@
 
       <section class="model-usage-chart-grid">
         <article class="model-usage-panel"><LightLineChart :title="t('evalOps.ledger.charts.calls')" :series="callSeries" :empty-text="t('evalOps.metrics.noData')" :locale="locale" /></article>
-        <article class="model-usage-panel"><LightLineChart :title="t('evalOps.ledger.charts.cost')" :series="costSeries" unit="USD" :empty-text="t('evalOps.metrics.noData')" :locale="locale" /></article>
+        <article class="model-usage-panel"><LightLineChart :title="t('evalOps.ledger.charts.cost')" :series="costSeries" :unit="summary?.currency || ''" :empty-text="t('evalOps.metrics.noData')" :locale="locale" /></article>
         <article class="model-usage-panel"><LightLineChart :title="t('evalOps.ledger.charts.cacheAndErrors')" :series="rateSeries" unit="%" :empty-text="t('evalOps.metrics.noData')" :locale="locale" /></article>
         <article class="model-usage-panel"><LightLineChart :title="t('evalOps.ledger.charts.p95')" :series="latencySeries" unit="ms" :empty-text="t('evalOps.metrics.noData')" :locale="locale" /></article>
       </section>
@@ -52,7 +55,7 @@
         <header><h3>{{ t('evalOps.ledger.modelBreakdown') }}</h3><span>{{ t('evalOps.ledger.modelBreakdownHint') }}</span></header>
         <div class="model-usage-bars">
           <div v-for="row in modelBreakdown" :key="String(row.model || row.model_name)">
-            <div><strong>{{ row.model_name || row.model || '—' }}</strong><span>{{ formatMetricValue(numberValue(row.estimated_cost), String(row.currency || summary?.currency || 'USD'), locale) }}</span></div>
+            <div><strong>{{ row.model_name || row.model || '—' }}</strong><span>{{ formatMetricValue(row.estimated_cost as number | undefined, String(row.currency || ''), locale) }}</span></div>
             <i><b :style="{ width: `${breakdownWidth(row)}%` }" /></i>
           </div>
         </div>
@@ -99,6 +102,7 @@ import { canonicalCacheStatus, formatDateTime, formatDuration, formatMetricValue
 import ModelCallDrawer from './ModelCallDrawer.vue'
 import {
   groupTimeSeries,
+  customUsageTimeRange,
   modelCallDisplayName,
   modelCallRunPath,
   modelCallTokenTotal,
@@ -114,6 +118,8 @@ const { t, te, locale } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const preset = ref<UsageTimePreset>('7d')
+const customStart = ref('')
+const customEnd = ref('')
 const modelFilter = ref('')
 const purposeFilter = ref('')
 const statusFilter = ref('')
@@ -149,7 +155,7 @@ const modelBreakdown = computed(() => Array.isArray(summary.value?.by_model) ? s
 const maxBreakdownCost = computed(() => Math.max(...modelBreakdown.value.map((row) => numberValue(row.estimated_cost)), 0))
 
 const callSeries = computed(() => groupTimeSeries(timeSeries.value, 'calls', 'model').slice(0, 5))
-const costSeries = computed(() => groupTimeSeries(timeSeries.value, 'estimated_cost', 'model').slice(0, 5))
+const costSeries = computed(() => summary.value?.currency ? groupTimeSeries(timeSeries.value.filter((point) => point.currency === summary.value?.currency), 'estimated_cost', 'model').slice(0, 5) : [])
 const rateSeries = computed(() => [
   { key: 'cache', label: t('evalOps.ledger.kpis.cacheHit'), points: ratioPoints('cache_hit_rate'), color: 'var(--td-success-color)' },
   { key: 'errors', label: t('evalOps.ledger.kpis.errorRate'), points: ratioPoints('error_rate'), color: 'var(--td-error-color)' },
@@ -168,7 +174,8 @@ const columns = computed(() => [
 ])
 
 function queryParams() {
-  const range = resolveUsageTimeRange(preset.value)
+  const range = customStart.value || customEnd.value ? customUsageTimeRange(customStart.value, customEnd.value) : resolveUsageTimeRange(preset.value)
+  if (!range) throw new Error(t('evalOps.ledger.invalidTimeRange'))
   return {
     ...range,
     model: modelFilter.value || undefined,
@@ -184,8 +191,8 @@ async function load(resetPage = false) {
   const current = ++revision
   loading.value = true
   error.value = ''
-  const params = queryParams()
   try {
+    const params = queryParams()
     const [summaryResult, seriesResult, callsResult] = await Promise.all([
       getModelCallSummary(params),
       getModelCallTimeSeries(params),
@@ -239,12 +246,15 @@ function openCall(context: any) { selectedCall.value = context?.row || context; 
 function openRun(call: ModelCallLedgerRow) { const path = modelCallRunPath(call); if (path) { drawerVisible.value = false; void router.push(path) } }
 function clearRunFilter() { runId.value = ''; const query = { ...route.query }; delete query.run_id; void router.replace({ path: route.path, query }); void load(true) }
 
-watch([preset, modelFilter, purposeFilter, statusFilter, cacheFilter], () => void load(true))
+watch(preset, () => { customStart.value = ''; customEnd.value = ''; void load(true) })
+watch([customStart, customEnd, modelFilter, purposeFilter, statusFilter, cacheFilter], () => void load(true))
 onMounted(() => void load(true))
 </script>
 
 <style scoped lang="less">
 .model-usage-dashboard { min-width: 0; }
+.usage-date { display: grid; gap: 4px; font-size: 12px; }
+.usage-date input { min-width: 0; padding: 6px; border: 1px solid var(--td-component-stroke); border-radius: 4px; color: var(--td-text-color-primary); background: var(--td-bg-color-container); }
 .model-usage-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
 .model-usage-header h2 { margin: 0; color: var(--td-text-color-primary); font-size: 20px; }
 .model-usage-header p { margin: 5px 0 0; color: var(--td-text-color-secondary); font-size: 13px; }

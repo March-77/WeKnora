@@ -2,6 +2,7 @@ package chat
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"time"
 
@@ -18,7 +19,7 @@ func (l *ledgerChat) GetModelName() string { return l.inner.GetModelName() }
 func (l *ledgerChat) GetModelID() string   { return l.inner.GetModelID() }
 
 func wrapChatLedger(inner Chat, config *ChatConfig, err error) (Chat, error) {
-	if err != nil || inner == nil || modelcall.DefaultRecorder() == nil {
+	if err != nil || inner == nil {
 		return inner, err
 	}
 	provider := config.Provider
@@ -29,6 +30,9 @@ func wrapChatLedger(inner Chat, config *ChatConfig, err error) (Chat, error) {
 }
 
 func (l *ledgerChat) Chat(ctx context.Context, messages []Message, opts *ChatOptions) (*types.ChatResponse, error) {
+	if err := reserveChat(ctx, l.GetModelID(), messages, opts); err != nil {
+		return nil, err
+	}
 	started := time.Now()
 	ctx, cache := modelcall.WithCacheObservation(ctx)
 	response, err := l.inner.Chat(ctx, messages, opts)
@@ -40,6 +44,9 @@ func (l *ledgerChat) Chat(ctx context.Context, messages []Message, opts *ChatOpt
 }
 
 func (l *ledgerChat) ChatStream(ctx context.Context, messages []Message, opts *ChatOptions) (<-chan types.StreamResponse, error) {
+	if err := reserveChat(ctx, l.GetModelID(), messages, opts); err != nil {
+		return nil, err
+	}
 	started := time.Now()
 	observedCtx, cache := modelcall.WithCacheObservation(ctx)
 	source, err := l.inner.ChatStream(observedCtx, messages, opts)
@@ -65,7 +72,12 @@ func (l *ledgerChat) ChatStream(ctx context.Context, messages []Message, opts *C
 			if response.ResponseType == types.ResponseTypeError {
 				streamError = true
 			}
-			output <- response
+			select {
+			case output <- response:
+			case <-ctx.Done():
+				recordChatEvent(ctx, l.event(ctx, messages, started, ctx.Err()))
+				return
+			}
 		}
 		var terminal error
 		if streamError {
@@ -105,7 +117,7 @@ func (l *ledgerChat) event(ctx context.Context, messages []Message, started time
 		outcome = modelcall.OutcomeCanceled
 		errorType = "canceled"
 	}
-	return modelcall.Event{Descriptor: l.descriptor, RunID: scope.RunID, CaseID: scope.CaseID, InputItems: items, InputBytes: bytes, ImageCount: images, StartedAt: started, Duration: time.Since(started), Outcome: outcome, ErrorType: errorType, Usage: modelcall.Usage{Source: modelcall.UsageSourceUnknown, ProviderCache: modelcall.CacheStatusUnreported}}
+	return modelcall.Event{ProviderRequests: 1, Descriptor: l.descriptor, RunID: scope.RunID, CaseID: scope.CaseID, InputItems: items, InputBytes: bytes, ImageCount: images, StartedAt: started, Duration: time.Since(started), Outcome: outcome, ErrorType: errorType, Usage: modelcall.Usage{Source: modelcall.UsageSourceUnknown, ProviderCache: modelcall.CacheStatusUnreported}}
 }
 func responseUsage(response *types.ChatResponse) *types.TokenUsage {
 	if response == nil {
@@ -128,5 +140,22 @@ func applyCache(event *modelcall.Event, cache *modelcall.CacheObservation) {
 func recordChatEvent(ctx context.Context, event modelcall.Event) {
 	if recorder := modelcall.DefaultRecorder(); recorder != nil {
 		recorder.Record(ctx, event)
+	} else if event.RunID != "" {
+		modelcall.RecordEvidenceFailure(ctx, errors.New("evaluation model call recorder unavailable"))
 	}
+}
+
+func reserveChat(ctx context.Context, modelID string, messages []Message, opts *ChatOptions) error {
+	raw, err := json.Marshal(struct {
+		Messages []Message
+		Options  *ChatOptions
+	}{messages, opts})
+	if err != nil {
+		return err
+	}
+	output := 0
+	if opts != nil {
+		output = max(opts.MaxTokens, opts.MaxCompletionTokens)
+	}
+	return modelcall.Reserve(ctx, modelID, int64(len(raw)), int64(output))
 }

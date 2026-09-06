@@ -36,7 +36,7 @@ judge 固定 prompt/model/version，保存有界原始 JSON 和 provider usage�
 
 chat、embedding、rerank、VLM、ASR 都在 provider-neutral 工厂装饰器层记录，因而不依赖 Langfuse 是否启用或采样。台账不存 prompt/文档明文，只保存 tenant/request/run/case/session、用途、模型指纹、输入计数、token/cache、延迟、错误分类、价格快照和成本。
 
-record 是 fail-open 的有界异步批量队列。队列满或数据库写失败不会阻断在线请求，但会增加丢弃计数、记录限频告警，并通过 `/api/v1/evaluation/model-calls/recorder` 暴露 `ok/degraded` 健康状态。shutdown 会在截止时间内 drain。
+普通在线请求的 record 是 fail-open 的有界异步批量队列。评测 run 的台账同步落库，失败通过共享 evidence 状态中止评测；调用前的预算原子预留跨重启保留。队列满或数据库写失败不会阻断在线请求，但会增加丢弃计数、记录限频告警，并通过 `/api/v1/evaluation/model-calls/recorder` 暴露 `ok/degraded` 健康状态。shutdown 会在截止时间内 drain。
 
 用量来源严格区分 `reported/estimated/unknown`；provider cache 区分 `hit/miss/unsupported/unreported`。只有已知 cache 状态进入命中率分母。多币种窗口返回 `cost_by_currency_nanos`，不会把不同币种相加成一个虚假总额。
 

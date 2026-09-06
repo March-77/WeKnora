@@ -1,0 +1,9 @@
+{
+  "allowPaid": false,
+  "maxCalls": 100,
+  "maxCostNanos": 1000000000,
+  "perCallCostNanos": 10000000,
+  "maxInputBytes": 8192,
+  "maxOutputTokens": 512,
+  "currency": "USD"
+}

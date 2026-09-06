@@ -16,6 +16,13 @@ type ledgerReranker struct {
 func (l *ledgerReranker) GetModelName() string { return l.inner.GetModelName() }
 func (l *ledgerReranker) GetModelID() string   { return l.inner.GetModelID() }
 func (l *ledgerReranker) Rerank(ctx context.Context, query string, documents []string) ([]RankResult, error) {
+	inputSize := int64(len(query))
+	for _, doc := range documents {
+		inputSize += int64(len(doc))
+	}
+	if err := modelcall.Reserve(ctx, l.GetModelID(), inputSize, 0); err != nil {
+		return nil, err
+	}
 	started := time.Now()
 	result, err := l.inner.Rerank(ctx, query, documents)
 	bytes := len(query)
@@ -33,12 +40,12 @@ func (l *ledgerReranker) Rerank(ctx context.Context, query string, documents []s
 	}
 	scope := modelcall.EvalScopeFromContext(ctx)
 	if recorder := modelcall.DefaultRecorder(); recorder != nil {
-		recorder.Record(ctx, modelcall.Event{Descriptor: l.descriptor, RunID: scope.RunID, CaseID: scope.CaseID, InputItems: int64(len(documents)), InputBytes: int64(bytes), StartedAt: started, Duration: time.Since(started), Outcome: outcome, ErrorType: errorType, Usage: modelcall.Usage{Source: modelcall.UsageSourceUnknown, ProviderCache: modelcall.CacheStatusUnsupported}})
+		recorder.Record(ctx, modelcall.Event{ProviderRequests: 1, Descriptor: l.descriptor, RunID: scope.RunID, CaseID: scope.CaseID, InputItems: int64(len(documents)), InputBytes: int64(bytes), StartedAt: started, Duration: time.Since(started), Outcome: outcome, ErrorType: errorType, Usage: modelcall.Usage{Source: modelcall.UsageSourceUnknown, ProviderCache: modelcall.CacheStatusUnsupported}})
 	}
 	return result, err
 }
 func wrapRerankerLedger(inner Reranker, config *RerankerConfig, err error) (Reranker, error) {
-	if err != nil || inner == nil || modelcall.DefaultRecorder() == nil {
+	if err != nil || inner == nil {
 		return inner, err
 	}
 	provider := config.Provider

@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/google/uuid"
 	"math"
 	"strings"
 
@@ -42,6 +43,43 @@ func (e *EvaluationService) RunWikiPromptCacheExperiment(
 		return nil, errors.New("wiki A/B chat model is unavailable")
 	}
 
+	if err := request.Budget.Validate(); err != nil {
+		return nil, err
+	}
+	models, err := e.modelService.ListModels(ctx)
+	if err != nil {
+		return nil, err
+	}
+	var entity *types.Model
+	for _, candidate := range models {
+		if candidate.ID == request.ModelID {
+			entity = candidate
+		}
+	}
+	if entity == nil || entity.Source != types.ModelSourceLocal && !request.Budget.AllowPaid {
+		return nil, errors.New("Wiki experiment requires explicit remote model opt-in")
+	}
+	repo, ok := e.evaluationRepository.(evaluationBudgetRepository)
+	if !ok {
+		return nil, errors.New("durable budget repository unavailable")
+	}
+	runID := uuid.NewString()
+	price, priced := modelcall.PriceSnapshotForContext(ctx, request.ModelID)
+	prices := map[string]modelcall.PriceSnapshot{}
+	if priced {
+		prices[request.ModelID] = price
+	}
+	ctx = modelcall.WithPriceSnapshots(ctx, prices)
+	ctx = modelcall.WithEvidenceState(modelcall.WithEvalScope(ctx, runID, ""))
+	ctx = modelcall.WithBudgetGuard(ctx, func(callCtx context.Context, modelID string, input, output int64) error {
+		if modelID != request.ModelID || input > request.Budget.MaxInputBytes || output <= 0 || output > request.Budget.MaxOutputTokens {
+			return errors.New("Wiki request exceeds budget bounds")
+		}
+		if err := modelcall.EvidenceError(callCtx); err != nil {
+			return err
+		}
+		return repo.ReserveEvaluationBudget(callCtx, types.MustTenantIDFromContext(ctx), runID, *request.Budget)
+	})
 	thinking := false
 	options := &chat.ChatOptions{
 		Temperature: request.Temperature, TopP: request.TopP, Seed: request.Seed,
@@ -54,7 +92,6 @@ func (e *EvaluationService) RunWikiPromptCacheExperiment(
 			PageLocal: item.PageLocal,
 		}
 	}
-	price, _ := modelcall.PriceSnapshotForContext(ctx, request.ModelID)
 	report, err := wikiab.RunPairedWithConfig(
 		ctx, model, request.SystemRules, request.SharedContext, cases, options,
 		wikiab.ExperimentConfig{Repetitions: request.Repetitions, Price: price},
@@ -62,6 +99,10 @@ func (e *EvaluationService) RunWikiPromptCacheExperiment(
 	if err != nil {
 		return nil, fmt.Errorf("run wiki prompt-cache A/B: %w", err)
 	}
+	if err := modelcall.EvidenceError(ctx); err != nil {
+		return nil, err
+	}
+	report.RunID = runID
 	if encoded, encodeErr := json.Marshal(request); encodeErr == nil {
 		digest := sha256.Sum256(encoded)
 		report.InputFingerprint = hex.EncodeToString(digest[:])

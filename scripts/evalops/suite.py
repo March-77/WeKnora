@@ -1,0 +1,215 @@
+#!/usr/bin/env python3
+"""One entry point for preparation, execution and report collection.
+
+Preparation is offline unless --download is explicitly supplied. Tests and
+models only run with their respective subcommands.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import time
+
+from datasets import canonical, digest, prepare
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def read(path):
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+def command(argv, cwd=ROOT, log=None, env=None):
+    result = subprocess.run([str(x) for x in argv], cwd=cwd, text=True,
+                            env=env, stdout=subprocess.PIPE if log else None, stderr=subprocess.STDOUT if log else None)
+    if log:
+        Path(log).parent.mkdir(parents=True, exist_ok=True)
+        Path(log).write_text(result.stdout, encoding="utf-8")
+    return result.returncode
+
+
+def config_for(manifest, profile, embedding, generation, paid=False):
+    retrieval = manifest["source_lock"]["adapter"] == "retrieval"
+    metrics = ["recall", "mrr", "ndcg10", "total_latency_ms", "model_calls", "embedding_cache_hit_rate"]
+    if not retrieval:
+        metrics += ["answer_em", "answer_f1", "bleu1", "rouge1"]
+    if manifest["source_lock"]["adapter"] == "rgb":
+        metrics += ["rgb_answer_accuracy"]
+    return {"version": 1, "corpusScope": "case" if manifest["source_lock"]["adapter"] == "rgb" else "pooled", "name": manifest["dataset"] + "-" + profile["name"],
+            "dataset": {"path": "dataset.jsonl", "sha256": manifest["sha256"]["dataset.jsonl"], "format": "jsonl"},
+            "knowledgeBase": {"fixtures": "fixtures.jsonl", "fixtureSha256": manifest["sha256"]["fixtures.jsonl"],
+                              "embeddingRef": embedding, "chunking": profile["chunking"]},
+            "retrieval": profile["retrieval"],
+            "generation": {"modelRef": generation, "temperature": 0, "seed": profile["seed"],
+                           "maxTokens": profile["max_tokens"], "promptVersion": "public-rag-v1",
+                           "prompt": "Answer the question using only the supplied evidence. If evidence is insufficient, say insufficient information. Use the language of the question.",
+                           "contextTemplate": "Question: {{query}}\nEvidence:\n{{contexts}}"},
+            "metrics": metrics, "seed": profile["seed"],
+            "budget": {**profile["budget"], "allowPaid": paid},
+            "thresholds": {"recall": {"maxRegression": 0.05, "comparator": "higher_is_better"},
+                           "mrr": {"maxRegression": 0.05, "comparator": "higher_is_better"}},
+            "compare": {"bootstrapSamples": 10000, "confidenceLevel": 0.95, "minPairedCases": profile["minimum_pairs"],
+                        "failOnInconclusive": True}}
+
+
+def prepare_suite(args):
+    lock = read(ROOT / "benchmarks/public/sources.lock.json")
+    profile = read(ROOT / f"benchmarks/public/{args.profile}.json")
+    selected = set(args.dataset or [x["id"] for x in lock["datasets"]])
+    known = {x["id"] for x in lock["datasets"]}
+    if selected - known:
+        raise ValueError(f"unknown datasets: {selected-known}")
+    for entry in lock["datasets"]:
+        if entry["id"] not in selected:
+            continue
+        out = args.output / entry["id"]
+        if out.exists():
+            raise ValueError(f"output already exists: {out}; use a new directory to preserve evidence")
+        manifest = prepare(entry, args.cache, out, profile["case_limit"], profile["seed"],
+                           profile["distractors"], args.download, args.accept_unverified_license)
+        config = config_for(manifest, profile, args.embedding, args.generation)
+        (out / "benchmark.yaml").write_bytes(canonical(config))
+        print(f"prepared {entry['id']}: {manifest['cases']} cases, {manifest['corpus']} passages; no evaluation executed")
+
+
+def binary():
+    configured = os.environ.get("WEKNORA_BIN")
+    if configured:
+        return Path(configured).resolve()
+    out = ROOT / "artifacts/bin" / ("weknora.exe" if os.name == "nt" else "weknora")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    if command(["go", "build", "-o", out, "."], ROOT / "cli"):
+        raise RuntimeError("CLI build failed")
+    return out
+
+
+def run_suite(args):
+    if args.establish_baseline == bool(args.baselines):
+        raise ValueError("choose exactly one of --establish-baseline or --baselines")
+    cli = binary()
+    baseline = read(args.baselines) if args.baselines else {}
+    configs = sorted(args.input.glob("*/benchmark.yaml"))
+    if not configs:
+        raise ValueError("no prepared bundles")
+    results, failure = [], False
+    for path in configs:
+        config = read(path)
+        dataset = path.parent.name
+        if not args.establish_baseline and dataset not in baseline:
+            raise ValueError(f"missing baseline for {dataset}; initial baseline creation must be explicit")
+        out = args.output / dataset
+        if out.exists():
+            raise ValueError(f"refusing to overwrite {out}; recover the run from its receipt")
+        config["budget"]["allowPaid"] = args.allow_paid
+        if args.allow_paid:
+            if args.budget is None:
+                raise ValueError("--allow-paid also requires --budget with reviewed currency/per-call ceilings")
+            config["budget"] = {**read(args.budget), "allowPaid": True}
+        # Keep paths relative to the original immutable bundle.
+        resolved = path.parent / "benchmark.execution.yaml"
+        if resolved.exists():
+            raise ValueError(f"execution config already exists: {resolved}")
+        resolved.write_bytes(canonical(config))
+        argv = [cli, "eval", "run", "--config", resolved, "--wait", "--timeout", args.timeout,
+                "--output", out, "--format", "json"]
+        if dataset in baseline:
+            argv += ["--baseline", baseline[dataset]["run_id"]]
+        started = time.time()
+        code = command(argv, log=args.output / f"{dataset}.log")
+        detail = read(out / "run.json") if (out / "run.json").exists() else {}
+        run = detail.get("run", detail)
+        expected_commit = os.environ.get("WEKNORA_CODE_COMMIT")
+        if expected_commit and run.get("code_commit") != expected_commit:
+            code = 2
+            failure = True
+            print(f"{dataset}: server run code_commit does not match checkout", file=sys.stderr)
+        row = {"dataset": dataset, "language": read(path.parent / "dataset.lock.json")["language"],
+               "run_id": run.get("id"), "exit_code": code, "wall_seconds": time.time()-started,
+               "status": run.get("status", "not_created"), "gate": detail.get("gate", {}),
+               "metrics": detail.get("metrics", []), "protocol": read(path.parent / "dataset.lock.json")["protocol"]}
+        if run.get("status") in ["succeeded", "failed", "cancelled"]:
+            from collect import collect
+            collect(run["id"], out / "evidence")
+        results.append(row)
+        # Baseline runs with only relative thresholds are intentionally inconclusive.
+        rules = detail.get('gate', {}).get('rules') or detail.get('gate', {}).get('metrics') or []
+        missing_baseline_only = bool(rules) and all(r.get('status') == 'pass' or
+            (r.get('status') == 'inconclusive' and 'paired baseline observations are unavailable' in r.get('reason', '')
+             and 'incomplete' not in r.get('reason', '')) for r in rules)
+        accepted = args.establish_baseline and row["status"] == "succeeded" and code != 0 and detail.get("gate", {}).get("status") == "inconclusive" and bool(detail.get("metrics")) and missing_baseline_only
+        failure |= code != 0 and not accepted
+        if accepted:
+            row["baseline_review_required"] = True
+        shutil.copy2(path.parent / "dataset.lock.json", out / "dataset.lock.json") if out.exists() else None
+    args.output.mkdir(parents=True, exist_ok=True)
+    (args.output / "suite.json").write_bytes(canonical({"results": results, "passed": None if args.establish_baseline else not failure}))
+    render_report(results, args.output)
+    proposed = {r["dataset"]: {"run_id": r["run_id"], "status": r["status"]} for r in results if r["status"] == "succeeded"}
+    (args.output / "baseline.candidate.json").write_bytes(canonical(proposed))
+    return int(failure)
+
+
+def render_report(results, output):
+    for language in ["zh", "en"]:
+        selected = [r for r in results if r["language"] == language]
+        lines = [f"# EvalOps {language} report", "", "Adapted end-to-end protocols; no official leaderboard claim.", "",
+                 "| Dataset | Protocol | Run | Execution | Gate |", "|---|---|---|---|---|"]
+        for r in selected:
+            lines.append(f"| {r['dataset']} | {r['protocol']} | {r['run_id']} | {r['status']} | {r['gate'].get('status', 'unavailable')} |")
+        for r in selected:
+            lines += ["", f"## {r['dataset']}", "", "```json", json.dumps({"metrics": r["metrics"], "gate": r["gate"]}, ensure_ascii=False, indent=2), "```", ""]
+        (output / f"report-{language}.md").write_text("\n".join(lines), encoding="utf-8")
+
+
+def test_suite(args):
+    out = args.output
+    out.mkdir(parents=True, exist_ok=True)
+    checks = [([sys.executable, "-m", "unittest", "discover", "-s", "scripts/evalops", "-p", "test_*.py"], ROOT, "adapters"),
+              (["go", "test", "-json", "./internal/evalops/...", "./evaldata/wiki-prompt-cache", "./internal/types/...", "./internal/models/modelcall/...", "./internal/models/embedding/...", "./internal/models/chat/...", "./internal/models/rerank/...", "./internal/application/repository/...", "./internal/application/service/...", "./internal/database/...", "./internal/handler/...", "./internal/router/...", "./client/..."], ROOT, "backend"),
+              (["go", "test", "-json", "./cmd/eval/..."], ROOT / "cli", "cli"),
+              (["npm.cmd" if os.name == "nt" else "npm", "run", "test:evalops"], ROOT / "frontend", "frontend")]
+    # Existing optional memory eval tests are opt-in through this variable.
+    # Never inherit that opt-in into the offline regression job.
+    offline_env = {**os.environ, "WEKNORA_MEMORY_EVAL_MODEL": ""}
+    results = {name: command(argv, cwd, out / f"{name}.log", env=offline_env) for argv, cwd, name in checks}
+    (out / "checks.json").write_bytes(canonical(results))
+    return int(any(results.values()))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="action", required=True)
+    p = sub.add_parser("prepare")
+    p.add_argument("--profile", choices=["quick", "full"], default="quick")
+    p.add_argument("--dataset", action="append")
+    p.add_argument("--cache", type=Path, default=ROOT / "artifacts/datasets/cache")
+    p.add_argument("--output", type=Path, default=ROOT / "artifacts/datasets/quick")
+    p.add_argument("--download", action="store_true")
+    p.add_argument("--accept-unverified-license", action="store_true")
+    p.add_argument("--embedding", default="REPLACE_WITH_EMBEDDING_MODEL_ID")
+    p.add_argument("--generation", default="REPLACE_WITH_CHAT_MODEL_ID")
+    p = sub.add_parser("run")
+    p.add_argument("--input", type=Path, required=True)
+    p.add_argument("--output", type=Path, required=True)
+    p.add_argument("--baselines", type=Path)
+    p.add_argument("--establish-baseline", action="store_true")
+    p.add_argument("--allow-paid", action="store_true")
+    p.add_argument("--budget", type=Path)
+    p.add_argument("--timeout", default="12h")
+    p = sub.add_parser("test")
+    p.add_argument("--output", type=Path, default=ROOT / "artifacts/evalops-tests")
+    args = parser.parse_args()
+    try:
+        return {"prepare": prepare_suite, "run": run_suite, "test": test_suite}[args.action](args) or 0
+    except Exception as error:
+        print(f"evalops: {error}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

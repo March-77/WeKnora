@@ -41,6 +41,10 @@ const EvaluationBenchmarkConfigVersion = 1
 
 // EvaluationBenchmarkConfig is the versioned benchmark.yaml contract.
 type EvaluationBenchmarkConfig struct {
+	CorpusScope string `json:"corpus_scope,omitempty" yaml:"corpusScope,omitempty"`
+	EmbeddingCacheNamespace string `json:"embedding_cache_namespace,omitempty" yaml:"embeddingCacheNamespace,omitempty"`
+	Budget *EvaluationBudget `json:"budget,omitempty" yaml:"budget,omitempty"`
+	EmbeddingCacheBypass bool `json:"embedding_cache_bypass,omitempty" yaml:"embeddingCacheBypass,omitempty"`
 	Version       int                            `json:"version" yaml:"version"`
 	Name          string                         `json:"name" yaml:"name"`
 	Dataset       EvaluationDatasetConfig        `json:"dataset" yaml:"dataset"`
@@ -87,6 +91,8 @@ type EvaluationRetrievalConfig struct {
 }
 
 type EvaluationGenerationConfig struct {
+	Prompt string `json:"prompt,omitempty" yaml:"prompt,omitempty"`
+	ContextTemplate string `json:"context_template,omitempty" yaml:"contextTemplate,omitempty"`
 	ModelRef      string  `json:"model_ref" yaml:"modelRef"`
 	Temperature   float64 `json:"temperature" yaml:"temperature"`
 	Seed          int64   `json:"seed,omitempty" yaml:"seed,omitempty"`
@@ -358,6 +364,7 @@ type WikiPromptCacheExperimentCase struct {
 }
 
 type WikiPromptCacheExperimentRequest struct {
+	Budget *EvaluationBudget `json:"budget,omitempty"`
 	ModelID       string                          `json:"model_id"`
 	SystemRules   string                          `json:"system_rules"`
 	SharedContext string                          `json:"shared_context"`
@@ -402,6 +409,7 @@ type WikiPromptCacheVariantSummary struct {
 }
 
 type WikiPromptCacheExperimentReport struct {
+	RunID string `json:"run_id,omitempty"`
 	ModelID             string                          `json:"model_id,omitempty"`
 	InputFingerprint    string                          `json:"input_fingerprint"`
 	PriceVersion        string                          `json:"price_version,omitempty"`
@@ -603,4 +611,15 @@ func (c *Client) GetEvaluationResult(ctx context.Context, taskID string) (*Evalu
 		return nil, err
 	}
 	return &envelope.Data, nil
+}
+
+// EvaluationBudget is the server-enforced conservative provider reservation policy.
+type EvaluationBudget struct {
+	AllowPaid        bool   `json:"allow_paid" yaml:"allowPaid"`
+	MaxCalls         int64  `json:"max_calls" yaml:"maxCalls"`
+	MaxCostNanos     int64  `json:"max_cost_nanos" yaml:"maxCostNanos"`
+	PerCallCostNanos int64  `json:"per_call_cost_nanos" yaml:"perCallCostNanos"`
+	MaxInputBytes    int64  `json:"max_input_bytes" yaml:"maxInputBytes"`
+	MaxOutputTokens  int64  `json:"max_output_tokens" yaml:"maxOutputTokens"`
+	Currency        string `json:"currency" yaml:"currency"`
 }

@@ -339,7 +339,7 @@ function normalizeModelCall(row: ModelCallLedgerRow): ModelCallLedgerRow {
     ...row,
     cache_status: row.cache_status || row.provider_cache_status,
     latency_ms: row.latency_ms ?? row.duration_ms,
-    estimated_cost: row.estimated_cost ?? (typeof row.estimated_cost_nanos === 'number'
+    estimated_cost: row.cost_status && !['priced_reported', 'priced_estimated'].includes(String(row.cost_status)) ? undefined : row.estimated_cost ?? (typeof row.estimated_cost_nanos === 'number'
       ? row.estimated_cost_nanos / 1e9
       : undefined),
     status: row.status || row.outcome,
@@ -471,7 +471,7 @@ export async function getModelCallSummary(
     by_model: summary.by_model?.map((row) => ({
       ...row,
       model: row.model || row.model_name || row.model_id,
-      estimated_cost: row.estimated_cost ?? (typeof row.estimated_cost_nanos === 'number'
+      estimated_cost: Number(row.unpriced_calls) > 0 || !row.currency ? undefined : row.estimated_cost ?? (typeof row.estimated_cost_nanos === 'number'
         ? row.estimated_cost_nanos / 1e9
         : undefined),
       latency_ms: row.latency_ms ?? row.duration_p95_ms,
@@ -485,7 +485,7 @@ function normalizeTimeSeriesPoint(point: ModelCallTimeSeriesPoint): ModelCallTim
   return {
     ...point,
     model: point.model || point.model_name || point.model_id,
-    estimated_cost: point.estimated_cost ?? (typeof point.estimated_cost_nanos === 'number'
+    estimated_cost: Number(point.unpriced_calls) > 0 || !point.currency ? undefined : point.estimated_cost ?? (typeof point.estimated_cost_nanos === 'number'
       ? point.estimated_cost_nanos / 1e9
       : undefined),
     p95_latency_ms: point.p95_latency_ms ?? point.duration_p95_ms,

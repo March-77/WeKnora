@@ -214,11 +214,11 @@ type EvaluationRun struct {
 	FixtureHash       string               `json:"fixture_hash" gorm:"type:varchar(64);not null;default:''"`
 	ConfigFingerprint string               `json:"config_fingerprint" gorm:"type:varchar(64);not null;default:'';index"`
 
-	ConfigSnapshot      JSON `json:"config_snapshot" gorm:"type:jsonb;not null;default:'{}'"`
+	ConfigSnapshot JSON `json:"config_snapshot" gorm:"type:jsonb;not null;default:'{}'"`
 	// InputBundle contains the verified fixture records needed to recover a
 	// queued run after restart. It is intentionally excluded from API JSON so
 	// source documents are not duplicated into run metadata responses.
-	InputBundle          JSON `json:"-" gorm:"type:jsonb;not null;default:'{}'"`
+	InputBundle         JSON `json:"-" gorm:"type:jsonb;not null;default:'{}'"`
 	EnvironmentSnapshot JSON `json:"environment_snapshot" gorm:"type:jsonb;not null;default:'{}'"`
 	ModelSnapshot       JSON `json:"model_snapshot" gorm:"type:jsonb;not null;default:'{}'"`
 	PriceSnapshot       JSON `json:"price_snapshot" gorm:"type:jsonb;not null;default:'{}'"`
@@ -354,16 +354,18 @@ type EvaluationRunProgressUpdate struct {
 }
 
 type EvaluationRunStatusUpdate struct {
-	ExpectedStatuses []EvaluationRunStatus
-	Status           EvaluationRunStatus
-	GateStatus       *EvaluationGateStatus
-	ErrorCode        string
-	ErrorMessage     string
-	CompletedAt      *time.Time
-	CancelledAt      *time.Time
+	ExpectedLeaseOwner string
+	ExpectedStatuses   []EvaluationRunStatus
+	Status             EvaluationRunStatus
+	GateStatus         *EvaluationGateStatus
+	ErrorCode          string
+	ErrorMessage       string
+	CompletedAt        *time.Time
+	CancelledAt        *time.Time
 }
 
 type EvaluationCaseStatusUpdate struct {
+	ExpectedLeaseOwner  string
 	ExpectedStatuses    []EvaluationCaseStatus
 	Status              EvaluationCaseStatus
 	Classification      string

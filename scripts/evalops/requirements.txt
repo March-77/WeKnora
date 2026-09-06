@@ -1,0 +1,2 @@
+# The adapter uses no dataset loader code from remote repositories.
+pyarrow==21.0.0

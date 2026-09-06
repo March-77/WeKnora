@@ -23,17 +23,21 @@ const (
 // client; a remote client must upload their content rather than asking the
 // server to open the client's filesystem.
 type EvaluationBenchmarkConfig struct {
-	Version       int                            `json:"version" yaml:"version"`
-	Name          string                         `json:"name" yaml:"name"`
-	Dataset       EvaluationDatasetConfig        `json:"dataset" yaml:"dataset"`
-	KnowledgeBase EvaluationKnowledgeBaseConfig  `json:"knowledge_base" yaml:"knowledgeBase"`
-	Retrieval     EvaluationRetrievalConfig      `json:"retrieval" yaml:"retrieval"`
-	Generation    EvaluationGenerationConfig     `json:"generation" yaml:"generation"`
-	Judge         *EvaluationJudgeConfig         `json:"judge,omitempty" yaml:"judge,omitempty"`
-	Metrics       []string                       `json:"metrics" yaml:"metrics"`
-	Thresholds    map[string]EvaluationThreshold `json:"thresholds,omitempty" yaml:"thresholds,omitempty"`
-	Compare       *EvaluationCompareConfig       `json:"compare,omitempty" yaml:"compare,omitempty"`
-	Seed          int64                          `json:"seed,omitempty" yaml:"seed,omitempty"`
+	CorpusScope             string                         `json:"corpus_scope,omitempty" yaml:"corpusScope,omitempty"`
+	EmbeddingCacheNamespace string                         `json:"embedding_cache_namespace,omitempty" yaml:"embeddingCacheNamespace,omitempty"`
+	Budget                  *EvaluationBudget              `json:"budget,omitempty" yaml:"budget,omitempty"`
+	EmbeddingCacheBypass    bool                           `json:"embedding_cache_bypass,omitempty" yaml:"embeddingCacheBypass,omitempty"`
+	Version                 int                            `json:"version" yaml:"version"`
+	Name                    string                         `json:"name" yaml:"name"`
+	Dataset                 EvaluationDatasetConfig        `json:"dataset" yaml:"dataset"`
+	KnowledgeBase           EvaluationKnowledgeBaseConfig  `json:"knowledge_base" yaml:"knowledgeBase"`
+	Retrieval               EvaluationRetrievalConfig      `json:"retrieval" yaml:"retrieval"`
+	Generation              EvaluationGenerationConfig     `json:"generation" yaml:"generation"`
+	Judge                   *EvaluationJudgeConfig         `json:"judge,omitempty" yaml:"judge,omitempty"`
+	Metrics                 []string                       `json:"metrics" yaml:"metrics"`
+	Thresholds              map[string]EvaluationThreshold `json:"thresholds,omitempty" yaml:"thresholds,omitempty"`
+	Compare                 *EvaluationCompareConfig       `json:"compare,omitempty" yaml:"compare,omitempty"`
+	Seed                    int64                          `json:"seed,omitempty" yaml:"seed,omitempty"`
 }
 
 type EvaluationDatasetConfig struct {
@@ -69,11 +73,13 @@ type EvaluationRetrievalConfig struct {
 }
 
 type EvaluationGenerationConfig struct {
-	ModelRef      string  `json:"model_ref" yaml:"modelRef"`
-	Temperature   float64 `json:"temperature" yaml:"temperature"`
-	Seed          int64   `json:"seed,omitempty" yaml:"seed,omitempty"`
-	MaxTokens     int     `json:"max_tokens,omitempty" yaml:"maxTokens,omitempty"`
-	PromptVersion string  `json:"prompt_version,omitempty" yaml:"promptVersion,omitempty"`
+	Prompt          string  `json:"prompt,omitempty" yaml:"prompt,omitempty"`
+	ContextTemplate string  `json:"context_template,omitempty" yaml:"contextTemplate,omitempty"`
+	ModelRef        string  `json:"model_ref" yaml:"modelRef"`
+	Temperature     float64 `json:"temperature" yaml:"temperature"`
+	Seed            int64   `json:"seed,omitempty" yaml:"seed,omitempty"`
+	MaxTokens       int     `json:"max_tokens,omitempty" yaml:"maxTokens,omitempty"`
+	PromptVersion   string  `json:"prompt_version,omitempty" yaml:"promptVersion,omitempty"`
 }
 
 type EvaluationJudgeConfig struct {
@@ -260,6 +266,17 @@ func (c *EvaluationBenchmarkConfig) ApplyDefaults() {
 }
 
 func (c EvaluationBenchmarkConfig) Validate() error {
+	if c.CorpusScope != "" && c.CorpusScope != "pooled" && c.CorpusScope != "case" {
+		return errors.New("corpusScope must be pooled or case")
+	}
+	if len(c.EmbeddingCacheNamespace) > 128 {
+		return errors.New("embeddingCacheNamespace exceeds 128 bytes")
+	}
+	if c.Budget != nil {
+		if err := c.Budget.Validate(); err != nil {
+			return err
+		}
+	}
 	if c.Version != EvaluationBenchmarkConfigVersion {
 		return fmt.Errorf("evaluation benchmark: unsupported version %d", c.Version)
 	}

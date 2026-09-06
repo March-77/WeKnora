@@ -1,4 +1,4 @@
--- SQLite mirror of versioned migration 000085_evalops. JSON snapshots are
+-- SQLite mirror of versioned migration 000092_evalops. JSON snapshots are
 -- stored as TEXT and validated by the Go types at the repository boundary.
 
 CREATE TABLE IF NOT EXISTS evaluation_runs (

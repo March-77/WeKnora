@@ -56,17 +56,5 @@ if [ -n "${EVALOPS_BASELINE_RUN_ID:-}" ]; then
 fi
 go run . "${RUN_ARGS[@]}"
 
-# A real Wiki cache A/B produces provider calls and cost, so it is explicit
-# opt-in. It renders the frozen 6fb85810^ legacy template and current stable
-# template over the same three-page fixture before invoking the public CLI/API.
-if [ "${EVALOPS_RUN_WIKI_AB:-0}" = "1" ]; then
-  TEMP_WIKI_REQUEST=$(mktemp "${TMPDIR:-/tmp}/weknora-wiki-ab.XXXXXX.json")
-  (
-    cd "$REPO_ROOT"
-    go run ./evaldata/wiki-prompt-cache --model "$EVALOPS_CHAT_MODEL_ID" >"$TEMP_WIKI_REQUEST"
-  )
-  go run . eval wiki-cache-ab \
-    --request "$TEMP_WIKI_REQUEST" \
-    --output "$ARTIFACT_DIR/wiki-prompt-cache-ab.json" \
-    --format json
-fi
+# For the budgeted production embedding/Wiki experiment, use
+# scripts/evalops/cache_experiment.py with --execute and a reviewed budget.

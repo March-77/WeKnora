@@ -16,6 +16,7 @@ type WikiPromptCacheExperimentCase struct {
 // historical monolithic ordering and the stable-prefix ordering. ModelID is a
 // tenant-scoped saved chat model; credentials never appear in this payload.
 type WikiPromptCacheExperimentRequest struct {
+	Budget        *EvaluationBudget               `json:"budget,omitempty"`
 	ModelID       string                          `json:"model_id"`
 	SystemRules   string                          `json:"system_rules"`
 	SharedContext string                          `json:"shared_context"`
@@ -60,6 +61,7 @@ type WikiPromptCacheVariantSummary struct {
 }
 
 type WikiPromptCacheExperimentReport struct {
+	RunID               string                          `json:"run_id,omitempty"`
 	ModelID             string                          `json:"model_id,omitempty"`
 	InputFingerprint    string                          `json:"input_fingerprint"`
 	PriceVersion        string                          `json:"price_version,omitempty"`

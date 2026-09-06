@@ -466,6 +466,9 @@ func (r *evaluationRepository) TransitionRunStatus(
 	}
 	query := r.db.WithContext(ctx).Model(&types.EvaluationRun{}).
 		Where("tenant_id = ? AND id = ?", tenantID, runID)
+	if update.ExpectedLeaseOwner != "" {
+		query = query.Where("lease_owner = ? AND lease_expires_at > ?", update.ExpectedLeaseOwner, time.Now().UTC())
+	}
 	if len(update.ExpectedStatuses) > 0 {
 		query = query.Where("status IN ?", update.ExpectedStatuses)
 	}
@@ -514,6 +517,9 @@ func (r *evaluationRepository) TransitionCaseStatus(
 	}
 	query := r.db.WithContext(ctx).Model(&types.EvaluationCase{}).
 		Where("tenant_id = ? AND run_id = ? AND id = ?", tenantID, runID, caseID)
+	if update.ExpectedLeaseOwner != "" {
+		query = query.Where("lease_owner = ? AND lease_expires_at > ?", update.ExpectedLeaseOwner, time.Now().UTC())
+	}
 	if len(update.ExpectedStatuses) > 0 {
 		query = query.Where("status IN ?", update.ExpectedStatuses)
 	}
@@ -884,6 +890,7 @@ func (r *evaluationRepository) ListExpiredTemporaryResources(
 		Where("temporary_knowledge_base_id <> ''").
 		Where("temporary_resource_released_at IS NULL").
 		Where("temporary_resource_lease_expires_at IS NOT NULL AND temporary_resource_lease_expires_at <= ?", now).
+		Where("lease_expires_at IS NULL OR lease_expires_at <= ?", now).
 		Order("temporary_resource_lease_expires_at ASC, id ASC").
 		Limit(evaluationListLimit(limit)).Find(&runs).Error
 	return runs, err

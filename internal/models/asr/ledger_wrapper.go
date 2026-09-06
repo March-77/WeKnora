@@ -35,7 +35,7 @@ func (l *ledgerASR) Transcribe(ctx context.Context, audio []byte, file string) (
 	}
 	scope := modelcall.EvalScopeFromContext(ctx)
 	if recorder := modelcall.DefaultRecorder(); recorder != nil {
-		recorder.Record(ctx, modelcall.Event{Descriptor: l.descriptor, RunID: scope.RunID, CaseID: scope.CaseID, InputItems: 1, InputBytes: int64(len(audio)), AudioMillis: millis, StartedAt: started, Duration: time.Since(started), Outcome: outcome, ErrorType: errorType, Usage: modelcall.Usage{Source: source, ProviderCache: modelcall.CacheStatusUnsupported}})
+		recorder.Record(ctx, modelcall.Event{ProviderRequests: 1, Descriptor: l.descriptor, RunID: scope.RunID, CaseID: scope.CaseID, InputItems: 1, InputBytes: int64(len(audio)), AudioMillis: millis, StartedAt: started, Duration: time.Since(started), Outcome: outcome, ErrorType: errorType, Usage: modelcall.Usage{Source: source, ProviderCache: modelcall.CacheStatusUnsupported}})
 	}
 	return result, err
 }

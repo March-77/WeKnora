@@ -7,6 +7,7 @@ import {
   modelCallRunPath,
   modelCallTokenTotal,
   resolveUsageTimeRange,
+  customUsageTimeRange,
   summaryCacheHitRate,
   summaryErrorRate,
 } from './modelUsageState.ts'
@@ -19,6 +20,16 @@ test('creates deterministic UTC windows and appropriate aggregation buckets', ()
     bucket: 'hour',
   })
   assert.equal(resolveUsageTimeRange('30d', now).bucket, 'day')
+})
+
+test('accepts explicit ranges and rejects incomplete or reversed windows', () => {
+  assert.equal(customUsageTimeRange('', '2026-09-01'), null)
+  assert.equal(customUsageTimeRange('2026-09-02', '2026-09-01'), null)
+  assert.equal(customUsageTimeRange('bad', '2026-09-01'), null)
+  assert.deepEqual(customUsageTimeRange('2026-09-01T10:00:00+08:00', '2026-09-01T11:00:00+08:00'), {
+    start_time: '2026-09-01T02:00:00.000Z', end_time: '2026-09-01T03:00:00.000Z', bucket: 'hour',
+  })
+  assert.deepEqual(groupTimeSeries([{ timestamp: '2026-09-01', estimated_cost: undefined }], 'estimated_cost'), [])
 })
 
 test('normalizes server percentage forms and never counts unsupported cache as misses', () => {

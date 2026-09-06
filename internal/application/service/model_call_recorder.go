@@ -57,9 +57,9 @@ type recorderLastError struct {
 	at      time.Time
 }
 
-// modelCallRecorder performs no database work on the provider request path.
-// The queue is bounded and enqueue is non-blocking; overload and persistence
-// failure are visible through Stats but never fail a model call.
+// modelCallRecorder queues ordinary traffic without blocking providers.
+// Evaluation traffic persists synchronously and marks missing evidence so the
+// evaluation can stop before publishing incomplete results.
 type modelCallRecorder struct {
 	repo   interfaces.ModelCallRepository
 	config ModelCallRecorderConfig
@@ -100,17 +100,32 @@ func (r *modelCallRecorder) Record(ctx context.Context, event modelcall.Event) {
 	}
 	entry, err := r.buildEntry(ctx, event)
 	if err != nil {
+		modelcall.RecordEvidenceFailure(ctx, err)
 		count := r.droppedInvalid.Add(1)
 		r.setLastError(err)
 		r.logDrop("invalid_event", count, err)
 		return
 	}
 	if entry == nil {
+		modelcall.RecordEvidenceFailure(ctx, fmt.Errorf("model call tenant is missing"))
 		count := r.droppedMissingTenant.Add(1)
 		r.logDrop("missing_tenant", count, nil)
 		return
 	}
 
+	if entry.RunID != "" {
+		writeCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 10*time.Second)
+		defer cancel()
+		r.accepted.Add(1)
+		if err := r.createBatch(writeCtx, []*types.ModelCallLedger{entry}); err != nil {
+			r.droppedDBError.Add(1)
+			r.setLastError(err)
+			modelcall.RecordEvidenceFailure(ctx, err)
+		} else {
+			r.written.Add(1)
+		}
+		return
+	}
 	r.stateMu.RLock()
 	if r.closed {
 		r.stateMu.RUnlock()
@@ -205,7 +220,7 @@ func (r *modelCallRecorder) buildEntry(ctx context.Context, event modelcall.Even
 
 	price := event.Price.Clone()
 	if price.Version == "" && price.Currency == "" && len(price.Rates) == 0 {
-		if configured, found := modelcall.PriceSnapshotFor(tenantID, event.ModelID); found {
+		if configured, found := modelcall.PriceSnapshotForContext(ctx, event.ModelID); found {
 			price = configured
 		}
 	}
@@ -239,7 +254,7 @@ func (r *modelCallRecorder) buildEntry(ctx context.Context, event modelcall.Even
 		}
 	}
 
-	return &types.ModelCallLedger{
+	return &types.ModelCallLedger{ProviderRequests: event.ProviderRequests,
 		ID: uuid.NewString(), TenantID: tenantID, ModelOwnerTenantID: ownerTenantID,
 		RequestID: boundedUTF8(requestID, 128), RunID: boundedUTF8(event.RunID, 64),
 		CaseID:    boundedUTF8(event.CaseID, 64),

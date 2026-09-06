@@ -22,7 +22,7 @@ import (
 const (
 	maxConfigBytes      = 1 << 20
 	maxDatasetBytes     = 32 << 20
-	maxFixtureBytes     = 64 << 20
+	maxFixtureBytes     = 256 << 20
 	maxDatasetCases     = 10_000
 	maxJSONLRecordBytes = 1 << 20
 	maxChunkSize        = 1 << 20
@@ -140,6 +140,19 @@ func applyConfigDefaults(config *sdk.EvaluationBenchmarkConfig) {
 }
 
 func validateConfig(config sdk.EvaluationBenchmarkConfig) error {
+	b := config.Budget
+	if b == nil || b.MaxCalls <= 0 || b.MaxCalls > 10_000_000 || b.MaxInputBytes <= 0 || b.MaxInputBytes > 256<<20 || b.MaxOutputTokens <= 0 || b.MaxOutputTokens > 32768 {
+		return errors.New("budget requires finite positive maxCalls, maxInputBytes and maxOutputTokens")
+	}
+	if b.MaxCostNanos < 0 || b.PerCallCostNanos < 0 || b.PerCallCostNanos > b.MaxCostNanos || b.AllowPaid && (b.PerCallCostNanos == 0 || b.MaxCostNanos == 0 || strings.TrimSpace(b.Currency) == "") {
+		return errors.New("paid budget requires reviewed currency and positive per-call/total cost bounds")
+	}
+	if config.CorpusScope != "" && config.CorpusScope != "pooled" && config.CorpusScope != "case" {
+		return errors.New("corpusScope must be pooled or case")
+	}
+	if len(config.EmbeddingCacheNamespace) > 128 {
+		return errors.New("embeddingCacheNamespace exceeds 128 bytes")
+	}
 	if config.Version != sdk.EvaluationBenchmarkConfigVersion {
 		return fmt.Errorf("unsupported benchmark version %d", config.Version)
 	}

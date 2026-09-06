@@ -120,6 +120,11 @@ func executeRun(ctx context.Context, options *runOptions, format *cmdutil.Format
 		return cmdutil.WrapHTTP(err, "create evaluation run")
 	}
 	result := RunResult{Run: *run}
+	if options.Wait && strings.TrimSpace(options.Output) != "" {
+		if _, err := writeRunReceipt(options.Output, bundle, run); err != nil {
+			return cmdutil.Wrapf(cmdutil.CodeLocalFileIO, err, "write run receipt before waiting")
+		}
+	}
 	if !options.Wait {
 		if strings.TrimSpace(options.Output) != "" {
 			artifacts, artifactErr := writeRunReceipt(options.Output, bundle, run)
@@ -143,11 +148,11 @@ func executeRun(ctx context.Context, options *runOptions, format *cmdutil.Format
 		}
 		return cmdutil.WrapHTTP(err, "wait for evaluation run")
 	}
-	cases, err := service.ListEvaluationCases(ctx, run.ID, maxDatasetCases, 0)
+	cases, err := collectEvaluationCases(ctx, service, run.ID, detail.Run.TotalCases)
 	if err != nil {
 		return cmdutil.WrapHTTP(err, "list completed evaluation cases")
 	}
-	artifacts, err := writeAcceptanceArtifacts(options.Output, bundle, detail, cases.Items)
+	artifacts, err := writeAcceptanceArtifacts(options.Output, bundle, detail, cases)
 	if err != nil {
 		return cmdutil.Wrapf(cmdutil.CodeLocalFileIO, err, "write evaluation artifacts")
 	}
@@ -200,4 +205,35 @@ func emitRunResult(format *cmdutil.FormatOptions, result RunResult) error {
 		fmt.Fprintf(iostreams.IO.Out, "Artifacts: %s\nManifest:  %s\n", result.Artifacts.Directory, filepath.Join(result.Artifacts.Directory, "manifest.json"))
 	}
 	return nil
+}
+
+func collectEvaluationCases(ctx context.Context, service runCommandService, runID string, expected int) ([]sdk.EvaluationCase, error) {
+	cases := []sdk.EvaluationCase{}
+	seen := map[string]bool{}
+	for {
+		page, err := service.ListEvaluationCases(ctx, runID, 200, len(cases))
+		if err != nil {
+			return nil, err
+		}
+		if page == nil {
+			return nil, errors.New("server returned no case page")
+		}
+		for _, item := range page.Items {
+			if seen[item.ID] {
+				return nil, fmt.Errorf("duplicate case %s while paginating", item.ID)
+			}
+			seen[item.ID] = true
+			cases = append(cases, item)
+		}
+		if len(cases) == page.Total {
+			break
+		}
+		if len(page.Items) == 0 || len(cases) > maxDatasetCases || len(cases) > page.Total {
+			return nil, errors.New("incomplete or inconsistent case pagination")
+		}
+	}
+	if expected != len(cases) {
+		return nil, fmt.Errorf("case evidence incomplete: got %d, expected %d", len(cases), expected)
+	}
+	return cases, nil
 }

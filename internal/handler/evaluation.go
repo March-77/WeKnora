@@ -22,7 +22,7 @@ type EvaluationHandler struct {
 }
 
 const (
-	evaluationRunRequestBodyLimit = 70 << 20
+	evaluationRunRequestBodyLimit = 280 << 20
 	wikiABRequestBodyLimit        = 5 << 20
 )
 
@@ -299,9 +299,12 @@ func (e *EvaluationHandler) ModelCallSummary(c *gin.Context) {
 	total, failed, known, hits := int64(0), int64(0), int64(0), int64(0)
 	promptTokens, completionTokens, totalTokens := int64(0), int64(0), int64(0)
 	costByCurrency := map[string]int64{}
+	unpriced, providerRequests := int64(0), int64(0)
 	p95 := int64(0)
 	byModel := make([]types.ModelCallSummary, 0, len(rows))
 	for _, row := range rows {
+		unpriced += row.UnpricedCalls
+		providerRequests += row.ProviderRequests
 		total += row.Calls
 		failed += row.Errors
 		known += row.ProviderCacheKnown
@@ -324,13 +327,14 @@ func (e *EvaluationHandler) ModelCallSummary(c *gin.Context) {
 	var costNanos any
 	var estimatedCost any
 	currency := ""
-	if len(costByCurrency) == 1 {
+	if len(costByCurrency) == 1 && unpriced == 0 {
 		for unit, value := range costByCurrency {
 			currency, costNanos, estimatedCost = unit, value, float64(value)/1e9
 		}
 	}
 	c.JSON(http.StatusOK, gin.H{"success": true, "data": gin.H{
 		"total_calls": total, "success_calls": total - failed, "failed_calls": failed,
+		"unpriced_calls": unpriced, "provider_requests": providerRequests,
 		"error_rate": safeRatio(failed, total), "cache_hit_rate": hitRate, "cache_supported_calls": known,
 		"prompt_tokens": promptTokens, "completion_tokens": completionTokens, "total_tokens": totalTokens,
 		"estimated_cost_nanos": costNanos, "estimated_cost": estimatedCost, "currency": currency,

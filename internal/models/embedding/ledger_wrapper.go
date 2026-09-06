@@ -61,14 +61,16 @@ func (l *ledgerEmbedder) call(ctx context.Context, texts []string, invoke func(c
 		errorType = "canceled"
 	}
 	scope := modelcall.EvalScopeFromContext(ctx)
-	event := modelcall.Event{Descriptor: l.descriptor, RunID: scope.RunID, CaseID: scope.CaseID, InputItems: int64(len(texts)), InputBytes: bytes, StartedAt: started, Duration: time.Since(started), Outcome: outcome, ErrorType: errorType, Usage: modelcall.Usage{EmbeddingTokens: providerTokens, Source: modelcall.UsageSourceEstimated, ProviderCache: modelcall.CacheStatusUnsupported}, AppCacheHits: cache.Hits.Load(), AppCacheMisses: cache.Misses.Load(), AppCacheBytesRead: cache.BytesRead.Load(), AppCacheBytesWritten: cache.BytesWritten.Load()}
+	event := modelcall.Event{ProviderRequests: cache.ProviderRequests.Load(), Descriptor: l.descriptor, RunID: scope.RunID, CaseID: scope.CaseID, InputItems: int64(len(texts)), InputBytes: bytes, StartedAt: started, Duration: time.Since(started), Outcome: outcome, ErrorType: errorType, Usage: modelcall.Usage{EmbeddingTokens: providerTokens, Source: modelcall.UsageSourceEstimated, ProviderCache: modelcall.CacheStatusUnsupported}, AppCacheHits: cache.Hits.Load(), AppCacheMisses: cache.Misses.Load(), AppCacheBytesRead: cache.BytesRead.Load(), AppCacheBytesWritten: cache.BytesWritten.Load()}
 	if recorder := modelcall.DefaultRecorder(); recorder != nil {
 		recorder.Record(ctx, event)
+	} else if scope.RunID != "" {
+		modelcall.RecordEvidenceFailure(ctx, errors.New("evaluation model call recorder unavailable"))
 	}
 	return result, err
 }
 func wrapEmbeddingLedger(inner Embedder, config Config) Embedder {
-	if inner == nil || modelcall.DefaultRecorder() == nil {
+	if inner == nil {
 		return inner
 	}
 	provider := config.Provider

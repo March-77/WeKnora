@@ -20,6 +20,10 @@ func writeTestFile(t *testing.T, path, content string) {
 func validConfig(datasetHash string) string {
 	return fmt.Sprintf(`version: 1
 name: smoke
+budget:
+  maxCalls: 100
+  maxInputBytes: 1048576
+  maxOutputTokens: 512
 dataset:
   path: dataset.jsonl
   sha256: %s
@@ -105,6 +109,7 @@ func TestValidateConfigRejectsUnboundedModelWork(t *testing.T) {
 
 func validConfigForValidationTest() sdk.EvaluationBenchmarkConfig {
 	return sdk.EvaluationBenchmarkConfig{
+		Budget:  &sdk.EvaluationBudget{MaxCalls: 100, MaxInputBytes: 1048576, MaxOutputTokens: 512},
 		Version: sdk.EvaluationBenchmarkConfigVersion,
 		Name:    "bounded",
 		Dataset: sdk.EvaluationDatasetConfig{Path: "dataset.jsonl", SHA256: strings.Repeat("a", 64), Format: "jsonl"},

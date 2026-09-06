@@ -1,0 +1,4 @@
+services:
+  app:
+    environment:
+      WEKNORA_CODE_COMMIT: ${WEKNORA_CODE_COMMIT:?required}

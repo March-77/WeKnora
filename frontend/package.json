@@ -11,6 +11,7 @@
     "build-only": "vite build",
     "type-check": "vue-tsc --build",
     "test": "tsx --test",
+    "test:evalops": "tsx --test src/api/evaluation/index.test.ts src/views/evaluation/evaluationViewModel.test.ts src/views/settings/model/modelUsageState.test.ts src/config/settingsRoute.test.ts",
     "check-i18n": "tsx --test src/i18n/localeKeyAudit.test.ts",
     "scan-i18n-gaps": "tsx src/i18n/localeGapScan.ts",
     "regenerate-i18n-locales": "tsx src/i18n/regeneratePrunedLocales.ts"

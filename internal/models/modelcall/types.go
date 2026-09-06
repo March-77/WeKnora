@@ -19,8 +19,8 @@ import (
 	"time"
 )
 
-// Recorder is intentionally fail-open. Implementations must return quickly and
-// must never make a provider call fail because observability is unavailable.
+// Recorder is fail-open for ordinary traffic. Evaluation implementations may
+// persist synchronously and flag incomplete evidence through the context.
 type Recorder interface {
 	Record(ctx context.Context, event Event)
 }
@@ -102,6 +102,7 @@ type Usage struct {
 // Event is one completed logical model call. ErrorType must be a normalized
 // class such as "timeout" or "upstream_429", never an upstream response body.
 type Event struct {
+	ProviderRequests int64
 	Descriptor
 	RequestID         string
 	RunID             string
@@ -266,6 +267,9 @@ func (e Event) Quantities() map[Meter]int64 {
 		uncached = 0
 	}
 	requestCount := int64(1)
+	if e.ProviderRequests > 0 {
+		requestCount = e.ProviderRequests
+	}
 	// An embedding ledger row represents the application-level call so cache
 	// evidence remains visible. When that call was a complete application-cache
 	// hit, no provider request occurred and request-based pricing must be zero.

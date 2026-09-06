@@ -36,3 +36,12 @@ compare:
   minPairedCases: 3
   failOnInconclusive: false
 seed: 2026
+
+budget:
+  allowPaid: false
+  maxCalls: 100
+  maxCostNanos: 0
+  perCallCostNanos: 0
+  maxInputBytes: 1048576
+  maxOutputTokens: 512
+  currency: USD

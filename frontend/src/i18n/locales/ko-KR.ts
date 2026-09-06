@@ -2051,6 +2051,11 @@ export default {
       columns: { field: '필드' },
     },
     ledger: {
+      startTime: '시작 (현지 시간)',
+      endTime: '종료 (현지 시간)',
+      invalidTimeRange: '종료 시간이 시작 시간보다 늦은 유효한 범위를 선택하세요.',
+      unpricedNotice: '{count}개 호출의 가격 정보가 불완전합니다. 알 수 없는 비용은 0이 아닙니다.',
+
       catalogTab: '모델 카탈로그', usageTab: '사용 원장', title: '모델 호출 원장',
       description: '모델 호출량, 토큰, 캐시 동작, 지연 시간, 오류 및 예상 비용을 감사합니다.',
       estimatedCostNotice: '비용은 기록된 가격 버전을 사용한 추정치이며 공급자 청구서가 최종 기준입니다.',

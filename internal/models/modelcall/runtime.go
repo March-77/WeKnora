@@ -61,6 +61,10 @@ func PriceSnapshotFor(tenantID uint64, modelID string) (PriceSnapshot, bool) {
 }
 
 func PriceSnapshotForContext(ctx context.Context, modelID string) (PriceSnapshot, bool) {
+	if prices, ok := ctx.Value(priceScopeKey{}).(map[string]PriceSnapshot); ok {
+		value, found := prices[modelID]
+		return value.Clone(), found
+	}
 	tenantID, ok := types.TenantIDFromContext(ctx)
 	if !ok {
 		return PriceSnapshot{}, false
@@ -92,6 +96,7 @@ func EvalScopeFromContext(ctx context.Context) EvalScope {
 
 type cacheObservationKey struct{}
 type CacheObservation struct {
+	ProviderRequests atomic.Int64
 	Hits         atomic.Int64
 	Misses       atomic.Int64
 	BytesRead    atomic.Int64
@@ -134,4 +139,21 @@ func ObserveCache(ctx context.Context, hits, misses, bytesRead, bytesWritten int
 	observation.Misses.Add(misses)
 	observation.BytesRead.Add(bytesRead)
 	observation.BytesWritten.Add(bytesWritten)
+}
+
+func ObserveProviderRequest(ctx context.Context) {
+	if observation, ok := ctx.Value(cacheObservationKey{}).(*CacheObservation); ok {
+		observation.ProviderRequests.Add(1)
+	}
+}
+
+type priceScopeKey struct{}
+
+// WithPriceSnapshots freezes run pricing; an absent model remains unpriced.
+func WithPriceSnapshots(ctx context.Context, prices map[string]PriceSnapshot) context.Context {
+	copied := map[string]PriceSnapshot{}
+	for id, price := range prices {
+		copied[id] = price.Clone()
+	}
+	return context.WithValue(ctx, priceScopeKey{}, copied)
 }

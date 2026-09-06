@@ -32,7 +32,7 @@ func (l *ledgerVLM) Predict(ctx context.Context, images [][]byte, prompt string)
 	}
 	scope := modelcall.EvalScopeFromContext(ctx)
 	if recorder := modelcall.DefaultRecorder(); recorder != nil {
-		recorder.Record(ctx, modelcall.Event{Descriptor: l.descriptor, RunID: scope.RunID, CaseID: scope.CaseID, InputItems: 1, InputBytes: int64(bytes), ImageCount: int64(len(images)), StartedAt: started, Duration: time.Since(started), Outcome: outcome, ErrorType: errorType, Usage: modelcall.Usage{Source: modelcall.UsageSourceUnknown, ProviderCache: modelcall.CacheStatusUnsupported}})
+		recorder.Record(ctx, modelcall.Event{ProviderRequests: 1, Descriptor: l.descriptor, RunID: scope.RunID, CaseID: scope.CaseID, InputItems: 1, InputBytes: int64(bytes), ImageCount: int64(len(images)), StartedAt: started, Duration: time.Since(started), Outcome: outcome, ErrorType: errorType, Usage: modelcall.Usage{Source: modelcall.UsageSourceUnknown, ProviderCache: modelcall.CacheStatusUnsupported}})
 	}
 	return result, err
 }

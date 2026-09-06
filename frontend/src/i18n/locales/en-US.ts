@@ -4781,6 +4781,11 @@ export default {
       columns: { field: 'Field' },
     },
     ledger: {
+      startTime: 'Start (local time)',
+      endTime: 'End (local time)',
+      invalidTimeRange: 'Choose a valid range with end after start.',
+      unpricedNotice: '{count} calls lack complete pricing; unknown costs are not zero.',
+
       catalogTab: 'Model catalog', usageTab: 'Usage ledger', title: 'Model call ledger',
       description: 'Audit model volume, tokens, cache behavior, latency, errors, and estimated cost.',
       estimatedCostNotice: 'Costs are estimates derived from the recorded price version; provider invoices remain authoritative.',
