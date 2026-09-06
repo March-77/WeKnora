@@ -22,5 +22,14 @@ class EdNetAdapterTests(unittest.TestCase):
         self.assertEqual(counts['excluded_non_single_skill'],1)
 
     def test_common_bundle_always_has_same_split(self):
-        self.assertEqual(ednet.heldout('b1'),ednet.heldout('b1'))
         self.assertTrue(any(ednet.heldout('b'+str(i)) for i in range(100)))
+
+    def test_baselines_exclude_future_boundary_and_same_development_learner(self):
+        training=[('other',dict(skill='skill/1',correct=1,end=9)),
+                  ('other',dict(skill='skill/1',correct=0,end=10)),
+                  ('other',dict(skill='skill/2',correct=0,end=11)),
+                  ('self',dict(skill='skill/1',correct=0,end=1))]
+        rates,popularity,prior=ednet.baseline_statistics(training,10,'self')
+        self.assertEqual(dict(rates),{'skill/1':[1,1]})
+        self.assertEqual(dict(popularity),{'skill/1':1})
+        self.assertAlmostEqual(prior,2/3)

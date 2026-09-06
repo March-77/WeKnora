@@ -55,6 +55,16 @@ def point(r):
     return dict(EvidenceType='quiz_answer', Direction='positive' if r['correct'] else 'negative',
                 Weight=1.2, HalfLifeDays=120, OccurredAt=stamp(r['end']))
 
+def baseline_statistics(training, cutoff, learner):
+    rates, popularity = defaultdict(lambda: [0, 0]), Counter()
+    for owner, r in training:
+        if owner == learner or r['end'] >= cutoff:
+            continue
+        rates[r['skill']][0] += r['correct']; rates[r['skill']][1] += 1
+        popularity[r['skill']] += 1
+    global_rate = (1 + sum(v[0] for v in rates.values())) / (2 + sum(v[1] for v in rates.values()))
+    return rates, popularity, global_rate
+
 def convert(archive, questions_path, out, learners=1000):
     out.mkdir(parents=True, exist_ok=False)
     questions = {r['question_id']: r for r in csv.DictReader(questions_path.open(encoding='utf-8'))}
@@ -71,14 +81,8 @@ def convert(archive, questions_path, out, learners=1000):
             split = 'development' if i < learners // 5 else 'test'
             data[name] = (split, records)
             audits[name] = dict(split=split, **counts)
-    rates, popularity = defaultdict(lambda: [0, 0]), Counter()
-    for split, records in data.values():
-        if split != 'development': continue
-        for r in records:
-            if heldout(r['bundle']): continue
-            rates[r['skill']][0] += r['correct']; rates[r['skill']][1] += 1
-            popularity[r['skill']] += 1
-    global_rate = (1 + sum(v[0] for v in rates.values())) / (2 + sum(v[1] for v in rates.values()))
+    training = [(name, r) for name, (split, records) in data.items() if split == 'development'
+                for r in records if not heldout(r['bundle'])]
     outputs = {s: dict(status='public_observed', source='https://github.com/riiid/ednet', license='CC-BY-NC-4.0',
                       label_origin='Publisher answer keys joined with actual KT1 first responses; no local annotators.',
                       protocol='benchmarks/learning-graph/study/PUBLIC_PROTOCOL.md#ednet-v1', split=s, cases=[])
@@ -87,6 +91,7 @@ def convert(archive, questions_path, out, learners=1000):
         if len(records) < 5:
             audits[name]['no_case'] = 'fewer_than_5_eligible_first_attempts'; continue
         cutoff = records[int(.7 * (len(records)-1))]['start']
+        rates, popularity, global_rate = baseline_statistics(training, cutoff, name)
         history = [r for r in records if r['end'] < cutoff and not heldout(r['bundle'])]
         future = [r for r in records if r['start'] > cutoff and heldout(r['bundle'])]
         histories = defaultdict(list)
@@ -118,7 +123,8 @@ def convert(archive, questions_path, out, learners=1000):
     provenance = dict(seed=SEED, learners=learners, catalog_size=len(catalog),
                       raw_sha256=file_hash(archive), questions_sha256=file_hash(questions_path),
                       raw_archive=str(archive), questions=str(questions_path),
-                      global_training_rate=global_rate, learners_audit=audits)
+                      baseline_policy='Development non-heldout bundles completed strictly before each case cutoff; exclude current development learner.',
+                      learners_audit=audits)
     for split, payload in outputs.items():
         path=out/(split+'.json'); path.write_text(json.dumps(payload, separators=(',', ':')), encoding='utf-8')
         provenance[split] = dict(cases=len(payload['cases']), sha256=file_hash(path),
