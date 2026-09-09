@@ -63,3 +63,7 @@ miniprogram/project.private.config.json
 
 # Isolated Topic 4 secrets, databases and verification artifacts
 /.local/learning-graph/
+
+# Reviewed, sanitized Topic 4 public acceptance logs.
+!demo/evidence/final/verification/acceptance.log
+!demo/evidence/final/wiki-worker-selected.log

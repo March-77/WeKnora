@@ -19,3 +19,6 @@ cli/acceptance/testdata/**/*.json text eol=lf
 # Preserve the exact publisher and prepared-input bytes recorded in manifests.
 demo/textbook/** -text
 demo/evidence/** -text
+
+# Preserve saved official source hashes in submission evidence.
+docs/official/*.txt -text
