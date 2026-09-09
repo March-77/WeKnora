@@ -1,8 +1,11 @@
 # Hello算法真实流程：最终入口
 
+> 2026-09-09分支整理更新：最终代码`68a66e50f6fec1b533a44f49ec8a85a3e6186910`已重新完成干净同版本verify。Go1687/前端608/i18n11/Python12通过；额外对话/记忆257通过、2项模型评估跳过、0失败。新录屏使用[逐镜头剧本](RECORDING_SCRIPT.md)和[已备数据](recording-data.json)，不是复用已删除原文的旧验收库。以下为此前实际运行记录；其版本/截图不改写，最新汇总见[SUBMISSION](../SUBMISSION.md)。
+
+
 最新完整教材记录为 [FINAL_RUN.md](FINAL_RUN.md)，旧记录保留在下文。固定三节教材与来源/许可/hash在 [textbook/manifest.json](textbook/manifest.json)，新空库参数化复演见 [REPLAY.md](REPLAY.md)，截图与说明见 [TOUR.md](TOUR.md)。
 
-最新代码3a9f4013完整verify已通过（Go1687、前端608、国际化11、Python12，失败0/跳过0）。真实Wiki清空等待点及截图/弹窗缺口已经补齐。最终generation5、2未知、证据/会话0；数组原文档已按验收删除。没有扩大有效性实验或修改负结论。发布/身份仍待确认。
+此前代码3a9f4013完整verify已通过（Go1687、前端608、国际化11、Python12，失败0/跳过0）。真实Wiki清空等待点及截图/弹窗缺口已经补齐。最终generation5、2未知、证据/会话0；数组原文档已按验收删除。没有扩大有效性实验或修改负结论。发布/身份仍待确认。
 
 ## 以下为此前运行的历史记录
 

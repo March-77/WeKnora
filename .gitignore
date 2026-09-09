@@ -67,3 +67,4 @@ miniprogram/project.private.config.json
 # Reviewed, sanitized Topic 4 public acceptance logs.
 !demo/evidence/final/verification/acceptance.log
 !demo/evidence/final/wiki-worker-selected.log
+!demo/evidence/cleanup-20260909/*.log

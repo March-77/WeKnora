@@ -2,14 +2,14 @@
   "status": "local_engineering_ready_pending_identity_and_public_release",
   "verification": {
     "status": "passed_engineering_checks_only",
-    "started_at": "20260906T142850Z",
-    "commit": "3a9f4013d2fe6f32cd35ba45610fdc08a8918e5b",
+    "started_at": "20260909T154110Z",
+    "commit": "68a66e50f6fec1b533a44f49ec8a85a3e6186910",
     "dirty": false,
     "tests_run": true,
     "tracked_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "finished_at": "2026-09-06T14:32:44.077091+00:00",
-    "duration_seconds": 233.639,
-    "end_commit": "3a9f4013d2fe6f32cd35ba45610fdc08a8918e5b",
+    "finished_at": "2026-09-09T15:47:03.966895+00:00",
+    "duration_seconds": 353.658,
+    "end_commit": "68a66e50f6fec1b533a44f49ec8a85a3e6186910",
     "end_dirty": false
   },
   "counts": {
@@ -49,7 +49,7 @@
     "mermaid_failed": 0
   },
   "real_wiki_race": "demo/evidence/final/wiki-race-final/wiki-race-result.json",
-  "runtime_note": "Real backend acceptance ran fc8410e9; 3a9f4013 changes only dialog layout. Runtime browser screenshots after fix use final frontend dist. Backend learning code unchanged since b6da56fe.",
+  "runtime_note": "68a66e50 removes unused LearningService injection from ordinary chat and unused Python declarations; learning service, repository, frontend and Wiki-race script remain identical to 3a9f4013. Historical real browser/Wiki tests retain their original versions. Full verify and additional chat/memory tests reran after cleanup.",
   "limitations": [
     "No overall algorithm advantage established",
     "No independent Chinese labels or causal learning gain",
@@ -71,5 +71,31 @@
     "path": "demo/evidence/final/final-export-20260909.json"
   },
   "browser_resumed_at": "2026-09-09",
-  "code_changes_after_verification": false
+  "code_changes_after_verification": false,
+  "extra_chat_memory_regression": {
+    "pass": 257,
+    "fail": 0,
+    "skip": 2,
+    "packages": 2,
+    "skipped_tests": [
+      "TestPromptEval",
+      "TestTopicMergeEval"
+    ],
+    "skip_reason": "Existing model prompt evaluations require WEKNORA_MEMORY_EVAL_MODEL; not run for removal of unused chat dependency.",
+    "evidence": "demo/evidence/cleanup-20260909/chat-memory.log"
+  },
+  "cleanup_runtime_readback": {
+    "at": "2026-09-09T15:47:26.450215+00:00",
+    "code_commit": "68a66e50f6fec1b533a44f49ec8a85a3e6186910",
+    "image_id": "sha256:e5fe7a347424d2910529b343fdf90d4884964e633df77df78e4881aaad5d1460",
+    "scope": "Read-only existing dedicated demo profile after rebuilt app restart; no model calls",
+    "generation": 5,
+    "evidence": 0,
+    "sessions": 0,
+    "unknown_states": 2,
+    "status": "passed"
+  },
+  "recording_data": "demo/recording-data.json",
+  "recording_script": "demo/RECORDING_SCRIPT.md",
+  "verification_log": "demo/evidence/cleanup-20260909/acceptance.log"
 }

@@ -1,9 +1,44 @@
 {
   "schema_version": 1,
-  "code_commit": "3a9f4013d2fe6f32cd35ba45610fdc08a8918e5b",
+  "code_commit": "68a66e50f6fec1b533a44f49ec8a85a3e6186910",
   "assembled_on": "2026-09-09",
   "scope": "See README.md and per-run records for capture dates/versions; no image edits; excludes this index itself",
   "files": [
+    {
+      "path": "README.md",
+      "bytes": 3651,
+      "sha256": "9be948f10067d4bd57c98283ee45f110c9c271d0e8e0e0ea27f2c1f46d9c2f54"
+    },
+    {
+      "path": "cleanup-20260909/acceptance.log",
+      "bytes": 1765567,
+      "sha256": "bb67b6a2912aac0ec56a0d2fd2587f1c77dceac65558e75dd1abbc64c7e8b7ca"
+    },
+    {
+      "path": "cleanup-20260909/chat-memory-status.json",
+      "bytes": 710,
+      "sha256": "b87bd6d98bf65c8b05a74ebde0d3dfb107ac9de70bddb9b302808154bd3d0b38"
+    },
+    {
+      "path": "cleanup-20260909/chat-memory.log",
+      "bytes": 371181,
+      "sha256": "dd35faa16f17212384a9bc84498dd161873d2e079cc0299e8272af13741f31f6"
+    },
+    {
+      "path": "cleanup-20260909/redaction.json",
+      "bytes": 694,
+      "sha256": "f4f975abe033b4d90d9f1168b5348e408534eac359e2f7cc33ae05e14719f708"
+    },
+    {
+      "path": "cleanup-20260909/runtime-readback.json",
+      "bytes": 393,
+      "sha256": "763517e0af8fce53f78bd72d7a3ee24ef83eaa96b7188beaf6a2c1f2b1024e46"
+    },
+    {
+      "path": "cleanup-20260909/status.json",
+      "bytes": 439,
+      "sha256": "0ca6049bd57819c762e024e963ceefa4b2b9a3d3b0e9934895cb48ee36194f13"
+    },
     {
       "path": "final/00-empty.jpg",
       "bytes": 49810,
@@ -695,9 +730,9 @@
       "sha256": "ecaa765d8231dc13e8325dcbb0a9ba61a0e3a309d1e686c22f7dac197e4fac1a"
     },
     {
-      "path": "README.md",
-      "bytes": 3378,
-      "sha256": "5cad378a4059be195b4784a9a87c8fd905a602c302a5054109d180291f6f064d"
+      "path": "history/hello-algo-results-ce8ca84f.json",
+      "bytes": 2194,
+      "sha256": "63dc3fc2a4f132d89553ceba8db7a6514228d0df328229348990b8b61b23e42a"
     }
   ],
   "total_bytes": 5024413

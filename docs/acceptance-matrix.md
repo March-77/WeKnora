@@ -9,13 +9,15 @@
 | 真正Wiki后台清空 | 实际UPDATE在清空完成后仍等待；释放/完成/连续读回；旧证据/会话/掌握/推荐ID不恢复，正常Wiki保留 | [完整结果](../demo/evidence/final/wiki-race-final/wiki-race-result.json) |
 | 来源/内容/撤权/旧会话 | 正文保持来源使用题目快照；来源移除/原文档删除撤销贡献、旧题404；撤权拒绝读/写/导出/清空 | [生命周期](../demo/evidence/final/lifecycle/lifecycle-result.json)、[权限](../demo/evidence/final/permissions.json) |
 | 浏览器可读性 | 修复练习弹窗受面板裁切；Chrome完整视口与连续滚动视口，含原始AX | [修复前后](../demo/FINAL_RUN.md) |
-| 最终verify | 干净3a9f4013开始/结束同SHA；Go1687（10包）、前端608、i18n11、Python12；失败0/跳过0；前后端构建/站点/资产通过 | [完整日志](../demo/evidence/final/verification/acceptance.log)、[执行状态](../demo/evidence/final/verification/status.json) |
+| 最终verify | 干净68a66e50开始/结束同SHA；Go1687（10包）、前端608、i18n11、Python12；主验收失败0/跳过0；构建/站点/资产通过 | [完整日志](../demo/evidence/cleanup-20260909/acceptance.log)、[执行状态](../demo/evidence/cleanup-20260909/status.json) |
+| 精简后的对话/记忆回归 | 257通过、0失败、2跳过（原有模型提示词评估未配置，不计通过） | [回归日志](../demo/evidence/cleanup-20260909/chat-memory.log)、[精简说明](learning-graph-cleanup.md) |
+| 录屏材料准备 | 三份上传教材+17份原始素材hash一致；12题可执行核验；8–10分钟逐镜头剧本 | [剧本](../demo/RECORDING_SCRIPT.md)、[数据](../demo/recording-data.json) |
 | 文档/来源/证据交付 | 59站点文档144链接0坏链、61Mermaid0失败；固定教材hash、公开证据与演示脚本 | [复演](../demo/REPLAY.md)、[证据hash索引](../demo/evidence/index.json) |
 | 重启与最终清空 | 9月9日恢复仍generation4且旧证据/会话0；只同步两条新记忆；再次清空generation5、2未知0置信度、证据/会话0 | [最终读回](../demo/evidence/final/final-export-20260909.json) |
 | 研究限制 | 无整体优势；无中文独立标签/因果学习增益/移动端/压力验证，不标通过 | [负结果](../benchmarks/learning-graph/study/RESULTS.md) |
 | 官方公开提交 | 姓名、GitHub身份、成果URL及推送/最终Tag/正式发送授权尚待用户提供 | [YAML](../submission.yaml)、[邮件草稿](../demo/SUBMISSION_EMAIL.txt) |
 
-最终代码完整SHA：`3a9f4013d2fe6f32cd35ba45610fdc08a8918e5b`。verify于2026-09-06 14:28:50Z–14:32:44Z运行233.639秒，Go1.26.8/Node24.14.1/Python3.13.11/Docker29.7.2。9月9日只恢复服务、补拍和整理材料，没有用旧测试证明新行为代码。
+最终代码完整SHA：`68a66e50f6fec1b533a44f49ec8a85a3e6186910`。verify于2026-09-09 15:41:10Z–15:47:03Z运行353.658秒，Go1.26.8/Node24.14.1/Python3.13.11/Docker29.7.2。额外对话/记忆回归10.483秒。此前3a9f4013结果作为历史保留；本次清理后已重新验证，录屏剧本为待执行材料，不是新视频。
 
 ## 历史验收记录（保留原始时点，已被上表替代）
 

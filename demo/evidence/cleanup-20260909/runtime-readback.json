@@ -1,0 +1,11 @@
+{
+  "at": "2026-09-09T15:47:26.450215+00:00",
+  "code_commit": "68a66e50f6fec1b533a44f49ec8a85a3e6186910",
+  "image_id": "sha256:e5fe7a347424d2910529b343fdf90d4884964e633df77df78e4881aaad5d1460",
+  "scope": "Read-only existing dedicated demo profile after rebuilt app restart; no model calls",
+  "generation": 5,
+  "evidence": 0,
+  "sessions": 0,
+  "unknown_states": 2,
+  "status": "passed"
+}

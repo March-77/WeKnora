@@ -1,0 +1,14 @@
+[
+  {
+    "file": "acceptance.log",
+    "raw_sha256": "86c601d2d127727049d3e3fd810a0451e5adf04151a3033eaed69352384b6579",
+    "public_sha256": "bb67b6a2912aac0ec56a0d2fd2587f1c77dceac65558e75dd1abbc64c7e8b7ca",
+    "redaction": "Host worktree/user-home paths replaced; LF and terminal trailing whitespace normalized; no test events removed."
+  },
+  {
+    "file": "chat-memory.log",
+    "raw_sha256": "02f211b81155a3f8b0d66a7baf212ad2930c9d71c6bdc9a1ccf7fb2fc74bc830",
+    "public_sha256": "dd35faa16f17212384a9bc84498dd161873d2e079cc0299e8272af13741f31f6",
+    "redaction": "Host worktree/user-home paths replaced; LF and terminal trailing whitespace normalized; no test events removed."
+  }
+]

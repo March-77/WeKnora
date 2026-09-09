@@ -1,0 +1,33 @@
+{
+  "commit": "68a66e50f6fec1b533a44f49ec8a85a3e6186910",
+  "dirty": false,
+  "started_at": "2026-09-09T15:44:05.220043+00:00",
+  "finished_at": "2026-09-09T15:44:15.703137+00:00",
+  "duration_seconds": 10.483,
+  "command": [
+    "docker",
+    "compose",
+    "--project-name",
+    "weknora-learning-graph",
+    "--project-directory",
+    ".",
+    "--env-file",
+    ".local/learning-graph/compose.env",
+    "-f",
+    "docker/compose.learning-graph.yaml",
+    "--profile",
+    "verification",
+    "run",
+    "--no-deps",
+    "--rm",
+    "-T",
+    "go-check",
+    "go",
+    "test",
+    "-json",
+    "-count=1",
+    "./internal/handler/session",
+    "./internal/application/service/memory"
+  ],
+  "exit_code": 0
+}

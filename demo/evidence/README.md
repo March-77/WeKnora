@@ -1,8 +1,9 @@
 # 证据目录说明
 
-此目录随Git提交。入口为 [演示导览](../TOUR.md) 与 [完整运行记录](../FINAL_RUN.md)，文件清单与SHA256见 [index.json](index.json)。最终代码3a9f4013d2fe6f32cd35ba45610fdc08a8918e5b；脚本/运行版本差异在各运行JSON和FINAL_RUN明确记录。
+此目录随Git提交。入口为 [演示导览](../TOUR.md) 与 [完整运行记录](../FINAL_RUN.md)，文件清单与SHA256见 [index.json](index.json)。9月6日浏览器验证代码3a9f4013d2fe6f32cd35ba45610fdc08a8918e5b；最新精简代码68a66e50f6fec1b533a44f49ec8a85a3e6186910；脚本/运行版本差异在各运行JSON和FINAL_RUN明确记录。
 
-- `final/verification/`：完整verify事件与结果，运行开始/结束同一干净代码SHA。日志仅去除宿主用户名路径，原日志hash与处理说明在redaction.json；没有移除测试事件或失败。
+- `cleanup-20260909/`：干净68a66e50完整verify、普通对话/记忆额外回归与新版镜像重启读回；模型提示词2项跳过单独记录，日志保留全部事件。
+- `final/verification/`：此前3a9f4013完整verify事件与结果，运行开始/结束同一干净代码SHA。日志仅去除宿主用户名路径，原日志hash与处理说明在redaction.json；没有移除测试事件或失败。
 - `final/wiki-race-first/`：SQL字面量判定不适用于预编译语句的首次失败，不能算通过。
 - `final/wiki-race-fixed/`：修正检查器后真实任务首次成功；非干净脚本阶段以记录及后续正式复跑为准。
 - `final/wiki-race-final/`：干净fc8410e9上的确定性真实后台任务成功；3a9f4013仅修复前端弹窗，后端/脚本未变。

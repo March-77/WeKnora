@@ -1,5 +1,8 @@
 # 浏览器实际运行：最终入口
 
+> 2026-09-09分支整理更新：最终代码`68a66e50f6fec1b533a44f49ec8a85a3e6186910`已重新完成干净同版本verify。Go1687/前端608/i18n11/Python12通过；额外对话/记忆257通过、2项模型评估跳过、0失败。新录屏使用[逐镜头剧本](RECORDING_SCRIPT.md)和[已备数据](recording-data.json)，不是复用已删除原文的旧验收库。以下为此前实际运行记录；其版本/截图不改写，最新汇总见[SUBMISSION](../SUBMISSION.md)。
+
+
 最新实际过程在 [FINAL_RUN.md](FINAL_RUN.md)，按序观看 [TOUR.md](TOUR.md)，照做命令在 [REPLAY.md](REPLAY.md)。9月6日新空库真实三节上传→解析/模型Wiki→记忆关联/拒识→12题与状态/推荐→导出/删除/清空；真实Wiki任务在清空时仍运行的确定性验收已通过。练习弹窗裁切已修复并保留完整桌面截图。9月9日恢复和补拍有独立时间线，最终generation5证据/会话0。
 
 公开证据在 [evidence/final](evidence/final/)，原图/AX/JSON/verify日志可直接随仓库取得。以下种子和旧教材流程仅作历史回归，不用来替代最新真实生成。

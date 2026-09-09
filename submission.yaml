@@ -14,5 +14,5 @@ result:
 repository:
   url: "https://github.com/March-77/WeKnora"
   branch: "codex/rhino-learning-graph"
-  commit: "3a9f4013d2fe6f32cd35ba45610fdc08a8918e5b"
+  commit: "68a66e50f6fec1b533a44f49ec8a85a3e6186910"
   tag: "REPLACE_AFTER_FINAL_FREEZE_TAG"

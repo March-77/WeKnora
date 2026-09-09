@@ -1,8 +1,8 @@
 # 课题四最终本地交接（2026-09-09）
 
-[SUBMISSION](../SUBMISSION.md)为唯一最新入口，相关代码最终SHA `3a9f4013d2fe6f32cd35ba45610fdc08a8918e5b` 已完成干净同版本全量verify。所有材料、原始截图/AX、JSON、公开完整日志、官方存档均已准备，参见 [验收矩阵](acceptance-matrix.md)、[演示](../demo/TOUR.md)、[新空库复演](../demo/REPLAY.md)。
+[SUBMISSION](../SUBMISSION.md)为唯一最新入口，相关代码最终SHA `68a66e50f6fec1b533a44f49ec8a85a3e6186910` 已完成干净同版本全量verify。所有材料、原始截图/AX、JSON、公开完整日志、官方存档均已准备，参见 [验收矩阵](acceptance-matrix.md)、[演示](../demo/TOUR.md)、[新空库复演](../demo/REPLAY.md)。
 
-只操作 `WeKnora-learning-graph` 分支 `codex/rhino-learning-graph`；原工作区及课题三均未修改。最近修复为真实Wiki等待判定、教材脚本参数化/跨平台hash保护、练习弹窗body挂载与可滚动布局。所有旧失败保留并标明不算通过。
+只操作 `WeKnora-learning-graph` 分支 `codex/rhino-learning-graph`；原工作区及课题三均未修改。本次已移除普通对话闲置学习服务依赖、清理脚本声明，补齐[录屏剧本](../demo/RECORDING_SCRIPT.md)和[备好数据](../demo/recording-data.json)。完整verify：Go1687/前端608/i18n11/Python12通过，主验收失败跳过0；额外对话/记忆257通过、0失败、2项模型评估跳过。此前修复为真实Wiki等待判定、教材脚本参数化/跨平台hash保护、练习弹窗body挂载与可滚动布局。所有旧失败保留并标明不算通过。
 
 后台Wiki竞态通过：清空提交后真实写入仍在锁等待，释放后任务完成，旧画像不恢复，普通Wiki结果保留。9月9日恢复服务未恢复旧画像；补拍只同步明确新增的两条记忆。最终generation5、证据0、会话0、2学习目标未知0置信度；原数组文档已按验收删除。长期记忆独立保留，完整复演需要新空库。
 

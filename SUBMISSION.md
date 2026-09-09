@@ -13,11 +13,11 @@
 
 ## 冻结版本与实际验证
 
-最终代码：`3a9f4013d2fe6f32cd35ba45610fdc08a8918e5b`，分支 `codex/rhino-learning-graph`。完整命令 `python scripts/learning-graph.py verify` 在2026-09-06 14:28:50Z–14:32:44Z运行，233.639秒，开始/结束同一完整SHA且均干净。Go1.26.8、Node24.14.1、Python3.13.11、Docker29.7.2。
+最终代码：`68a66e50f6fec1b533a44f49ec8a85a3e6186910`，分支 `codex/rhino-learning-graph`。完整命令 `python scripts/learning-graph.py verify` 于2026-09-09 15:41:10Z–15:47:03Z运行353.658秒，开始/结束同一完整SHA且均干净。Go1.26.8、Node24.14.1、Python3.13.11、Docker29.7.2。
 
-Go测试/子测试记录1,687通过（10包），前端608、国际化11、Python12通过；各自失败0/跳过0。前后端生产构建、资产、文档站构建通过；59文档144内部链接无失效、61幅Mermaid无失败。完整日志在[acceptance.log](demo/evidence/final/verification/acceptance.log)，状态在[status.json](demo/evidence/final/verification/status.json)。这不是整个仓库所有Go包，也不是学习效果证明。后续材料提交仅整理文档与证据。
+Go测试/子测试1,687通过（10包），前端608、国际化11、Python12通过；主验收各项失败0/跳过0。生产构建、资产和文档站构建通过；59文档144内部链接无失效、61幅Mermaid无失败。另测普通对话/记忆2包：257通过、0失败、2跳过；跳过为原有需模型配置的TestPromptEval与TestTopicMergeEval，不冒充通过。完整[主日志](demo/evidence/cleanup-20260909/acceptance.log)、[状态](demo/evidence/cleanup-20260909/status.json)、[额外回归日志](demo/evidence/cleanup-20260909/chat-memory.log)可审阅。构建仍有大chunk警告，未声称压力/移动端性能通过。
 
-真实Wiki确定性竞态在干净 `fc8410e9bbc376b8a5c2464016053efee200e754` 运行；最终代码相比它仅修复练习弹窗挂载/滚动。后端及竞态脚本字节未变，受影响前端经完整verify和真实浏览器复核。报告同时保留首次失败和首次成功，不能把不同版本结果混称一次运行。
+本次[精简](docs/learning-graph-cleanup.md)移除普通对话的闲置学习服务注入、脚本无用声明；学习服务/仓储、前端、Wiki竞态脚本与此前3a9f4013字节相同。真实Wiki确定性竞态仍引用干净fc8410e9的实际运行，9月6日弹窗复核仍引用3a9f4013的实际截图；没有把它们改写为本次重新拍摄。新版镜像重启后[读回](demo/evidence/cleanup-20260909/runtime-readback.json)仍为generation5、证据/会话0、2节点未知且置信度0。此前[verify](demo/evidence/final/verification/status.json)和所有失败记录保留，后续材料提交不改行为代码。
 
 ## 官方底线与提交条件
 
