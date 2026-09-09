@@ -36,8 +36,7 @@ type Handler struct {
 	// after an agent turn completes. May be nil when the sandbox backend does
 	// not support artifact collection; handlers must check before using.
 	artifactCollector *service.ArtifactCollector
-	memoryService     interfaces.MemoryService   // Service for cross-session long-term memory
-	learningService   interfaces.LearningService // Evidence-backed per-person Wiki learning graph
+	memoryService     interfaces.MemoryService // Service for cross-session long-term memory
 }
 
 // NewHandler creates a new instance of Handler with all necessary dependencies
@@ -60,7 +59,6 @@ func NewHandler(
 	temporaryDocuments interfaces.TemporaryDocumentService,
 	artifactCollector *service.ArtifactCollector,
 	memoryService interfaces.MemoryService,
-	learningService interfaces.LearningService,
 ) *Handler {
 	return &Handler{
 		sessionService:       sessionService,
@@ -79,7 +77,6 @@ func NewHandler(
 		temporaryDocuments:   temporaryDocuments,
 		artifactCollector:    artifactCollector,
 		memoryService:        memoryService,
-		learningService:      learningService,
 		attachmentProcessor: NewAttachmentProcessor(
 			fileService,
 			documentReader,

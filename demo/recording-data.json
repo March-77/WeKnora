@@ -1,0 +1,315 @@
+{
+  "classification": "Prepared recording inputs; formative process demonstration, not independent efficacy labels",
+  "verified_at": "2026-09-09T15:40:55.988673+00:00",
+  "publisher_revision": "28c1e74c1d3594fca7cc41b78a6bd18b700c5ce9",
+  "downloaded_at": "2026-09-06T10:37:58.733147+00:00",
+  "author": "陈振宇 (krahets) 与 Hello 算法贡献者",
+  "license": "CC BY-NC-SA 4.0",
+  "source_manifest": "textbook/manifest.json",
+  "unique_publisher_files": 17,
+  "upload_files": 3,
+  "verified_files": 20,
+  "answer_checks": 12,
+  "demo_expected_correct": 8,
+  "demo_expected_incorrect": 4,
+  "verification_command": "python -m unittest discover -s scripts -p test_learning_graph_hello.py",
+  "reproduction": "RECORDING_SCRIPT.md",
+  "memories": [
+    {
+      "content": "数组",
+      "kind": "fact",
+      "status": "active",
+      "purpose": "association when unique"
+    },
+    {
+      "content": "栈",
+      "kind": "fact",
+      "status": "active",
+      "purpose": "association when unique"
+    },
+    {
+      "content": "火星气象观测",
+      "kind": "fact",
+      "status": "active",
+      "purpose": "unrelated rejection"
+    }
+  ],
+  "files": [
+    {
+      "path": "textbook/raw/LICENSE",
+      "bytes": 20849,
+      "sha256": "1349a4b6148492b44f629e64eed676612e234fe9a839e4f3b277c1482c8849f1"
+    },
+    {
+      "path": "textbook/raw/docs/chapter_array_and_linkedlist/array.md",
+      "bytes": 9356,
+      "sha256": "6185a356483eb48d1dd6147da3781c930921b615d1b98ab71a1fb819ffdbfeeb"
+    },
+    {
+      "path": "textbook/raw/codes/python/chapter_array_and_linkedlist/array.py",
+      "bytes": 2700,
+      "sha256": "9a046f8ab2c5a4371c774a9af4e3db9bb9d86b2b06beea32b4b57f4b6ba2e6c3"
+    },
+    {
+      "path": "textbook/raw/docs/chapter_array_and_linkedlist/array.assets/array_definition.png",
+      "bytes": 14336,
+      "sha256": "e0da1289f374eb2bd525fcc43034c00c49d1c6ce82ba3f6565443680e6e06d29"
+    },
+    {
+      "path": "textbook/raw/docs/chapter_array_and_linkedlist/array.assets/array_memory_location_calculation.png",
+      "bytes": 16009,
+      "sha256": "26cb72b28d010beef7b99f8dfa8aabc6afd0a0389fddf8725ed6a5f55495ffba"
+    },
+    {
+      "path": "textbook/raw/docs/chapter_array_and_linkedlist/array.assets/array_insert_element.png",
+      "bytes": 20575,
+      "sha256": "caee8828baacf51ffc700642324ae64c9893f7ce248d01ee6ad30201454f4996"
+    },
+    {
+      "path": "textbook/raw/docs/chapter_array_and_linkedlist/array.assets/array_remove_element.png",
+      "bytes": 19850,
+      "sha256": "aa8df7e7ebefca29db4c2367ddef449a118c01d17fda586e5f1d2866a0c493ac"
+    },
+    {
+      "path": "textbook/raw/docs/chapter_array_and_linkedlist/linked_list.md",
+      "bytes": 23006,
+      "sha256": "889e34c11168cb33fcc540511358adeca7cced1222f9b2b53474f18b5fac436b"
+    },
+    {
+      "path": "textbook/raw/codes/python/chapter_array_and_linkedlist/linked_list.py",
+      "bytes": 1869,
+      "sha256": "e778f6b150ab84416c0878e395dd8e886bf464e051ee4ab7b4bd1d2e6e6c24d4"
+    },
+    {
+      "path": "textbook/raw/docs/chapter_array_and_linkedlist/linked_list.assets/linkedlist_definition.png",
+      "bytes": 19997,
+      "sha256": "aa75e123e8778f1c3311b24f264a3f941a42d3d9809719ae7d2b64402c5c4551"
+    },
+    {
+      "path": "textbook/raw/docs/chapter_array_and_linkedlist/linked_list.assets/linkedlist_insert_node.png",
+      "bytes": 15185,
+      "sha256": "0318b736a44022fae54aefec87c74b83a5623bb52e3091c939f987eff05da9aa"
+    },
+    {
+      "path": "textbook/raw/docs/chapter_array_and_linkedlist/linked_list.assets/linkedlist_remove_node.png",
+      "bytes": 17482,
+      "sha256": "34466fac87193c79afa774a33573d79f395cc4b936632775f333c2895a85bc85"
+    },
+    {
+      "path": "textbook/raw/docs/chapter_array_and_linkedlist/linked_list.assets/linkedlist_common_types.png",
+      "bytes": 15547,
+      "sha256": "9a0886df6ce307b27217d609389f74811603cb36ac616ae07a8f1733af12d459"
+    },
+    {
+      "path": "textbook/raw/docs/chapter_stack_and_queue/stack.md",
+      "bytes": 13558,
+      "sha256": "3c0ff86f2fd2e2a625fa79a319c662d42a4cae365fd678e70441cf9ccbe3d54e"
+    },
+    {
+      "path": "textbook/raw/codes/python/chapter_stack_and_queue/linkedlist_stack.py",
+      "bytes": 1981,
+      "sha256": "a36389e8cfffda757b78b2dd1fc67e7eb43d4428d8e29213ece86ea50b5c2336"
+    },
+    {
+      "path": "textbook/raw/codes/python/chapter_stack_and_queue/array_stack.py",
+      "bytes": 1600,
+      "sha256": "fed703b8a18f592a89c91050265864126ce313bd8b1da5c52114b576d2d6fb56"
+    },
+    {
+      "path": "textbook/raw/docs/chapter_stack_and_queue/stack.assets/stack_operations.png",
+      "bytes": 14572,
+      "sha256": "539bc69cc6758077f5bf03d328aa2e567414d95c4d4b2a27cb354d92f3649174"
+    },
+    {
+      "path": "textbook/array.md",
+      "bytes": 8805,
+      "sha256": "20fec115ed0bf455138141708cad272845cef1ed7355b1dd8d149b615c959c50"
+    },
+    {
+      "path": "textbook/linked_list.md",
+      "bytes": 9995,
+      "sha256": "6c55689077074be103a7958c3f2177b787fe7c8cf3285ea5122bb7044771e9ac"
+    },
+    {
+      "path": "textbook/stack.md",
+      "bytes": 8139,
+      "sha256": "6cfeb11116c3ddb5306c3083a4ef9be51941fc0c30ea30f651b6cf0ebe4491ed"
+    }
+  ],
+  "practice": [
+    {
+      "section": "array",
+      "upload_file": "textbook/array.md",
+      "questions": [
+        {
+          "id": "index",
+          "prompt": "nums = [1,3,2,5,4]，nums[2] 是多少？",
+          "options": [
+            "2",
+            "3"
+          ],
+          "correct_index": 0,
+          "correct_answer": "2",
+          "demo_index": 0,
+          "demo_answer": "2",
+          "rationale": "数组：访问元素；Python 索引从 0 开始；执行 nums[2] == 2。"
+        },
+        {
+          "id": "insert",
+          "prompt": "教材固定长度 insert(nums,9,1) 后数组是什么？",
+          "options": [
+            "[1,9,3,2,5]",
+            "[1,9,3,2,5,4]"
+          ],
+          "correct_index": 0,
+          "correct_answer": "[1,9,3,2,5]",
+          "demo_index": 0,
+          "demo_answer": "[1,9,3,2,5]",
+          "rationale": "数组：插入元素；执行官方 insert 函数核验，尾部元素丢失。"
+        },
+        {
+          "id": "find",
+          "prompt": "教材 find 函数找不到 99 时返回什么？",
+          "options": [
+            "0",
+            "-1"
+          ],
+          "correct_index": 1,
+          "correct_answer": "-1",
+          "demo_index": 1,
+          "demo_answer": "-1",
+          "rationale": "数组：查找元素；执行官方 find(nums,99) == -1。"
+        },
+        {
+          "id": "extend",
+          "prompt": "长度 5 的数组执行 extend(nums,2) 后长度是多少？",
+          "options": [
+            "7",
+            "5"
+          ],
+          "correct_index": 0,
+          "correct_answer": "7",
+          "demo_index": 0,
+          "demo_answer": "7",
+          "rationale": "数组：扩容数组；执行官方 extend 函数，长度为 7。"
+        }
+      ]
+    },
+    {
+      "section": "linked_list",
+      "upload_file": "textbook/linked_list.md",
+      "questions": [
+        {
+          "id": "insert",
+          "prompt": "1→3→2，在头节点后插入 9，头节点的 next 值是什么？",
+          "options": [
+            "9",
+            "3"
+          ],
+          "correct_index": 0,
+          "correct_answer": "9",
+          "demo_index": 0,
+          "demo_answer": "9",
+          "rationale": "链表：插入节点；执行官方 insert 函数。"
+        },
+        {
+          "id": "remove",
+          "prompt": "1→9→3→2，对头节点执行教材 remove 后，头节点 next 值是什么？",
+          "options": [
+            "9",
+            "3"
+          ],
+          "correct_index": 1,
+          "correct_answer": "3",
+          "demo_index": 1,
+          "demo_answer": "3",
+          "rationale": "链表：删除节点；官方 remove 删除传入节点之后的节点。"
+        },
+        {
+          "id": "access",
+          "prompt": "1→3→2，access(head,2) 返回节点值是什么？",
+          "options": [
+            "2",
+            "3"
+          ],
+          "correct_index": 0,
+          "correct_answer": "2",
+          "demo_index": 0,
+          "demo_answer": "2",
+          "rationale": "链表：访问节点；执行官方 access 函数。"
+        },
+        {
+          "id": "find",
+          "prompt": "1→3→2，find(head,3) 返回哪个索引？",
+          "options": [
+            "1",
+            "2"
+          ],
+          "correct_index": 0,
+          "correct_answer": "1",
+          "demo_index": 0,
+          "demo_answer": "1",
+          "rationale": "链表：查找节点；执行官方 find 函数。"
+        }
+      ]
+    },
+    {
+      "section": "stack",
+      "upload_file": "textbook/stack.md",
+      "questions": [
+        {
+          "id": "peek",
+          "prompt": "依次入栈 1,3,2,5,4 后，栈顶是什么？",
+          "options": [
+            "4",
+            "1"
+          ],
+          "correct_index": 0,
+          "correct_answer": "4",
+          "demo_index": 1,
+          "demo_answer": "1",
+          "rationale": "栈：Python 常用操作；执行 stack[-1] == 4。"
+        },
+        {
+          "id": "pop",
+          "prompt": "同一栈第一次 pop() 返回什么？",
+          "options": [
+            "1",
+            "4"
+          ],
+          "correct_index": 1,
+          "correct_answer": "4",
+          "demo_index": 0,
+          "demo_answer": "1",
+          "rationale": "栈：Python 常用操作；执行 stack.pop() == 4。"
+        },
+        {
+          "id": "size",
+          "prompt": "上述第一次出栈后，栈内还有多少个元素？",
+          "options": [
+            "4",
+            "5"
+          ],
+          "correct_index": 0,
+          "correct_answer": "4",
+          "demo_index": 1,
+          "demo_answer": "5",
+          "rationale": "栈：Python 常用操作；执行 len(stack) == 4。"
+        },
+        {
+          "id": "next",
+          "prompt": "上述第一次出栈后，新栈顶是什么？",
+          "options": [
+            "5",
+            "3"
+          ],
+          "correct_index": 0,
+          "correct_answer": "5",
+          "demo_index": 1,
+          "demo_answer": "3",
+          "rationale": "栈：先入后出规则；执行 stack[-1] == 5。"
+        }
+      ]
+    }
+  ]
+}

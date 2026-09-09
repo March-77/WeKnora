@@ -6,6 +6,7 @@
 - **启动与新空库复演**：[REPLAY](demo/REPLAY.md)，包含前置条件、参数化命令、真实Wiki等待点及故障排查；无需旧私有登录文件。
 - **真实教材**：[固定包](demo/textbook/manifest.json)，仅《Hello 算法》数组、链表、栈三节，作者/出处/CC BY-NC-SA 4.0/版本/下载时间/整理步骤/hash均保留。
 - **演示与截图**：[按顺序观看](demo/TOUR.md)、[本轮实际记录](demo/FINAL_RUN.md)。截图是运行浏览器原图，含AX、时间线、失败与修复；没有设计稿或假录屏。
+- **自行录屏**：[8–10分钟逐镜头剧本](demo/RECORDING_SCRIPT.md)、[备好数据与答案](demo/recording-data.json)；[分支精简说明](docs/learning-graph-cleanup.md)。
 - **验证与证据**：[验收矩阵](docs/acceptance-matrix.md)、[机器汇总](demo/hello-algo-results.json)、[公开证据目录](demo/evidence/final/)、[文件hash索引](demo/evidence/index.json)。证据已纳入仓库，不依赖忽略的私有目录。
 - **有效性与负结果**：[公开研究报告](benchmarks/learning-graph/study/RESULTS.md)、[数据与复现](benchmarks/learning-graph/study/DATA.md)、[逐项协议](benchmarks/learning-graph/study/PUBLIC_PROTOCOL.md)。未新增受试者、中文独立标签或扩大实验。
 - **提交材料**：[submission.yaml](submission.yaml)、[邮件草稿](demo/SUBMISSION_EMAIL.txt)、[官方规则核对](docs/official/REQUIREMENTS.md)。尚未推送、公开上传、创建最终Tag或发邮件。

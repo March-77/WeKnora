@@ -6,12 +6,9 @@ Does not create Wiki pages or seed document records.
 """
 import ast
 import json
-from pathlib import Path
 import urllib.request
-import urllib.error
 from learning_graph_hello_config import arguments
 
-ROOT = Path(__file__).resolve().parents[1]
 OUT = None
 KB = None
 CONFIG = None

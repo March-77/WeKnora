@@ -11,14 +11,12 @@ import urllib.request
 from datetime import datetime, timezone
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / '.local/learning-graph/hello-algo'
 REV = '28c1e74c1d3594fca7cc41b78a6bd18b700c5ce9'
 SECTIONS = [('chapter_array_and_linkedlist', 'array'),
             ('chapter_array_and_linkedlist', 'linked_list'),
             ('chapter_stack_and_queue', 'stack')]
 
 def main():
-    global OUT
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, required=True, help='New directory in this worktree; existing evidence is never overwritten')
     args = parser.parse_args()
