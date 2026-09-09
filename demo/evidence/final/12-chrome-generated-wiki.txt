@@ -1,0 +1,259 @@
+Browser tab: 914776301, Title: "WeKnora", URL: "http://127.0.0.1:18085/platform/knowledge-bases/e00bdb3e-69ee-4728-aaf3-d8a4ec753af0?tab=wiki".
+0 AXWebArea WeKnora, URL: 127.0.0.1:18085/platform/knowledge-bases/e00bdb3e-69ee-4728-aaf3-d8a4ec753af0?tab=wiki
+	1 container app
+		2 container
+			3 container 搜索
+			4 text 新对话
+			5 text 知识库
+			6 text 智能体
+			7 text 共享空间
+			8 text 暂无对话
+			9 container
+				10 text H HelloAlgoDemo hello-algo-20260906@example.test
+				11 image
+		12 container
+			13 heading 知识库 Hello 算法 · 最终复演 文档 / Wiki / 图谱, Value: 2
+				14 button 知识库
+				15 image
+				16 button Hello 算法 · 最终复演
+					17 text Hello 算法 · 最终复演
+					18 image
+				19 image
+				20 text 文档
+				21 text /
+				22 text Wiki
+				23 text /
+				24 text 图谱
+			25 button
+				26 image
+			27 button
+				28 image
+			29 text 支持点击或拖拽上传，多格式文档自动解析并智能分块，快速构建可检索的知识库
+			30 image
+			31 text 部分文档类型（.doc、.docm、.docx、.epub、.htm、.html、.mhtml、.odp、.ods、.odt、.pdf、.ppt、.pptm、.pptx、.rtf、.xls、.xlsm、.xlsx、.xmind）暂无可用解析引擎，上传后将无法解析 前往配置 →
+			32 container
+				33 image
+				34 text field (settable)
+			35 container
+				36 image
+				37 text 索引
+			38 container
+				39 text 知识 3 摘要 3
+				40 container 切换目录视图
+					41 checkbox Description: 树形视图, Value: 1
+						42 image
+					43 checkbox Description: 列表视图, Value: 0
+						44 image
+				45 button 新建目录
+					46 image
+				47 button 新建页面
+					48 image
+			49 container
+				50 image
+				51 text 数据结构 3
+			67 container
+				68 image
+				69 text 数组
+			70 container
+				71 image
+				72 text 栈
+			73 container
+				74 image
+				75 text 链表
+			76 link Description: 索引, Value: 127.0.0.1:18085/platform/knowledge-bases/e00bdb3e-69ee-4728-aaf3-d8a4ec753af0?tab=wiki#
+			77 heading 数组, Value: 2
+				78 text 数组
+			79 container
+				80 image
+				81 text 概念 v1
+				82 container 别名 array
+					83 image
+					84 text array
+			85 text 本页介绍数组（Array）概念，涵盖定义、存储方式、常用操作、优缺点及典型应用，并附有 Python 示例。
+			86 toolbar 页面操作
+				87 button 编辑
+					88 image
+				89 button 历史
+					90 image
+				91 button 在图谱中查看
+					92 image
+				93 button 删除
+					94 image
+			95 image
+			96 text 2026/09/06 22:18:11
+			97 container
+				98 text 数组（array）
+				99 text  是一种线性数据结构，将相同类型的元素存储在
+				100 text 连续的内存空间
+				101 text 中。元素在数组中的位置称为
+				102 text 索引（index）
+				103 text 。数组首个元素的索引为 
+				104 text 0
+				105 text ，因为索引本质上是内存地址的偏移量——首元素的地址偏移量为 
+				106 text 0
+				107 text 。
+				108 image 数组定义与存储方式
+				109 heading 常用操作, Value: 2
+					110 text 常用操作
+				111 heading 初始化数组, Value: 3
+					112 text 初始化数组
+				113 text 两种初始化方式：无初始值（默认填充 
+				114 text 0
+				115 text ）和给定初始值。
+				116 text # 初始化数组
+arr: list[int] = [0] * 5  # [ 0, 0, 0, 0, 0 ]
+nums: list[int] = [1, 3, 2, 5, 4]
+
+				117 heading 访问元素, Value: 3
+					118 text 访问元素
+				119 text 利用连续内存的特性，可通过地址计算公式直接定位元素，实现 
+				120 container
+					121 text 𝑂 ( 1 )
+				122 text  时间的
+				123 text 随机访问
+				124 text 。
+				125 image 数组元素的内存地址计算
+				126 text def random_access(nums: list[int]) -> int:
+    """随机访问元素"""
+    random_index = random.randint(0, len(nums) - 1)
+    random_num = nums[random_index]
+    return random_num
+
+				127 heading 插入元素, Value: 3
+					128 text 插入元素
+				129 text 数组元素在内存中“紧挨着”，插入元素需将该索引及其后的所有元素向后移动一位。由于数组长度固定，插入会导致尾部元素“丢失”。
+				130 image 数组插入元素示例
+				131 text def insert(nums: list[int], num: int, index: int):
+    """在数组的索引 index 处插入元素 num"""
+    for i in range(len(nums) - 1, index, -1):
+        nums[i] = nums[i - 1]
+    nums[index] = num
+
+				132 heading 删除元素, Value: 3
+					133 text 删除元素
+				134 text 删除索引 
+				135 text 𝑖
+				136 text  处的元素，需将 
+				137 text 𝑖
+				138 text  之后的元素向前移动一位。删除后末尾元素变得“无意义”，无须特意修改。
+				139 image 数组删除元素示例
+				140 text def remove(nums: list[int], index: int):
+    """删除索引 index 处的元素"""
+    for i in range(index, len(nums) - 1):
+        nums[i] = nums[i + 1]
+
+				141 text 插入与删除的缺点
+				142 text ：
+				143 content list
+					144 container
+						145 AXListMarker • 
+						146 text 时间复杂度高 ：平均 
+						147 container
+							148 text 𝑂 ( 𝑛 )
+						149 text ，
+						150 text 𝑛
+						151 text  为数组长度。
+					152 container
+						153 AXListMarker • 
+						154 text 丢失元素 ：长度不可变，插入超出范围时尾部元素丢失。
+					155 container
+						156 AXListMarker • 
+						157 text 内存浪费 ：预分配较长数组只使用前部，会造成空间浪费。
+				158 heading 遍历数组, Value: 3
+					159 text 遍历数组
+				160 text 可通过索引遍历、直接遍历元素，或同时遍历索引与元素。
+				161 text def traverse(nums: list[int]):
+    """遍历数组"""
+    count = 0
+    for i in range(len(nums)):
+        count += nums[i]
+    for num in nums:
+        count += num
+    for i, num in enumerate(nums):
+        count += nums[i]
+        count += num
+
+				162 heading 查找元素, Value: 3
+					163 text 查找元素
+				164 text 需遍历数组逐轮比对，称为
+				165 text 线性查找
+				166 text 。
+				167 text def find(nums: list[int], target: int) -> int:
+    """在数组中查找指定元素"""
+    for i in range(len(nums)):
+        if nums[i] == target:
+            return i
+    return -1
+
+				168 heading 扩容数组, Value: 3
+					169 text 扩容数组
+				170 text 大多数编程语言中数组长度不可变。扩容需新建更大数组并复制原元素，为 
+				171 container
+					172 text 𝑂 ( 𝑛 )
+				173 text  操作。
+				174 text def extend(nums: list[int], enlarge: int) -> list[int]:
+    """扩展数组长度"""
+    res = [0] * (len(nums) + enlarge)
+    for i in range(len(nums)):
+        res[i] = nums[i]
+    return res
+
+				175 heading 优点与局限性, Value: 2
+					176 text 优点与局限性
+				177 heading 优点, Value: 3
+					178 text 优点
+				179 content list
+					180 container
+						181 AXListMarker • 
+						182 text 空间效率高 ：连续内存块，无额外结构开销。
+					183 container
+						184 AXListMarker • 
+						185 text 支持随机访问 ：
+						186 container
+							187 text 𝑂 ( 1 )
+						188 text  时间访问任意元素。
+					189 container
+						190 AXListMarker • 
+						191 text 缓存局部性 ：访问时计算机缓存周围数据，提升后续操作速度。
+				192 heading 局限性, Value: 3
+					193 text 局限性
+				194 content list
+					195 container
+						196 AXListMarker • 
+						197 text 插入与删除效率低 ：元素多时需大量移动。
+					198 container
+						199 AXListMarker • 
+						200 text 长度不可变 ：扩容需复制全部数据，开销大。
+					201 container
+						202 AXListMarker • 
+						203 text 空间浪费 ：分配超过实际所需时多余空间被浪费。
+				204 heading 典型应用, Value: 2
+					205 text 典型应用
+				206 content list
+					207 container
+						208 AXListMarker • 
+						209 text 随机访问 ：存储样本，按随机索引抽样。
+					210 container
+						211 AXListMarker • 
+						212 text 排序和搜索 ：快速排序、归并排序、二分查找等主要基于数组。
+					213 container
+						214 AXListMarker • 
+						215 text 查找表 ：如字符到 ASCII 码的映射，以码值作为索引。
+					216 container
+						217 AXListMarker • 
+						218 text 机器学习 ：向量、矩阵、张量的线性代数运算以数组形式构建。
+					219 container
+						220 AXListMarker • 
+						221 text 数据结构实现 ：可实现
+						222 link Description: 栈, Value: 127.0.0.1:18085/platform/knowledge-bases/e00bdb3e-69ee-4728-aaf3-d8a4ec753af0?tab=wiki#
+						223 text 、队列、哈希表、堆、图等；图的邻接矩阵即二维数组。
+			224 container
+				225 text 被链接
+				226 link Description: array.md - Summary, Value: 127.0.0.1:18085/platform/knowledge-bases/e00bdb3e-69ee-4728-aaf3-d8a4ec753af0?tab=wiki#
+				227 link Description: linked_list.md - Summary, Value: 127.0.0.1:18085/platform/knowledge-bases/e00bdb3e-69ee-4728-aaf3-d8a4ec753af0?tab=wiki#
+				228 link Description: 链表, Value: 127.0.0.1:18085/platform/knowledge-bases/e00bdb3e-69ee-4728-aaf3-d8a4ec753af0?tab=wiki#
+				229 link Description: 栈, Value: 127.0.0.1:18085/platform/knowledge-bases/e00bdb3e-69ee-4728-aaf3-d8a4ec753af0?tab=wiki#
+				230 text 来源文档
+				231 link Description: array.md, Value: 127.0.0.1:18085/platform/knowledge-bases/e00bdb3e-69ee-4728-aaf3-d8a4ec753af0?tab=wiki#
+
+The focused UI element is 0 AXWebArea WeKnora, URL: 127.0.0.1:18085/platform/knowledge-bases/e00bdb3e-69ee-4728-aaf3-d8a4ec753af0?tab=wiki

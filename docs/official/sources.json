@@ -1,0 +1,14 @@
+[
+  {
+    "file": "topic-brief.txt",
+    "saved_source_name": "WeKnora 开源实战课题.txt",
+    "sha256": "895c02f857fdbd3f1a20ccf66e85f57bf60d7412fcc36ec735083dad69c8865c",
+    "provenance": "Pre-existing worktree text extraction of user-provided official document; no claim of live group updates"
+  },
+  {
+    "file": "submission-guide-2026.txt",
+    "saved_source_name": "WeKnora_腾讯犀牛鸟_课题实战流程指引_2026.txt",
+    "sha256": "48f45bbdb17fe04ab221af0d6c8d16a32a0630e5ac388ca79079033918acd092",
+    "provenance": "Pre-existing worktree text extraction of user-provided official document; no claim of live group updates"
+  }
+]

@@ -1,0 +1,84 @@
+{
+  "ancestors": [
+    {
+      "class": "t-dialog__header-content",
+      "rect": {
+        "height": 24,
+        "width": 274,
+        "x": 346,
+        "y": 465
+      },
+      "tag": "DIV"
+    },
+    {
+      "class": "t-dialog__header",
+      "rect": {
+        "height": 24,
+        "width": 306,
+        "x": 346,
+        "y": 465
+      },
+      "tag": "DIV"
+    },
+    {
+      "class": "t-dialog t-dialog__modal-default t-dialog--default t-dialog--top",
+      "rect": {
+        "height": 974.65625,
+        "width": 372,
+        "x": 313,
+        "y": 432
+      },
+      "tag": "DIV"
+    },
+    {
+      "class": "t-dialog__position t-dialog--top",
+      "rect": {
+        "height": 1208.65625,
+        "width": 372,
+        "x": 313,
+        "y": 246
+      },
+      "tag": "DIV"
+    },
+    {
+      "class": "t-dialog__wrap",
+      "rect": {
+        "height": 647,
+        "width": 380,
+        "x": 313,
+        "y": 246
+      },
+      "tag": "DIV"
+    },
+    {
+      "class": "t-dialog__ctx t-dialog__ctx--fixed",
+      "rect": {
+        "height": 647,
+        "width": 380,
+        "x": 313,
+        "y": 246
+      },
+      "tag": "DIV"
+    },
+    {
+      "class": "learning-panel",
+      "rect": {
+        "height": 649,
+        "width": 382,
+        "x": 312,
+        "y": 245
+      },
+      "tag": "ASIDE"
+    },
+    {
+      "class": "wiki-graph",
+      "rect": {
+        "height": 787.203125,
+        "width": 1596,
+        "x": 296,
+        "y": 122.796875
+      },
+      "tag": "DIV"
+    }
+  ]
+}

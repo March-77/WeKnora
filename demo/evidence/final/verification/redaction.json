@@ -1,0 +1,6 @@
+{
+  "raw_log_sha256": "0ff49f32f3fe4aa05fbbab4fcd0bf798e4097c9c51d8eddac88374bc3a03aa89",
+  "public_log_sha256": "f8d14b96bb6f3db6e7c52cb1dc26baf5ea31331599c6e3c38295ed52cdd6b1ef",
+  "redaction": "Host worktree/user-home paths replaced; complete test events, commands, outcomes retained. Credentials excluded.",
+  "removed_test_events": 0
+}

@@ -1,0 +1,12 @@
+{
+  "status": "passed_engineering_checks_only",
+  "started_at": "20260906T142850Z",
+  "commit": "3a9f4013d2fe6f32cd35ba45610fdc08a8918e5b",
+  "dirty": false,
+  "tests_run": true,
+  "tracked_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "finished_at": "2026-09-06T14:32:44.077091+00:00",
+  "duration_seconds": 233.639,
+  "end_commit": "3a9f4013d2fe6f32cd35ba45610fdc08a8918e5b",
+  "end_dirty": false
+}

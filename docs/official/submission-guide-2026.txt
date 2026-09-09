@@ -1,0 +1,196 @@
+学生版 · 简明流程
+WeKnora 犀牛鸟计划实战指引
+看时间、按要求做、到点发邮件。
+实战时间
+即日起—2026 年 9 月 14 日
+最终截止
+2026 年 9 月 13 日 00:00（北京时间）
+沟通与提交邮箱
+wxg_prc_cpg@tencent.com
+
+注意  9 月 13 日 00:00 就是 9 月 12 日结束的那一刻，不是 9 月 13 日晚上。请至少提前半天提交。
+
+一、先看清楚整个流程
+确认选题：选题题目、要求和成果类型以单独的选题文档为准。本指引不重复写选题内容。每人最多选择两个选题。
+开始实作：按选题文档完成代码、文章或其他指定成果。遇到问题直接在群里沟通，不用等统一答疑。
+参加中期沟通：9 月 4 日参加中期沟通会，说明已完成内容、当前结果、卡点和接下来的计划。
+发送最终成果：9 月 13 日 00:00 前，把最终材料发到 wxg_prc_cpg@tencent.com。代码类成果同时提交 submission.yaml。
+关键时间
+时间
+事项
+要做什么
+平时
+开发 / 调研
+有问题随时在群里问；需要正式留档时也可发邮件。
+9 月 4 日
+中期沟通会
+准备当前成果、卡点和后续计划。
+9 月 12 日白天
+自行检查
+确认链接、附件、代码版本和运行说明都能打开。
+9 月 13 日 00:00
+最终截止
+邮件必须在这个时间前发送成功。
+9 月 13—14 日
+结果核对
+留意群消息和邮件，按要求补充说明。
+
+二、平时怎么沟通
+平时不安排统一答疑。有问题直接在群里说，导师看到后会回复。
+提问时尽量带上这些信息
+选题编号和当前进度；
+遇到的问题、预期结果和实际结果；
+相关代码链接、Commit、日志或截图，以及已经试过的办法。
+邮件  需要正式沟通或群里不方便发送的内容，发到 wxg_prc_cpg@tencent.com。最终成果也发到这个邮箱。
+
+9 月 4 日中期沟通会
+不用做复杂汇报，准备好下面四件事，能演示就直接演示：
+我选了什么题，准备交什么成果；
+目前已经完成了什么；
+现在有什么结果或可展示内容；
+还有什么卡点，后面准备怎么做。
+三、最终怎么提交
+最终成果统一发邮件到 wxg_prc_cpg@tencent.com。不要只在群里发一个链接，也不要只说“已经做完”。
+邮件标题
+【犀牛鸟实战提交】【选题编号】【姓名 / GitHub ID】
+
+邮件正文
+姓名：
+GitHub ID：
+选题编号和题目：
+成果类型：代码 / 文章 / 其他
+成果链接：
+代码版本（如有）：Tag + Commit SHA
+运行或阅读说明：
+完成情况和已知问题：
+
+按成果类型准备材料
+代码类：提供代码仓库链接、最终 Tag、完整 Commit SHA、README、运行/测试命令和 submission.yaml。不要把代码压缩包作为唯一提交物。
+文章类：可直接附上 PDF/DOCX，也可以提供无需额外申请权限的在线链接。文件名建议写成“选题编号_姓名_文章标题”。
+其他类型：按选题文档准备链接或附件，并在邮件里写清打开方式。
+如果一个人做了两个选题，建议分成两封邮件提交，标题和材料不要混在一起。
+四、代码类成果：生成 submission.yaml
+下面的命令都在最终代码仓库根目录执行。先完成公共步骤，再根据自己的系统选择一个生成版本。
+所有系统：先提交代码并创建最终 Tag
+git status
+git add <本次要提交的文件>
+git commit -m "final: rhino-bird submission"
+git push origin HEAD
+git tag -a rhino-2026-final-<选题编号> -m "Rhino-bird 2026 final"
+git push origin rhino-2026-final-<选题编号>
+
+把命令里的尖括号内容换成自己的实际信息。Tag 创建后不要删除或覆盖。
+macOS / Linux / Git Bash / WSL
+生成 submission.yaml
+python3 - <<'PY'
+from pathlib import Path
+import json, subprocess
+g=lambda *x: subprocess.check_output(["git",*x],text=True).strip()
+q=lambda x: json.dumps(x,ensure_ascii=False)
+a=lambda x: input(x+"：").strip()
+name,gid,tid,title,url=map(a,[
+    "姓名","GitHub ID","选题编号","选题题目","成果链接"
+])
+repo=g("config","--get","remote.origin.url")
+branch=g("branch","--show-current")
+sha=g("rev-parse","HEAD")
+tag=g("describe","--tags","--exact-match","HEAD")
+data=f'''version: 1
+student:
+  name: {q(name)}
+  github_id: {q(gid)}
+topic:
+  id: {q(tid)}
+  title: {q(title)}
+result:
+  type: code
+  url: {q(url)}
+repository:
+  url: {q(repo)}
+  branch: {q(branch)}
+  commit: {q(sha)}
+  tag: {q(tag)}
+'''
+Path("submission.yaml").write_text(data,encoding="utf-8")
+PY
+
+检查并提交
+sed -n '1,120p' submission.yaml
+git add submission.yaml
+git commit -m "docs: add submission metadata"
+git push origin HEAD
+
+Windows PowerShell
+适用于 Windows PowerShell 5.1 和 PowerShell 7。需要先安装 Git for Windows；完成上面的公共 Tag 步骤后，在 PowerShell 中复制执行。
+function Get-GitValue {
+  param([Parameter(ValueFromRemainingArguments=$true)][string[]]$GitArgs)
+  $value = & git @GitArgs
+  if ($LASTEXITCODE -ne 0) {
+    throw "Git 命令执行失败：git $($GitArgs -join ' ')"
+  }
+  return (($value -join "`n").Trim())
+}
+function Read-Required {
+  param([string]$Prompt)
+  $value = (Read-Host $Prompt).Trim()
+  if ([string]::IsNullOrWhiteSpace($value)) {
+    throw "$Prompt 不能为空"
+  }
+  return $value
+}
+function Quote-Yaml {
+  param([string]$Value)
+  return (ConvertTo-Json -InputObject $Value -Compress)
+}
+$name = Read-Required "姓名"
+$gid = Read-Required "GitHub ID"
+$tid = Read-Required "选题编号"
+$title = Read-Required "选题题目"
+$url = Read-Required "成果链接"
+$repo = Get-GitValue "config" "--get" "remote.origin.url"
+$branch = Get-GitValue "branch" "--show-current"
+$sha = Get-GitValue "rev-parse" "HEAD"
+$tag = Get-GitValue "describe" "--tags" "--exact-match" "HEAD"
+if ([string]::IsNullOrWhiteSpace($branch)) {
+  throw "当前不是普通分支，请先切换到提交分支"
+}
+if ($repo -match '^https?://[^/]*@') {
+  throw "origin 地址可能包含账号或 Token，请先更换安全地址"
+}
+$yaml = @(
+  "version: 1"
+  "student:"
+  "  name: $(Quote-Yaml $name)"
+  "  github_id: $(Quote-Yaml $gid)"
+  "topic:"
+  "  id: $(Quote-Yaml $tid)"
+  "  title: $(Quote-Yaml $title)"
+  "result:"
+  "  type: code"
+  "  url: $(Quote-Yaml $url)"
+  "repository:"
+  "  url: $(Quote-Yaml $repo)"
+  "  branch: $(Quote-Yaml $branch)"
+  "  commit: $(Quote-Yaml $sha)"
+  "  tag: $(Quote-Yaml $tag)"
+)
+$yaml | Set-Content -Path .\submission.yaml -Encoding UTF8
+Write-Host "已生成 submission.yaml" -ForegroundColor Green
+
+检查并提交
+Get-Content .\submission.yaml
+git add submission.yaml
+git commit -m "docs: add submission metadata"
+git push origin HEAD
+
+重要  submission.yaml 记录的是第 1 步已经打好 Tag 的最终代码版本。第 3 步提交 YAML 后，分支会多一个“材料提交”Commit，这是正常的。不要移动、删除或覆盖最终 Tag。
+
+五、提交前最后检查
+收件邮箱是 wxg_prc_cpg@tencent.com；
+邮件标题包含选题编号和姓名 / GitHub ID；
+成果链接能打开，附件没有损坏；
+代码类写清 Tag 和完整 Commit SHA，并附 submission.yaml；
+文章类附上最终文件或可直接访问的链接；
+邮件发送时间早于 2026 年 9 月 13 日 00:00（北京时间）；
+发送后保留已发送邮件，继续留意群消息和邮箱。
+如本指引与群里的最新通知不一致，以群里的最新通知为准。

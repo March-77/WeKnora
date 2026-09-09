@@ -1,0 +1,82 @@
+Browser tab: 1, Title: "WeKnora", URL: "http://127.0.0.1:18085/platform/knowledge-bases/e00bdb3e-69ee-4728-aaf3-d8a4ec753af0?tab=wiki".
+0 AXWebArea WeKnora, URL: 127.0.0.1:18085/platform/knowledge-bases/e00bdb3e-69ee-4728-aaf3-d8a4ec753af0?tab=wiki
+	1 container app
+		2 container
+			3 container 搜索
+			4 text 新对话
+			5 text 知识库
+			6 text 智能体
+			7 text 共享空间
+			79 text 暂无对话
+			8 container
+				9 text H HelloAlgoDemo hello-algo-20260906@example.test
+				10 image
+		11 container
+			12 heading 知识库 Hello 算法 · 最终复演 文档 / Wiki / 图谱, Value: 2
+				13 button 知识库
+				14 image
+				15 button Hello 算法 · 最终复演
+					16 text Hello 算法 · 最终复演
+					17 image
+				18 image
+				19 text 文档
+				20 text /
+				21 text Wiki
+				22 text /
+				23 text 图谱
+			24 button
+				25 image
+			26 button
+				27 image
+			28 text 支持点击或拖拽上传，多格式文档自动解析并智能分块，快速构建可检索的知识库
+			29 image
+			30 text 部分文档类型（.doc、.docm、.docx、.epub、.htm、.html、.mhtml、.odp、.ods、.odt、.pdf、.ppt、.pptm、.pptx、.rtf、.xls、.xlsm、.xlsx、.xmind）暂无可用解析引擎，上传后将无法解析 前往配置 →
+			80 container
+				81 image
+				82 text field (settable)
+			83 container
+				84 image
+				85 text 索引
+			86 container
+				87 text 知识 3 摘要 3
+				88 container 切换目录视图
+					89 checkbox Description: 树形视图, Value: 1
+						90 image
+					91 checkbox Description: 列表视图, Value: 0
+						92 image
+				93 button 新建目录
+					94 image
+				95 button 新建页面
+					96 image
+			97 container
+				98 image
+				99 text 数据结构 3
+			100 heading 索引, Value: 2
+				101 text 索引
+			102 text 分类目录
+			103 container
+				104 heading Wiki Index, Value: 1
+					105 text Wiki Index
+				106 text 本维基索引页面收录了数据结构与算法相关的核心概念文档。当前已涵盖链表、数组与栈三种基础线性数据结构，分别介绍其定义、存储方式、常用操作、实现对比及典型应用场景，并附有 Python 示例。本索引将随文档的增补自动更新。
+				107 heading 摘要 (3), Value: 2
+					108 text 摘要 (3)
+				109 link Description: array.md - Summary, Value: 127.0.0.1:18085/platform/knowledge-bases/e00bdb3e-69ee-4728-aaf3-d8a4ec753af0?tab=wiki#
+				110 text  — 本文介绍数组（array）的定义、存储方式、常用操作、优缺点及典型应用，并附Python示例。
+				111 link Description: linked_list.md - Summary, Value: 127.0.0.1:18085/platform/knowledge-bases/e00bdb3e-69ee-4728-aaf3-d8a4ec753af0?tab=wiki#
+				112 text  — 本文介绍链表（
+				113 link Description: 链表, Value: 127.0.0.1:18085/platform/knowledge-bases/e00bdb3e-69ee-4728-aaf3-d8a4ec753af0?tab=wiki#
+				114 text ）的定义、存储方式、常用操作、与数组的对比、常见类型及典型应用，并附 Python 示例。
+				115 link Description: stack.md - Summary, Value: 127.0.0.1:18085/platform/knowledge-bases/e00bdb3e-69ee-4728-aaf3-d8a4ec753af0?tab=wiki#
+				116 text  — 本文介绍栈（stack）这一先入后出线性数据结构的定义、常用操作、基于链表与数组的两种实现方式及其对比，并列举典型应用场景。
+				117 heading 概念 (3), Value: 2
+					118 text 概念 (3)
+				119 text 数据结构
+				120 link Description: 数组, Value: 127.0.0.1:18085/platform/knowledge-bases/e00bdb3e-69ee-4728-aaf3-d8a4ec753af0?tab=wiki#
+				121 text  — 本页介绍数组（Array）概念，涵盖定义、存储方式、常用操作、优缺点及典型应用，并附有 Python 示例。
+				122 link Description: 栈, Value: 127.0.0.1:18085/platform/knowledge-bases/e00bdb3e-69ee-4728-aaf3-d8a4ec753af0?tab=wiki#
+				123 text  — 介绍栈（stack）这一先入后出线性数据结构的概念、常用操作、链表与数组实现、两种实现对比及典型应用。
+				124 link Description: 链表, Value: 127.0.0.1:18085/platform/knowledge-bases/e00bdb3e-69ee-4728-aaf3-d8a4ec753af0?tab=wiki#
+				125 text  — 介绍链表这一线性数据结构，涵盖节点定义、常用操作、与数组对比、常见类型及典型应用场景。
+	126 container
+
+The focused UI element is 126 container

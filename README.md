@@ -1,3 +1,5 @@
+> **犀牛鸟课题四交付入口：[SUBMISSION.md](SUBMISSION.md)** — 设计、启动/新空库复演、真实教材、截图、测试证据、负结果及提交材料。最终代码已本地验证；身份与公开发布授权尚待确认。
+
 <p align="center">
   <picture>
     <img src="./docs/images/logo.png" alt="WeKnora Logo" height="120"/>

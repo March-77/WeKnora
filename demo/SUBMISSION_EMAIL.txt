@@ -1,0 +1,15 @@
+收件人：wxg_prc_cpg@tencent.com
+状态：本地草稿，未发送。待真实身份/公开地址/实际Tag补全后方可发送。
+标题：【犀牛鸟实战提交】【4】【REPLACE_WITH_NAME / REPLACE_WITH_GITHUB_ID】
+
+姓名：REPLACE_WITH_NAME
+GitHub ID：REPLACE_WITH_GITHUB_ID
+选题编号和题目：4 知识网络与引导式学习
+成果类型：代码
+成果链接：REPLACE_WITH_PUBLIC_RESULT_URL
+代码版本：拟用 rhino-2026-final-4（尚未创建）；Commit 3a9f4013d2fe6f32cd35ba45610fdc08a8918e5b
+运行或阅读说明：仓库根SUBMISSION.md为统一入口，demo/REPLAY.md含启动、验证、新空库复演和故障排查，demo/TOUR.md为截图导览。附submission.yaml与课题四证据包；不能仅用zip代替公开仓库。
+完成情况：实现租户/用户隔离的Wiki学习画像、记忆关联/拒识、形成性练习、状态与推荐、导出/删除。真实Hello算法三节上传解析生成及确定性Wiki后台清空验收通过；完整verify通过，详细计数和完整日志见仓库。
+已知问题：公开离线结果未建立整体算法优势；无中文独立标签或因果学习增益，移动端/压力未验证；模型生成内容需来源审核。形成性题目不充当独立有效性标签。
+
+发送期限：2026-09-13 00:00北京时间之前；按官方建议至少提前半天。代码与材料公开链接核对后再发送，保留已发送邮件。

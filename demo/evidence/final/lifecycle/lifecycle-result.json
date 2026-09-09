@@ -1,0 +1,12 @@
+{
+  "started_at": "2026-09-06T14:21:37.110015+00:00",
+  "classification": "formative lifecycle acceptance",
+  "content_edit_snapshot": "passed: original source remains valid and snapshot answers retained",
+  "removed_source_late_status": 404,
+  "model_index_scope_correction": "Removed unsupported claim of a fourth uploaded queue section; mentions in source context retained",
+  "delete_document_id": "28403a15-af7a-4d77-8e12-ea0d9fbd68aa",
+  "old_session": "05245511-b68a-497c-bfe0-97e466cf0b51",
+  "status": "passed",
+  "deleted_source_late_status": 404,
+  "finished_at": "2026-09-06T14:23:18.446895+00:00"
+}

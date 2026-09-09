@@ -1,0 +1,245 @@
+[
+  {
+    "id": "7fa7721c-c2e5-41e4-b7cb-04660ab581e9",
+    "tenant_id": 10007,
+    "knowledge_base_id": "e00bdb3e-69ee-4728-aaf3-d8a4ec753af0",
+    "slug": "concept/stack",
+    "title": "栈",
+    "page_type": "concept",
+    "status": "published",
+    "content": "# 栈\n\n**栈（stack）** 是一种遵循**先入后出**（LIFO, Last-In-First-Out）逻辑的线性数据结构。可将栈类比为桌面上的一摞盘子：每次只能移动一个盘子，若要取出底部的盘子，需先将上面的盘子依次移走。\n\n- **栈顶**：堆叠元素的顶部\n- **栈底**：堆叠元素的底部\n- **入栈（push）**：将元素添加到栈顶\n- **出栈（pop）**：删除栈顶元素\n\n![栈的先入后出规则](resource://h_-_sc53-c54Zfjl48nTqw)\n\n## 栈的常用操作\n\n| 方法 | 描述 | 时间复杂度 |\n| --- | --- | --- |\n| `push()` | 元素入栈（添加至栈顶） | $O(1)$ |\n| `pop()` | 栈顶元素出栈 | $O(1)$ |\n| `peek()` | 访问栈顶元素 | $O(1)$ |\n\n通常可直接使用编程语言内置的栈类；若无专门栈类，可将“[[concept/array|数组]]”或“[[concept/linked-list|链表]]”当作栈使用，并在逻辑上忽略无关操作。\n\n```python title=\"stack.py\"\n# 初始化栈\n# Python 没有内置的栈类，可以把 list 当作栈来使用\nstack: list[int] = []\n\n# 元素入栈\nstack.append(1)\nstack.append(3)\nstack.append(2)\nstack.append(5)\nstack.append(4)\n\n# 访问栈顶元素\npeek: int = stack[-1]\n\n# 元素出栈\npop: int = stack.pop()\n\n# 获取栈的长度\nsize: int = len(stack)\n\n# 判断是否为空\nis_empty: bool = len(stack) == 0\n```\n\n## 栈的实现\n\n栈遵循先入后出原则，只能在栈顶添加或删除元素。数组和链表均可在任意位置操作，因此**栈可视为一种受限制的数组或链表**——屏蔽无关操作，使对外逻辑符合栈的特性。\n\n### 基于链表的实现\n\n将链表的**头节点视为栈顶**，尾节点视为栈底。入栈采用“头插法”将元素插入链表头部，出栈则删除头节点。\n\n```python\nclass LinkedListStack:\n    \"\"\"基于链表实现的栈\"\"\"\n\n    def __init__(self):\n        \"\"\"构造方法\"\"\"\n        self._peek: ListNode | None = None\n        self._size: int = 0\n\n    def size(self) -> int:\n        \"\"\"获取栈的长度\"\"\"\n        return self._size\n\n    def is_empty(self) -> bool:\n        \"\"\"判断栈是否为空\"\"\"\n        return self._size == 0\n\n    def push(self, val: int):\n        \"\"\"入栈\"\"\"\n        node = ListNode(val)\n        node.next = self._peek\n        self._peek = node\n        self._size += 1\n\n    def pop(self) -> int:\n        \"\"\"出栈\"\"\"\n        num = self.peek()\n        self._peek = self._peek.next\n        self._size -= 1\n        return num\n\n    def peek(self) -> int:\n        \"\"\"访问栈顶元素\"\"\"\n        if self.is_empty():\n            raise IndexError(\"栈为空\")\n        return self._peek.val\n\n    def to_list(self) -> list[int]:\n        \"\"\"转化为列表用于打印\"\"\"\n        arr = []\n        node = self._peek\n        while node:\n            arr.append(node.val)\n            node = node.next\n        arr.reverse()\n        return arr\n```\n\n### 基于数组的实现\n\n将**数组的尾部作为栈顶**，入栈与出栈分别对应数组尾部添加与删除元素，时间复杂度均为 $O(1)$。使用动态数组可免于自行处理扩容问题。\n\n```python\nclass ArrayStack:\n    \"\"\"基于数组实现的栈\"\"\"\n\n    def __init__(self):\n        \"\"\"构造方法\"\"\"\n        self._stack: list[int] = []\n\n    def size(self) -> int:\n        \"\"\"获取栈的长度\"\"\"\n        return len(self._stack)\n\n    def is_empty(self) -> bool:\n        \"\"\"判断栈是否为空\"\"\"\n        return self.size() == 0\n\n    def push(self, item: int):\n        \"\"\"入栈\"\"\"\n        self._stack.append(item)\n\n    def pop(self) -> int:\n        \"\"\"出栈\"\"\"\n        if self.is_empty():\n            raise IndexError(\"栈为空\")\n        return self._stack.pop()\n\n    def peek(self) -> int:\n        \"\"\"访问栈顶元素\"\"\"\n        if self.is_empty():\n            raise IndexError(\"栈为空\")\n        return self._stack[-1]\n\n    def to_list(self) -> list[int]:\n        \"\"\"返回列表用于打印\"\"\"\n        return self._stack\n```\n\n## 两种实现对比\n\n### 支持操作\n\n两种实现均支持栈定义中的各项操作。数组实现额外支持随机访问，但超出栈的定义范畴，一般不会用到。\n\n### 时间效率\n\n- **数组实现**：入栈和出栈在预先分配的连续内存中进行，缓存本地性好，效率较高；但入栈超出容量时触发扩容，该次操作时间复杂度变为 $O(n)$。\n- **链表实现**：扩容灵活，无数组扩容效率降低问题；但入栈需初始化节点对象并修改指针，效率相对较低。若入栈元素本身是节点对象，可省去初始化步骤以提高效率。\n\n**结论**：当元素为基本数据类型（如 `int`、`double`）时：\n- 数组实现触发扩容时效率降低，但扩容为低频操作，**平均效率更高**；\n- 链表实现提供**更稳定的效率表现**。\n\n### 空间效率\n\n- **数组实现**：初始化列表时分配的“初始容量”可能超出实际需求；扩容通常按特定倍率（如 2 倍）进行，扩容后容量也可能超出需求，**可能造成空间浪费**。\n- **链表实现**：链表节点需额外存储指针，**节点占用的空间相对较大**。\n\n无法简单判定哪种实现更节省内存，需针对具体情况分析。\n\n## 栈的典型应用\n\n- **浏览器后退/前进、软件撤销/反撤销**：打开新网页时对上一网页入栈，后退即出栈；同时支持后退和前进需两个栈配合。\n- **程序内存管理**：每次调用函数时，系统在栈顶添加栈帧记录上下文信息。递归函数中，向下递推阶段不断入栈，向上回溯阶段不断出栈。\n\n## Key Takeaways\n\n- 栈是一种**先入后出**的线性数据结构，核心操作 `push`、`pop`、`peek` 的时间复杂度均为 $O(1)$。\n- 栈可通过**链表**（头节点为栈顶）或**数组**（尾部为栈顶）实现，二者在时间效率、空间效率和扩容机制上各有优劣。\n- 数组实现平均效率更高但可能浪费空间；链表实现效率稳定但节点占用空间较大。\n- 栈的典型应用包括浏览器后退/前进、软件撤销/反撤销以及程序内存管理中的函数调用栈帧管理。\n- 本文内容源自《Hello 算法》教材（作者：陈振宇/krahets 及贡献者），遵循 CC BY-NC-SA 4.0 许可，仅保留正文、插图及 Python 示例。",
+    "summary": "介绍栈（stack）这一先入后出线性数据结构的概念、常用操作、链表与数组实现、两种实现对比及典型应用。",
+    "aliases": [
+      "stack"
+    ],
+    "folder_id": "1fa4d2fc-f0d6-4484-81db-31ef0c6de0f9",
+    "category_path": [
+      "数据结构"
+    ],
+    "wiki_path": "concept/数据结构/栈",
+    "depth": 1,
+    "source_refs": [
+      "d4a7bb69-c320-433f-9a51-7e93d036d092"
+    ],
+    "chunk_refs": [
+      "140e6a73-1d9d-4f02-b1bd-91ee92a62050",
+      "c4e1dfb1-c29d-4d3d-8ddb-1b902ef43e0e",
+      "477f5c58-651c-48e9-bd09-66d72f4a87a4",
+      "2eee9881-c86f-4d3a-81b0-907ad431ee2c"
+    ],
+    "in_links": [
+      "summary/28403a15-af7a-4d77-8e12-ea0d9fbd68aa",
+      "summary/d4a7bb69-c320-433f-9a51-7e93d036d092",
+      "summary/d2f1b44c-179b-4b5f-adc8-4738235a8db7",
+      "concept/linked-list",
+      "concept/array"
+    ],
+    "out_links": [
+      "concept/array",
+      "concept/linked-list"
+    ],
+    "page_metadata": null,
+    "version": 1,
+    "last_edit_source": "pipeline",
+    "created_at": "2026-09-06T13:26:52.089843Z",
+    "updated_at": "2026-09-06T13:27:20.559601Z",
+    "deleted_at": null
+  },
+  {
+    "id": "d0c5c6ce-668c-4978-affb-618a6f660d20",
+    "tenant_id": 10007,
+    "knowledge_base_id": "e00bdb3e-69ee-4728-aaf3-d8a4ec753af0",
+    "slug": "concept/array",
+    "title": "数组",
+    "page_type": "concept",
+    "status": "published",
+    "content": "# 数组\n\n**数组（array）** 是一种线性数据结构，将相同类型的元素存储在**连续的内存空间**中。元素在数组中的位置称为**索引（index）**。数组首个元素的索引为 $0$，因为索引本质上是内存地址的偏移量——首元素的地址偏移量为 $0$。\n\n![数组定义与存储方式](resource://tYVDr9JLeb4k7QNA3xAlCg)\n\n## 常用操作\n\n### 初始化数组\n\n两种初始化方式：无初始值（默认填充 $0$）和给定初始值。\n\n```python title=\"array.py\"\n# 初始化数组\narr: list[int] = [0] * 5  # [ 0, 0, 0, 0, 0 ]\nnums: list[int] = [1, 3, 2, 5, 4]\n```\n\n### 访问元素\n\n利用连续内存的特性，可通过地址计算公式直接定位元素，实现 $O(1)$ 时间的**随机访问**。\n\n![数组元素的内存地址计算](resource://oxZ06ZqEOZhgQQZZYjQr5A)\n\n```python\ndef random_access(nums: list[int]) -> int:\n    \"\"\"随机访问元素\"\"\"\n    random_index = random.randint(0, len(nums) - 1)\n    random_num = nums[random_index]\n    return random_num\n```\n\n### 插入元素\n\n数组元素在内存中“紧挨着”，插入元素需将该索引及其后的所有元素向后移动一位。由于数组长度固定，插入会导致尾部元素“丢失”。\n\n![数组插入元素示例](resource://eGDTwmUMTiFFXXJT4BqWkw)\n\n```python\ndef insert(nums: list[int], num: int, index: int):\n    \"\"\"在数组的索引 index 处插入元素 num\"\"\"\n    for i in range(len(nums) - 1, index, -1):\n        nums[i] = nums[i - 1]\n    nums[index] = num\n```\n\n### 删除元素\n\n删除索引 $i$ 处的元素，需将 $i$ 之后的元素向前移动一位。删除后末尾元素变得“无意义”，无须特意修改。\n\n![数组删除元素示例](resource://i6wZ_MYkRjzmYv8ClwMaHA)\n\n```python\ndef remove(nums: list[int], index: int):\n    \"\"\"删除索引 index 处的元素\"\"\"\n    for i in range(index, len(nums) - 1):\n        nums[i] = nums[i + 1]\n```\n\n**插入与删除的缺点**：\n- **时间复杂度高**：平均 $O(n)$，$n$ 为数组长度。\n- **丢失元素**：长度不可变，插入超出范围时尾部元素丢失。\n- **内存浪费**：预分配较长数组只使用前部，会造成空间浪费。\n\n### 遍历数组\n\n可通过索引遍历、直接遍历元素，或同时遍历索引与元素。\n\n```python\ndef traverse(nums: list[int]):\n    \"\"\"遍历数组\"\"\"\n    count = 0\n    for i in range(len(nums)):\n        count += nums[i]\n    for num in nums:\n        count += num\n    for i, num in enumerate(nums):\n        count += nums[i]\n        count += num\n```\n\n### 查找元素\n\n需遍历数组逐轮比对，称为**线性查找**。\n\n```python\ndef find(nums: list[int], target: int) -> int:\n    \"\"\"在数组中查找指定元素\"\"\"\n    for i in range(len(nums)):\n        if nums[i] == target:\n            return i\n    return -1\n```\n\n### 扩容数组\n\n大多数编程语言中数组长度不可变。扩容需新建更大数组并复制原元素，为 $O(n)$ 操作。\n\n```python\ndef extend(nums: list[int], enlarge: int) -> list[int]:\n    \"\"\"扩展数组长度\"\"\"\n    res = [0] * (len(nums) + enlarge)\n    for i in range(len(nums)):\n        res[i] = nums[i]\n    return res\n```\n\n## 优点与局限性\n\n### 优点\n\n- **空间效率高**：连续内存块，无额外结构开销。\n- **支持随机访问**：$O(1)$ 时间访问任意元素。\n- **缓存局部性**：访问时计算机缓存周围数据，提升后续操作速度。\n\n### 局限性\n\n- **插入与删除效率低**：元素多时需大量移动。\n- **长度不可变**：扩容需复制全部数据，开销大。\n- **空间浪费**：分配超过实际所需时多余空间被浪费。\n\n## 典型应用\n\n- **随机访问**：存储样本，按随机索引抽样。\n- **排序和搜索**：快速排序、归并排序、二分查找等主要基于数组。\n- **查找表**：如字符到 ASCII 码的映射，以码值作为索引。\n- **机器学习**：向量、矩阵、张量的线性代数运算以数组形式构建。\n- **数据结构实现**：可实现[[concept/stack|栈]]、队列、哈希表、堆、图等；图的邻接矩阵即二维数组。",
+    "summary": "本页介绍数组（Array）概念，涵盖定义、存储方式、常用操作、优缺点及典型应用，并附有 Python 示例。",
+    "aliases": [
+      "array"
+    ],
+    "folder_id": "1fa4d2fc-f0d6-4484-81db-31ef0c6de0f9",
+    "category_path": [
+      "数据结构"
+    ],
+    "wiki_path": "concept/数据结构/数组",
+    "depth": 1,
+    "source_refs": [
+      "28403a15-af7a-4d77-8e12-ea0d9fbd68aa"
+    ],
+    "chunk_refs": [
+      "f1cc3782-6d81-4dcb-a787-aa1cc43cfcf7",
+      "67c7f556-337f-46c2-b63e-81bc57a5599f",
+      "135c4d09-405c-4d86-b912-76b737cfa5d8"
+    ],
+    "in_links": [
+      "summary/28403a15-af7a-4d77-8e12-ea0d9fbd68aa",
+      "summary/d4a7bb69-c320-433f-9a51-7e93d036d092",
+      "summary/d2f1b44c-179b-4b5f-adc8-4738235a8db7",
+      "concept/linked-list",
+      "concept/stack"
+    ],
+    "out_links": [
+      "concept/stack"
+    ],
+    "page_metadata": null,
+    "version": 1,
+    "last_edit_source": "pipeline",
+    "created_at": "2026-09-06T13:26:57.829061Z",
+    "updated_at": "2026-09-06T13:27:20.557151Z",
+    "deleted_at": null
+  },
+  {
+    "id": "e788c8e4-055d-44bd-a002-088409c5c873",
+    "tenant_id": 10007,
+    "knowledge_base_id": "e00bdb3e-69ee-4728-aaf3-d8a4ec753af0",
+    "slug": "concept/linked-list",
+    "title": "链表",
+    "page_type": "concept",
+    "status": "published",
+    "content": "# 链表\n\n内存空间是所有程序的公共资源，在一个复杂的系统运行环境下，空闲的内存空间可能散落在内存各处。我们知道，存储[[concept/array|数组]]的内存空间必须是连续的，而当数组非常大时，内存可能无法提供如此大的连续空间。此时链表的灵活性优势就体现出来了。\n\n链表（linked list）是一种线性数据结构，其中的每个元素都是一个节点对象，各个节点通过“引用”相连接。引用记录了下一个节点的内存地址，通过它可以从当前节点访问到下一个节点。\n\n链表的设计使得各个节点可以分散存储在内存各处，它们的内存地址无须连续。\n\n![链表定义与存储方式](resource://Q7EdvbFdFze2egb51stC1Q)\n\n观察上图，链表的组成单位是节点（node）对象。每个节点都包含两项数据：节点的“值”和指向下一节点的“引用”。\n\n- 链表的首个节点被称为“头节点”，最后一个节点被称为“尾节点”。\n- 尾节点指向的是“空”，它在 Java、C++ 和 Python 中分别被记为 `null`、`nullptr` 和 `None` 。\n- 在 C、C++、Go 和 Rust 等支持指针的语言中，上述“引用”应被替换为“指针”。\n\n如以下代码所示，链表节点 `ListNode` 除了包含值，还需额外保存一个引用（指针）。因此在相同数据量下，**链表比数组占用更多的内存空间**。\n\n```python title=\"\"\nclass ListNode:\n    \"\"\"链表节点类\"\"\"\n    def __init__(self, val: int):\n        self.val: int = val               # 节点值\n        self.next: ListNode | None = None # 指向下一节点的引用\n```\n\n## 链表常用操作\n\n### 初始化链表\n\n建立链表分为两步，第一步是初始化各个节点对象，第二步是构建节点之间的引用关系。初始化完成后，我们就可以从链表的头节点出发，通过引用指向 `next` 依次访问所有节点。\n\n```python title=\"linked_list.py\"\n# 初始化链表 1 -> 3 -> 2 -> 5 -> 4\n# 初始化各个节点\nn0 = ListNode(1)\nn1 = ListNode(3)\nn2 = ListNode(2)\nn3 = ListNode(5)\nn4 = ListNode(4)\n# 构建节点之间的引用\nn0.next = n1\nn1.next = n2\nn2.next = n3\nn3.next = n4\n```\n\n数组整体是一个变量，比如数组 `nums` 包含元素 `nums[0]` 和 `nums[1]` 等，而链表是由多个独立的节点对象组成的。**我们通常将头节点当作链表的代称**，比如以上代码中的链表可记作链表 `n0` 。\n\n### 插入节点\n\n在链表中插入节点非常容易。如下图所示，假设我们想在相邻的两个节点 `n0` 和 `n1` 之间插入一个新节点 `P` ，**则只需改变两个节点引用（指针）即可**，时间复杂度为 $O(1)$ 。\n\n相比之下，在数组中插入元素的时间复杂度为 $O(n)$ ，在大数据量下的效率较低。\n\n![链表插入节点示例](resource://-wd2lIInDUUQOVi1ayZEDQ)\n\n```python\ndef insert(n0: ListNode, P: ListNode):\n    \"\"\"在链表的节点 n0 之后插入节点 P\"\"\"\n    n1 = n0.next\n    P.next = n1\n    n0.next = P\n```\n\n### 删除节点\n\n如下图所示，在链表中删除节点也非常方便，**只需改变一个节点的引用（指针）即可**。\n\n请注意，尽管在删除操作完成后节点 `P` 仍然指向 `n1` ，但实际上遍历此链表已经无法访问到 `P` ，这意味着 `P` 已经不再属于该链表了。\n\n![链表删除节点](resource://SSEwGU511syEpIo1eEUR5A)\n\n```python\ndef remove(n0: ListNode):\n    \"\"\"删除链表的节点 n0 之后的首个节点\"\"\"\n    if not n0.next:\n        return\n    # n0 -> P -> n1\n    P = n0.next\n    n1 = P.next\n    n0.next = n1\n```\n\n### 访问节点\n\n**在链表中访问节点的效率较低**。如上一节所述，我们可以在 $O(1)$ 时间下访问数组中的任意元素。链表则不然，程序需要从头节点出发，逐个向后遍历，直至找到目标节点。也就是说，访问链表的第 $i$ 个节点需要循环 $i - 1$ 轮，时间复杂度为 $O(n)$ 。\n\n```python\ndef access(head: ListNode, index: int) -> ListNode | None:\n    \"\"\"访问链表中索引为 index 的节点\"\"\"\n    for _ in range(index):\n        if not head:\n            return None\n        head = head.next\n    return head\n```\n\n### 查找节点\n\n遍历链表，查找其中值为 `target` 的节点，输出该节点在链表中的索引。此过程也属于线性查找。代码如下所示：\n\n```python\ndef find(head: ListNode, target: int) -> int:\n    \"\"\"在链表中查找值为 target 的首个节点\"\"\"\n    index = 0\n    while head:\n        if head.val == target:\n            return index\n        head = head.next\n        index += 1\n    return -1\n```\n\n## 数组 vs. 链表\n\n下表总结了数组和链表的各项特点并对比了操作效率。由于它们采用两种相反的存储策略，因此各种性质和操作效率也呈现对立的特点。\n\n<p align=\"center\"> 表 1 &nbsp; 数组与链表的效率对比 </p>\n\n|          | 数组                           | 链表           |\n| -------- | ------------------------------ | -------------- |\n| 存储方式 | 连续内存空间                   | 分散内存空间   |\n| 容量扩展 | 长度不可变                     | 可灵活扩展     |\n| 内存效率 | 元素占用内存少、但可能浪费空间 | 元素占用内存多 |\n| 访问元素 | $O(1)$                         | $O(n)$         |\n| 添加元素 | $O(n)$                         | $O(1)$         |\n| 删除元素 | $O(n)$                         | $O(1)$         |\n\n## 常见链表类型\n\n如下图所示，常见的链表类型包括三种。\n\n- **单向链表**：即前面介绍的普通链表。单向链表的节点包含值和指向下一节点的引用两项数据。我们将首个节点称为头节点，将最后一个节点称为尾节点，尾节点指向空 `None` 。\n- **环形链表**：如果我们令单向链表的尾节点指向头节点（首尾相接），则得到一个环形链表。在环形链表中，任意节点都可以视作头节点。\n- **双向链表**：与单向链表相比，双向链表记录了两个方向的引用。双向链表的节点定义同时包含指向后继节点（下一个节点）和前驱节点（上一个节点）的引用（指针）。相较于单向链表，双向链表更具灵活性，可以朝两个方向遍历链表，但相应地也需要占用更多的内存空间。\n\n```python title=\"\"\nclass ListNode:\n    \"\"\"双向链表节点类\"\"\"\n    def __init__(self, val: int):\n        self.val: int = val                # 节点值\n        self.next: ListNode | None = None  # 指向后继节点的引用\n        self.prev: ListNode | None = None  # 指向前驱节点的引用\n```\n\n![常见链表种类](resource://pXmdB7w8vNxLsfv86OdUAA)\n\n## 链表典型应用\n\n单向链表通常用于实现[[concept/stack|栈]]、队列、哈希表和图等数据结构。\n\n- **栈与队列**：当插入和删除操作都在链表的一端进行时，它表现的特性为先进后出，对应栈；当插入操作在链表的一端进行，删除操作在链表的另一端进行，它表现的特性为先进先出，对应队列。\n- **哈希表**：链式地址是解决哈希冲突的主流方案之一，在该方案中，所有冲突的元素都会被放到一个链表中。\n- **图**：邻接表是表示图的一种常用方式，其中图的每个顶点都与一个链表相关联，链表中的每个元素都代表与该顶点相连的其他顶点。\n\n双向链表常用于需要快速查找前一个和后一个元素的场景。\n\n- **高级数据结构**：比如在红黑树、B 树中，我们需要访问节点的父节点，这可以通过在节点中保存一个指向父节点的引用来实现，类似于双向链表。\n- **浏览器历史**：在网页浏览器中，当用户点击前进或后退按钮时，浏览器需要知道用户访问过的前一个和后一个网页。双向链表的特性使得这种操作变得简单。\n- **LRU 算法**：在缓存淘汰（LRU）算法中，我们需要快速找到最近最少使用的数据，以及支持快速添加和删除节点。这时候使用双向链表就非常合适。\n\n环形链表常用于需要周期性操作的场景，比如操作系统的资源调度。\n\n- **时间片轮转调度算法**：在操作系统中，时间片轮转调度算法是一种常见的 CPU 调度算法，它需要对一组进程进行循环。每个进程被赋予一个时间片，当时间片用完时，CPU 将切换到下一个进程。这种循环操作可以通过环形链表来实现。\n- **数据缓冲区**：在某些数据缓冲区的实现中，也可能会使用环形链表。比如在音频、视频播放器中，数据流可能会被分成多个缓冲块并放入一个环形链表，以便实现无缝播放。\n\n## Key Takeaways\n\n- 链表是一种线性数据结构，节点通过引用分散存储在内存各处，无需连续内存空间。\n- 链表插入和删除节点的时间复杂度为 $O(1)$，但访问和查找节点的时间复杂度为 $O(n)$。\n- 链表比数组占用更多内存空间，因为每个节点需要额外保存引用（指针）。\n- 常见链表类型包括单向链表、环形链表和双向链表，各有不同的适用场景。\n- 链表广泛应用于栈、队列、哈希表、图、浏览器历史、LRU 算法及操作系统调度等场景。\n- 本文内容出自《Hello 算法》，作者为陈振宇（krahets）及贡献者，遵循 CC BY-NC-SA 4.0 许可。",
+    "summary": "介绍链表这一线性数据结构，涵盖节点定义、常用操作、与数组对比、常见类型及典型应用场景。",
+    "aliases": [
+      "linked list"
+    ],
+    "folder_id": "1fa4d2fc-f0d6-4484-81db-31ef0c6de0f9",
+    "category_path": [
+      "数据结构"
+    ],
+    "wiki_path": "concept/数据结构/链表",
+    "depth": 1,
+    "source_refs": [
+      "d2f1b44c-179b-4b5f-adc8-4738235a8db7"
+    ],
+    "chunk_refs": [
+      "c1a67282-8d9a-4eb9-810e-eeba6409fc91",
+      "b99e1eef-6917-4f2a-ab24-233436880b31",
+      "4986cb45-6e87-4e40-b7b1-2bb2bf43787a",
+      "d1b35ce5-6d3a-43eb-9c55-7303b7061426"
+    ],
+    "in_links": [
+      "summary/d4a7bb69-c320-433f-9a51-7e93d036d092",
+      "summary/d2f1b44c-179b-4b5f-adc8-4738235a8db7",
+      "concept/stack"
+    ],
+    "out_links": [
+      "concept/array",
+      "concept/stack"
+    ],
+    "page_metadata": null,
+    "version": 1,
+    "last_edit_source": "pipeline",
+    "created_at": "2026-09-06T13:26:44.365815Z",
+    "updated_at": "2026-09-06T13:27:20.554995Z",
+    "deleted_at": null
+  },
+  {
+    "id": "3831dcfb-2776-4bc8-9565-b65b0f7dcb04",
+    "tenant_id": 10007,
+    "knowledge_base_id": "e00bdb3e-69ee-4728-aaf3-d8a4ec753af0",
+    "slug": "summary/d2f1b44c-179b-4b5f-adc8-4738235a8db7",
+    "title": "linked_list.md - Summary",
+    "page_type": "summary",
+    "status": "published",
+    "content": "# [[concept/linked-list|链表]]\n\n## 概述\n\n链表（linked list）是一种线性数据结构，其中每个元素都是一个节点对象，各个节点通过“引用”相连接。引用记录了下一个节点的内存地址，通过它可以从当前节点访问到下一个节点。链表的设计使得各个节点可以分散存储在内存各处，它们的内存地址无须连续。\n\n![链表定义与存储方式](resource://Q7EdvbFdFze2egb51stC1Q)\n\n链表的组成单位是节点（node）对象。每个节点都包含两项数据：节点的“值”和指向下一节点的“引用”。\n\n- 链表的首个节点被称为“头节点”，最后一个节点被称为“尾节点”。\n- 尾节点指向的是“空”，在 Java、C++ 和 Python 中分别被记为 `null`、`nullptr` 和 `None`。\n- 在 C、C++、Go 和 Rust 等支持指针的语言中，“引用”应被替换为“指针”。\n\n链表节点 `ListNode` 除了包含值，还需额外保存一个引用（指针）。因此在相同数据量下，**链表比[[concept/array|数组]]占用更多的内存空间**。\n\n```python title=\"\"\nclass ListNode:\n    \"\"\"链表节点类\"\"\"\n    def __init__(self, val: int):\n        self.val: int = val               # 节点值\n        self.next: ListNode | None = None # 指向下一节点的引用\n```\n\n## 链表常用操作\n\n### 初始化链表\n\n建立链表分为两步：第一步是初始化各个节点对象，第二步是构建节点之间的引用关系。初始化完成后，可以从链表的头节点出发，通过引用指向 `next` 依次访问所有节点。\n\n```python title=\"linked_list.py\"\n# 初始化链表 1 -> 3 -> 2 -> 5 -> 4\n# 初始化各个节点\nn0 = ListNode(1)\nn1 = ListNode(3)\nn2 = ListNode(2)\nn3 = ListNode(5)\nn4 = ListNode(4)\n# 构建节点之间的引用\nn0.next = n1\nn1.next = n2\nn2.next = n3\nn3.next = n4\n```\n\n数组整体是一个变量，而链表是由多个独立的节点对象组成的。**通常将头节点当作链表的代称**，例如上述代码中的链表可记作链表 `n0`。\n\n### 插入节点\n\n在链表中插入节点非常容易。若想在相邻的两个节点 `n0` 和 `n1` 之间插入一个新节点 `P`，**只需改变两个节点引用（指针）即可**，时间复杂度为 $O(1)$。相比之下，在数组中插入元素的时间复杂度为 $O(n)$。\n\n![链表插入节点示例](resource://-wd2lIInDUUQOVi1ayZEDQ)\n\n```python\ndef insert(n0: ListNode, P: ListNode):\n    \"\"\"在链表的节点 n0 之后插入节点 P\"\"\"\n    n1 = n0.next\n    P.next = n1\n    n0.next = P\n```\n\n### 删除节点\n\n在链表中删除节点也非常方便，**只需改变一个节点的引用（指针）即可**。删除操作完成后，节点 `P` 虽然仍指向 `n1`，但遍历此链表已无法访问到 `P`，即 `P` 已不再属于该链表。\n\n![链表删除节点](resource://SSEwGU511syEpIo1eEUR5A)\n\n```python\ndef remove(n0: ListNode):\n    \"\"\"删除链表的节点 n0 之后的首个节点\"\"\"\n    if not n0.next:\n        return\n    # n0 -> P -> n1\n    P = n0.next\n    n1 = P.next\n    n0.next = n1\n```\n\n### 访问节点\n\n**在链表中访问节点的效率较低**。数组可以在 $O(1)$ 时间内访问任意元素，而链表需要从头节点出发逐个向后遍历，访问第 $i$ 个节点需要循环 $i - 1$ 轮，时间复杂度为 $O(n)$。\n\n```python\ndef access(head: ListNode, index: int) -> ListNode | None:\n    \"\"\"访问链表中索引为 index 的节点\"\"\"\n    for _ in range(index):\n        if not head:\n            return None\n        head = head.next\n    return head\n```\n\n### 查找节点\n\n遍历链表，查找其中值为 `target` 的节点，输出该节点在链表中的索引。此过程属于线性查找。\n\n```python\ndef find(head: ListNode, target: int) -> int:\n    \"\"\"在链表中查找值为 target 的首个节点\"\"\"\n    index = 0\n    while head:\n        if head.val == target:\n            return index\n        head = head.next\n        index += 1\n    return -1\n```\n\n## 数组 vs. 链表\n\n数组和链表采用两种相反的存储策略，因此各种性质和操作效率也呈现对立的特点。\n\n<p align=\"center\"> 表 1 &nbsp; 数组与链表的效率对比 </p>\n\n|          | 数组                           | 链表           |\n| -------- | ------------------------------ | -------------- |\n| 存储方式 | 连续内存空间                   | 分散内存空间   |\n| 容量扩展 | 长度不可变                     | 可灵活扩展     |\n| 内存效率 | 元素占用内存少、但可能浪费空间 | 元素占用内存多 |\n| 访问元素 | $O(1)$                         | $O(n)$         |\n| 添加元素 | $O(n)$                         | $O(1)$         |\n| 删除元素 | $O(n)$                         | $O(1)$         |\n\n## 常见链表类型\n\n常见的链表类型包括三种：\n\n- **单向链表**：即普通链表，节点包含值和指向下一节点的引用两项数据。首个节点为头节点，最后一个节点为尾节点，尾节点指向空 `None`。\n- **环形链表**：令单向链表的尾节点指向头节点（首尾相接），则得到环形链表。在环形链表中，任意节点都可以视作头节点。\n- **双向链表**：与单向链表相比，双向链表记录了两个方向的引用，节点定义同时包含指向后继节点（下一个节点）和前驱节点（上一个节点）的引用（指针）。双向链表更具灵活性，可以朝两个方向遍历，但相应地占用更多内存空间。\n\n```python title=\"\"\nclass ListNode:\n    \"\"\"双向链表节点类\"\"\"\n    def __init__(self, val: int):\n        self.val: int = val                # 节点值\n        self.next: ListNode | None = None  # 指向后继节点的引用\n        self.prev: ListNode | None = None  # 指向前驱节点的引用\n```\n\n![常见链表种类](resource://pXmdB7w8vNxLsfv86OdUAA)\n\n## 链表典型应用\n\n单向链表通常用于实现[[concept/stack|栈]]、队列、哈希表和图等数据结构：\n\n- **栈与队列**：当插入和删除操作都在链表的一端进行时，表现为先进后出，对应栈；当插入在链表一端、删除在另一端进行时，表现为先进先出，对应队列。\n- **哈希表**：链式地址是解决哈希冲突的主流方案之一，所有冲突的元素都会被放到一个链表中。\n- **图**：邻接表是表示图的一种常用方式，图的每个顶点都与一个链表相关联，链表中的每个元素代表与该顶点相连的其他顶点。\n\n双向链表常用于需要快速查找前一个和后一个元素的场景：\n\n- **高级数据结构**：在红黑树、B 树中，需要访问节点的父节点，可通过在节点中保存指向父节点的引用来实现，类似于双向链表。\n- **浏览器历史**：网页浏览器中，用户点击前进或后退按钮时，需要知道访问过的前一个和后一个网页，双向链表使此操作变得简单。\n- **LRU 算法**：缓存淘汰（LRU）算法需要快速找到最近最少使用的数据，并支持快速添加和删除节点，双向链表非常合适。\n\n环形链表常用于需要周期性操作的场景，比如操作系统的资源调度：\n\n- **时间片轮转调度算法**：操作系统中一种常见的 CPU 调度算法，对一组进程进行循环。每个进程被赋予一个时间片，时间片用完时 CPU 切换到下一个进程，可通过环形链表实现。\n- **数据缓冲区**：某些数据缓冲区的实现中可能使用环形链表，例如音频、视频播放器中，数据流被分成多个缓冲块并放入环形链表，以实现无缝播放。\n\n## Key Takeaways\n\n- 链表是一种线性数据结构，节点通过引用分散存储在内存各处，无需连续内存空间。\n- 链表插入和删除节点的时间复杂度为 $O(1)$，但访问和查找节点的时间复杂度为 $O(n)$。\n- 链表比数组占用更多内存空间，因为每个节点需要额外保存引用（指针）。\n- 常见链表类型包括单向链表、环形链表和双向链表，各有不同的适用场景。\n- 链表广泛应用于栈、队列、哈希表、图、浏览器历史、LRU 算法及操作系统调度等场景。\n- 本文内容出自《Hello 算法》，作者为陈振宇（krahets）及贡献者，遵循 CC BY-NC-SA 4.0 许可。",
+    "summary": "本文介绍链表（[[concept/linked-list|链表]]）的定义、存储方式、常用操作、与数组的对比、常见类型及典型应用，并附 Python 示例。",
+    "aliases": [],
+    "wiki_path": "summary/linked_list.md - Summary",
+    "source_refs": [
+      "d2f1b44c-179b-4b5f-adc8-4738235a8db7"
+    ],
+    "chunk_refs": [],
+    "in_links": null,
+    "out_links": [
+      "concept/linked-list",
+      "concept/array",
+      "concept/stack"
+    ],
+    "page_metadata": null,
+    "version": 1,
+    "last_edit_source": "pipeline",
+    "created_at": "2026-09-06T13:26:34.296295Z",
+    "updated_at": "2026-09-06T13:27:20.53581Z",
+    "deleted_at": null
+  },
+  {
+    "id": "65083080-8c11-4c9e-9646-62dd6044000a",
+    "tenant_id": 10007,
+    "knowledge_base_id": "e00bdb3e-69ee-4728-aaf3-d8a4ec753af0",
+    "slug": "summary/d4a7bb69-c320-433f-9a51-7e93d036d092",
+    "title": "stack.md - Summary",
+    "page_type": "summary",
+    "status": "published",
+    "content": "# [[concept/stack|栈]]（Stack）\n\n**栈（stack）** 是一种遵循**先入后出**（LIFO, Last-In-First-Out）逻辑的线性数据结构。可将栈类比为桌面上的一摞盘子：每次只能移动一个盘子，若要取出底部的盘子，需先将上面的盘子依次移走。\n\n- **栈顶**：堆叠元素的顶部\n- **栈底**：堆叠元素的底部\n- **入栈（push）**：将元素添加到栈顶\n- **出栈（pop）**：删除栈顶元素\n\n![栈的先入后出规则](resource://h_-_sc53-c54Zfjl48nTqw)\n\n## 栈的常用操作\n\n| 方法 | 描述 | 时间复杂度 |\n| --- | --- | --- |\n| `push()` | 元素入栈（添加至栈顶） | $O(1)$ |\n| `pop()` | 栈顶元素出栈 | $O(1)$ |\n| `peek()` | 访问栈顶元素 | $O(1)$ |\n\n通常可直接使用编程语言内置的栈类；若无专门栈类，可将“[[concept/array|数组]]”或“[[concept/linked-list|链表]]”当作栈使用，并在逻辑上忽略无关操作。\n\n```python title=\"stack.py\"\n# 初始化栈\n# Python 没有内置的栈类，可以把 list 当作栈来使用\nstack: list[int] = []\n\n# 元素入栈\nstack.append(1)\nstack.append(3)\nstack.append(2)\nstack.append(5)\nstack.append(4)\n\n# 访问栈顶元素\npeek: int = stack[-1]\n\n# 元素出栈\npop: int = stack.pop()\n\n# 获取栈的长度\nsize: int = len(stack)\n\n# 判断是否为空\nis_empty: bool = len(stack) == 0\n```\n\n## 栈的实现\n\n栈遵循先入后出原则，只能在栈顶添加或删除元素。数组和链表均可在任意位置操作，因此**栈可视为一种受限制的数组或链表**——屏蔽无关操作，使对外逻辑符合栈的特性。\n\n### 基于链表的实现\n\n将链表的**头节点视为栈顶**，尾节点视为栈底。入栈采用“头插法”将元素插入链表头部，出栈则删除头节点。\n\n```python\nclass LinkedListStack:\n    \"\"\"基于链表实现的栈\"\"\"\n\n    def __init__(self):\n        \"\"\"构造方法\"\"\"\n        self._peek: ListNode | None = None\n        self._size: int = 0\n\n    def size(self) -> int:\n        \"\"\"获取栈的长度\"\"\"\n        return self._size\n\n    def is_empty(self) -> bool:\n        \"\"\"判断栈是否为空\"\"\"\n        return self._size == 0\n\n    def push(self, val: int):\n        \"\"\"入栈\"\"\"\n        node = ListNode(val)\n        node.next = self._peek\n        self._peek = node\n        self._size += 1\n\n    def pop(self) -> int:\n        \"\"\"出栈\"\"\"\n        num = self.peek()\n        self._peek = self._peek.next\n        self._size -= 1\n        return num\n\n    def peek(self) -> int:\n        \"\"\"访问栈顶元素\"\"\"\n        if self.is_empty():\n            raise IndexError(\"栈为空\")\n        return self._peek.val\n\n    def to_list(self) -> list[int]:\n        \"\"\"转化为列表用于打印\"\"\"\n        arr = []\n        node = self._peek\n        while node:\n            arr.append(node.val)\n            node = node.next\n        arr.reverse()\n        return arr\n```\n\n### 基于数组的实现\n\n将**数组的尾部作为栈顶**，入栈与出栈分别对应数组尾部添加与删除元素，时间复杂度均为 $O(1)$。使用动态数组可免于自行处理扩容问题。\n\n```python\nclass ArrayStack:\n    \"\"\"基于数组实现的栈\"\"\"\n\n    def __init__(self):\n        \"\"\"构造方法\"\"\"\n        self._stack: list[int] = []\n\n    def size(self) -> int:\n        \"\"\"获取栈的长度\"\"\"\n        return len(self._stack)\n\n    def is_empty(self) -> bool:\n        \"\"\"判断栈是否为空\"\"\"\n        return self.size() == 0\n\n    def push(self, item: int):\n        \"\"\"入栈\"\"\"\n        self._stack.append(item)\n\n    def pop(self) -> int:\n        \"\"\"出栈\"\"\"\n        if self.is_empty():\n            raise IndexError(\"栈为空\")\n        return self._stack.pop()\n\n    def peek(self) -> int:\n        \"\"\"访问栈顶元素\"\"\"\n        if self.is_empty():\n            raise IndexError(\"栈为空\")\n        return self._stack[-1]\n\n    def to_list(self) -> list[int]:\n        \"\"\"返回列表用于打印\"\"\"\n        return self._stack\n```\n\n## 两种实现对比\n\n### 支持操作\n\n两种实现均支持栈定义中的各项操作。数组实现额外支持随机访问，但超出栈的定义范畴，一般不会用到。\n\n### 时间效率\n\n- **数组实现**：入栈和出栈在预先分配的连续内存中进行，缓存本地性好，效率较高；但入栈超出容量时触发扩容，该次操作时间复杂度变为 $O(n)$。\n- **链表实现**：扩容灵活，无数组扩容效率降低问题；但入栈需初始化节点对象并修改指针，效率相对较低。若入栈元素本身是节点对象，可省去初始化步骤以提高效率。\n\n**结论**：当元素为基本数据类型（如 `int`、`double`）时：\n- 数组实现触发扩容时效率降低，但扩容为低频操作，**平均效率更高**；\n- 链表实现提供**更稳定的效率表现**。\n\n### 空间效率\n\n- **数组实现**：初始化列表时分配的“初始容量”可能超出实际需求；扩容通常按特定倍率（如 2 倍）进行，扩容后容量也可能超出需求，**可能造成空间浪费**。\n- **链表实现**：链表节点需额外存储指针，**节点占用的空间相对较大**。\n\n无法简单判定哪种实现更节省内存，需针对具体情况分析。\n\n## 栈的典型应用\n\n- **浏览器后退/前进、软件撤销/反撤销**：打开新网页时对上一网页入栈，后退即出栈；同时支持后退和前进需两个栈配合。\n- **程序内存管理**：每次调用函数时，系统在栈顶添加栈帧记录上下文信息。递归函数中，向下递推阶段不断入栈，向上回溯阶段不断出栈。\n\n## Key Takeaways\n\n- 栈是一种**先入后出**的线性数据结构，核心操作 `push`、`pop`、`peek` 的时间复杂度均为 $O(1)$。\n- 栈可通过**链表**（头节点为栈顶）或**数组**（尾部为栈顶）实现，二者在时间效率、空间效率和扩容机制上各有优劣。\n- 数组实现平均效率更高但可能浪费空间；链表实现效率稳定但节点占用空间较大。\n- 栈的典型应用包括浏览器后退/前进、软件撤销/反撤销以及程序内存管理中的函数调用栈帧管理。\n- 本文内容源自《Hello 算法》教材（作者：陈振宇/krahets 及贡献者），遵循 CC BY-NC-SA 4.0 许可，仅保留正文、插图及 Python 示例。",
+    "summary": "本文介绍栈（stack）这一先入后出线性数据结构的定义、常用操作、基于链表与数组的两种实现方式及其对比，并列举典型应用场景。",
+    "aliases": [],
+    "wiki_path": "summary/stack.md - Summary",
+    "source_refs": [
+      "d4a7bb69-c320-433f-9a51-7e93d036d092"
+    ],
+    "chunk_refs": [],
+    "in_links": null,
+    "out_links": [
+      "concept/stack",
+      "concept/array",
+      "concept/linked-list"
+    ],
+    "page_metadata": null,
+    "version": 1,
+    "last_edit_source": "pipeline",
+    "created_at": "2026-09-06T13:26:34.263111Z",
+    "updated_at": "2026-09-06T13:27:20.526103Z",
+    "deleted_at": null
+  },
+  {
+    "id": "40703f08-b9b1-4f13-b30b-31e08f7598b6",
+    "tenant_id": 10007,
+    "knowledge_base_id": "e00bdb3e-69ee-4728-aaf3-d8a4ec753af0",
+    "slug": "summary/28403a15-af7a-4d77-8e12-ea0d9fbd68aa",
+    "title": "array.md - Summary",
+    "page_type": "summary",
+    "status": "published",
+    "content": "# [[concept/array|数组]]（Array）\n\n## 定义与存储\n\n**数组（array）** 是一种线性数据结构，将相同类型的元素存储在**连续的内存空间**中。元素在数组中的位置称为**索引（index）**。数组首个元素的索引为 $0$，因为索引本质上是内存地址的偏移量——首元素的地址偏移量为 $0$。\n\n![数组定义与存储方式](resource://tYVDr9JLeb4k7QNA3xAlCg)\n\n## 常用操作\n\n### 初始化数组\n\n两种初始化方式：无初始值（默认填充 $0$）和给定初始值。\n\n```python title=\"array.py\"\n# 初始化数组\narr: list[int] = [0] * 5  # [ 0, 0, 0, 0, 0 ]\nnums: list[int] = [1, 3, 2, 5, 4]\n```\n\n### 访问元素\n\n利用连续内存的特性，可通过地址计算公式直接定位元素，实现 $O(1)$ 时间的**随机访问**。\n\n![数组元素的内存地址计算](resource://oxZ06ZqEOZhgQQZZYjQr5A)\n\n```python\ndef random_access(nums: list[int]) -> int:\n    \"\"\"随机访问元素\"\"\"\n    random_index = random.randint(0, len(nums) - 1)\n    random_num = nums[random_index]\n    return random_num\n```\n\n### 插入元素\n\n数组元素在内存中“紧挨着”，插入元素需将该索引及其后的所有元素向后移动一位。由于数组长度固定，插入会导致尾部元素“丢失”。\n\n![数组插入元素示例](resource://eGDTwmUMTiFFXXJT4BqWkw)\n\n```python\ndef insert(nums: list[int], num: int, index: int):\n    \"\"\"在数组的索引 index 处插入元素 num\"\"\"\n    for i in range(len(nums) - 1, index, -1):\n        nums[i] = nums[i - 1]\n    nums[index] = num\n```\n\n### 删除元素\n\n删除索引 $i$ 处的元素，需将 $i$ 之后的元素向前移动一位。删除后末尾元素变得“无意义”，无须特意修改。\n\n![数组删除元素示例](resource://i6wZ_MYkRjzmYv8ClwMaHA)\n\n```python\ndef remove(nums: list[int], index: int):\n    \"\"\"删除索引 index 处的元素\"\"\"\n    for i in range(index, len(nums) - 1):\n        nums[i] = nums[i + 1]\n```\n\n**插入与删除的缺点**：\n- **时间复杂度高**：平均 $O(n)$，$n$ 为数组长度。\n- **丢失元素**：长度不可变，插入超出范围时尾部元素丢失。\n- **内存浪费**：预分配较长数组只使用前部，会造成空间浪费。\n\n### 遍历数组\n\n可通过索引遍历、直接遍历元素，或同时遍历索引与元素。\n\n```python\ndef traverse(nums: list[int]):\n    \"\"\"遍历数组\"\"\"\n    count = 0\n    for i in range(len(nums)):\n        count += nums[i]\n    for num in nums:\n        count += num\n    for i, num in enumerate(nums):\n        count += nums[i]\n        count += num\n```\n\n### 查找元素\n\n需遍历数组逐轮比对，称为**线性查找**。\n\n```python\ndef find(nums: list[int], target: int) -> int:\n    \"\"\"在数组中查找指定元素\"\"\"\n    for i in range(len(nums)):\n        if nums[i] == target:\n            return i\n    return -1\n```\n\n### 扩容数组\n\n大多数编程语言中数组长度不可变。扩容需新建更大数组并复制原元素，为 $O(n)$ 操作。\n\n```python\ndef extend(nums: list[int], enlarge: int) -> list[int]:\n    \"\"\"扩展数组长度\"\"\"\n    res = [0] * (len(nums) + enlarge)\n    for i in range(len(nums)):\n        res[i] = nums[i]\n    return res\n```\n\n## 优点与局限性\n\n### 优点\n\n- **空间效率高**：连续内存块，无额外结构开销。\n- **支持随机访问**：$O(1)$ 时间访问任意元素。\n- **缓存局部性**：访问时计算机缓存周围数据，提升后续操作速度。\n\n### 局限性\n\n- **插入与删除效率低**：元素多时需大量移动。\n- **长度不可变**：扩容需复制全部数据，开销大。\n- **空间浪费**：分配超过实际所需时多余空间被浪费。\n\n## 典型应用\n\n- **随机访问**：存储样本，按随机索引抽样。\n- **排序和搜索**：快速排序、归并排序、二分查找等主要基于数组。\n- **查找表**：如字符到 ASCII 码的映射，以码值作为索引。\n- **机器学习**：向量、矩阵、张量的线性代数运算以数组形式构建。\n- **数据结构实现**：可实现[[concept/stack|栈]]、队列、哈希表、堆、图等；图的邻接矩阵即二维数组。\n\n## Key Takeaways\n\n- 数组是线性数据结构，元素存储在连续内存中，索引从 $0$ 开始。\n- 随机访问时间复杂度为 $O(1)$，插入与删除平均为 $O(n)$。\n- 数组长度不可变，扩容需复制全部元素，开销大。\n- 数组具有空间效率高、缓存局部性好等优点，但存在插入删除效率低、长度固定、空间浪费等局限。\n- 数组广泛应用于随机抽样、排序搜索、查找表、机器学习及复杂数据结构的实现。",
+    "summary": "本文介绍数组（array）的定义、存储方式、常用操作、优缺点及典型应用，并附Python示例。",
+    "aliases": [],
+    "wiki_path": "summary/array.md - Summary",
+    "source_refs": [
+      "28403a15-af7a-4d77-8e12-ea0d9fbd68aa"
+    ],
+    "chunk_refs": [],
+    "in_links": null,
+    "out_links": [
+      "concept/array",
+      "concept/stack"
+    ],
+    "page_metadata": null,
+    "version": 1,
+    "last_edit_source": "pipeline",
+    "created_at": "2026-09-06T13:26:34.261509Z",
+    "updated_at": "2026-09-06T13:27:20.518336Z",
+    "deleted_at": null
+  },
+  {
+    "id": "21b2d29e-c3b9-4892-9fc8-730442563e3b",
+    "tenant_id": 10007,
+    "knowledge_base_id": "e00bdb3e-69ee-4728-aaf3-d8a4ec753af0",
+    "slug": "index",
+    "title": "Index",
+    "page_type": "index",
+    "status": "published",
+    "content": "# Wiki Index\n\n本维基索引页面收录了数据结构与算法相关的核心概念文档。当前已涵盖链表、数组与栈三种基础线性数据结构，分别介绍其定义、存储方式、常用操作、实现对比及典型应用场景，并附有 Python 示例。本索引将随文档的增补自动更新。",
+    "summary": "# Wiki Index\n\n本维基索引页面收录了数据结构与算法相关的核心概念文档。当前已涵盖链表、数组与栈三种基础线性数据结构，分别介绍其定义、存储方式、常用操作、实现对比及典型应用场景，并附有 Python 示例。本索引将随文档的增补自动更新。",
+    "aliases": null,
+    "wiki_path": "index/Index",
+    "source_refs": null,
+    "chunk_refs": null,
+    "in_links": null,
+    "out_links": null,
+    "page_metadata": null,
+    "version": 2,
+    "last_edit_source": "pipeline",
+    "created_at": "2026-09-06T13:27:19.155451Z",
+    "updated_at": "2026-09-06T13:27:20.50584Z",
+    "deleted_at": null
+  }
+]

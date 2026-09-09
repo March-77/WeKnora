@@ -1,3 +1,24 @@
+# 课题四最终验收矩阵（2026-09-09归档）
+
+[统一提交入口](../SUBMISSION.md) · [完整本轮记录](../demo/FINAL_RUN.md) · [机器汇总](../demo/hello-algo-results.json)。官方要求与工程缺口、研究限制分别记录。**工程/真实教材流程通过；整体算法优势未建立；身份与发布授权未补。**
+
+| 项目 | 已实际验证 | 公开证据 |
+| --- | --- | --- |
+| 官方设计/原型/有效性方式 | 设计、真实可运行原型、N3/EdNet公开标签评估；保留负结果 | [规则](official/REQUIREMENTS.md)、[设计](learning-graph.md)、[研究](../benchmarks/learning-graph/study/RESULTS.md) |
+| 新空库真实教材闭环 | 三节浏览器上传、真实解析/Wiki生成7页、关联/拒识、12题、2掌握1盲点、推荐、导出、删除/清空 | [最终记录](../demo/FINAL_RUN.md)、[导览](../demo/TOUR.md) |
+| 真正Wiki后台清空 | 实际UPDATE在清空完成后仍等待；释放/完成/连续读回；旧证据/会话/掌握/推荐ID不恢复，正常Wiki保留 | [完整结果](../demo/evidence/final/wiki-race-final/wiki-race-result.json) |
+| 来源/内容/撤权/旧会话 | 正文保持来源使用题目快照；来源移除/原文档删除撤销贡献、旧题404；撤权拒绝读/写/导出/清空 | [生命周期](../demo/evidence/final/lifecycle/lifecycle-result.json)、[权限](../demo/evidence/final/permissions.json) |
+| 浏览器可读性 | 修复练习弹窗受面板裁切；Chrome完整视口与连续滚动视口，含原始AX | [修复前后](../demo/FINAL_RUN.md) |
+| 最终verify | 干净3a9f4013开始/结束同SHA；Go1687（10包）、前端608、i18n11、Python12；失败0/跳过0；前后端构建/站点/资产通过 | [完整日志](../demo/evidence/final/verification/acceptance.log)、[执行状态](../demo/evidence/final/verification/status.json) |
+| 文档/来源/证据交付 | 59站点文档144链接0坏链、61Mermaid0失败；固定教材hash、公开证据与演示脚本 | [复演](../demo/REPLAY.md)、[证据hash索引](../demo/evidence/index.json) |
+| 重启与最终清空 | 9月9日恢复仍generation4且旧证据/会话0；只同步两条新记忆；再次清空generation5、2未知0置信度、证据/会话0 | [最终读回](../demo/evidence/final/final-export-20260909.json) |
+| 研究限制 | 无整体优势；无中文独立标签/因果学习增益/移动端/压力验证，不标通过 | [负结果](../benchmarks/learning-graph/study/RESULTS.md) |
+| 官方公开提交 | 姓名、GitHub身份、成果URL及推送/最终Tag/正式发送授权尚待用户提供 | [YAML](../submission.yaml)、[邮件草稿](../demo/SUBMISSION_EMAIL.txt) |
+
+最终代码完整SHA：`3a9f4013d2fe6f32cd35ba45610fdc08a8918e5b`。verify于2026-09-06 14:28:50Z–14:32:44Z运行233.639秒，Go1.26.8/Node24.14.1/Python3.13.11/Docker29.7.2。9月9日只恢复服务、补拍和整理材料，没有用旧测试证明新行为代码。
+
+## 历史验收记录（保留原始时点，已被上表替代）
+
 # 课题四验收矩阵：2026-09-06实际证据
 
 工程流程与公开数据效果分开验收。官方要求设计说明、可运行原型、至少一种有效性验证方式、租户隔离、画像查看/导出/删除；不把真人实验人数或固定接受率当官方硬性标准。**工程专项通过，公开评估已执行，但整体有效性优势未建立。**

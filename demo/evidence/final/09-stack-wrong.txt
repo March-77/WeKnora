@@ -1,0 +1,424 @@
+Browser tab: 1, Title: "WeKnora", URL: "http://127.0.0.1:18085/platform/knowledge-bases/e00bdb3e-69ee-4728-aaf3-d8a4ec753af0?tab=graph".
+1 AXWebArea WeKnora, URL: 127.0.0.1:18085/platform/knowledge-bases/e00bdb3e-69ee-4728-aaf3-d8a4ec753af0?tab=graph
+	2 container app
+		3 container
+			4 container 搜索
+			5 text 新对话
+			6 text 知识库
+			7 text 智能体
+			8 text 共享空间
+			9 text 暂无对话
+			10 container
+				11 text H HelloAlgoDemo hello-algo-20260906@example.test
+				12 image
+		13 container
+			14 heading 知识库 Hello 算法 · 最终复演 文档 / Wiki / 图谱, Value: 2
+				15 button 知识库
+				16 image
+				17 button Hello 算法 · 最终复演
+					18 text Hello 算法 · 最终复演
+					19 image
+				20 image
+				21 text 文档
+				22 text /
+				23 text Wiki
+				24 text /
+				25 text 图谱
+			26 button
+				27 image
+			28 button
+				29 image
+			30 text 支持点击或拖拽上传，多格式文档自动解析并智能分块，快速构建可检索的知识库
+			31 image
+			32 text 部分文档类型（.doc、.docm、.docx、.epub、.htm、.html、.mhtml、.odp、.ods、.odt、.pdf、.ppt、.pptm、.pptx、.rtf、.xls、.xlsm、.xlsx、.xmind）暂无可用解析引擎，上传后将无法解析 前往配置 →
+			360 image
+				361 button 栈，盲点，掌握度 15%，置信度 70%。按 Enter 或空格打开。
+					362 text !
+					363 text 栈
+				364 button 数组，已掌握，掌握度 85%，置信度 70%。按 Enter 或空格打开。
+					365 text ✓
+					366 text 数组
+				367 button 链表，已掌握，掌握度 85%，置信度 70%。按 Enter 或空格打开。
+					368 text ✓
+					369 text 链表
+				370 button linked_list.md - Summary，摘要。按 Enter 或空格打开。
+					371 text linked_list.md…
+				372 button stack.md - Summary，摘要。按 Enter 或空格打开。
+					373 text stack.md - Sum…
+				374 button array.md - Summary，摘要。按 Enter 或空格打开。
+					375 text array.md - Sum…
+				376 button Index，Index。按 Enter 或空格打开。
+					377 text Index
+			51 container 学习图谱
+				52 container
+					53 text 学习图谱 随学习持续演进的个人知识画像
+					54 button (expanded) Description: 收起学习图谱面板, Secondary Actions: Collapse
+						55 image
+				56 container
+					57 container 学习画像概览
+						58 container 未知
+							378 text 0
+							60 text 未知
+						61 container 学习中
+							62 text 0
+							63 text 学习中
+						64 container 已掌握
+							65 text 2
+							66 text 已掌握
+						67 container 盲点
+							379 text 1
+							69 text 盲点
+					70 button 同步记忆
+						71 image
+						72 text 同步记忆
+					73 button 重新计算
+						74 image
+						75 text 重新计算
+					76 button 导出 JSON
+						77 image
+						78 text 导出 JSON
+					79 button 清空画像
+						80 image
+						81 text 清空画像
+					82 container
+						83 checkbox (settable, integer) Description: 全部证据（含拒识）, Value: 1
+						84 text 全部证据（含拒识）
+					85 heading 证据时间线, Value: 4
+						86 text 证据时间线
+					87 button
+						380 image
+					89 container
+						381 text 结构化检查回答
+						382 text −1.20
+						383 button 删除这条证据
+							384 image
+						385 text 2026/09/06 22:10 负向证据
+						386 text concept/stack
+						387 text 映射方式 direct_node · 100% · wiki-page-mapping/v1
+						388 button d4a7bb69-c320-433f-9a51-7e93d036d092
+							389 image
+							390 text d4a7bb69-c320-433f-9a51-7e93d036d092
+						391 text answer: 0
+						392 text selected: 1
+						393 text rationale: 栈：先入后出规则；执行 stack[-1] == 5。
+						394 text session_id: 53c5c1bc-da8e-478c-adde-0e50394a3518
+						395 text question_id: next
+						396 text quiz_version: hello-algo-code-v1
+						397 text first_attempt_only: true
+						398 text 结构化检查回答
+						399 text −1.20
+						400 button 删除这条证据
+							401 image
+						402 text 2026/09/06 22:10 负向证据
+						403 text concept/stack
+						404 text 映射方式 direct_node · 100% · wiki-page-mapping/v1
+						405 button d4a7bb69-c320-433f-9a51-7e93d036d092
+							406 image
+							407 text d4a7bb69-c320-433f-9a51-7e93d036d092
+						408 text answer: 0
+						409 text selected: 1
+						410 text rationale: 栈：Python 常用操作；执行 len(stack) == 4。
+						411 text session_id: 53c5c1bc-da8e-478c-adde-0e50394a3518
+						412 text question_id: size
+						413 text quiz_version: hello-algo-code-v1
+						414 text first_attempt_only: true
+						415 text 结构化检查回答
+						416 text −1.20
+						417 button 删除这条证据
+							418 image
+						419 text 2026/09/06 22:10 负向证据
+						420 text concept/stack
+						421 text 映射方式 direct_node · 100% · wiki-page-mapping/v1
+						422 button d4a7bb69-c320-433f-9a51-7e93d036d092
+							423 image
+							424 text d4a7bb69-c320-433f-9a51-7e93d036d092
+						425 text answer: 1
+						426 text selected: 0
+						427 text rationale: 栈：Python 常用操作；执行 stack.pop() == 4。
+						428 text session_id: 53c5c1bc-da8e-478c-adde-0e50394a3518
+						429 text question_id: pop
+						430 text quiz_version: hello-algo-code-v1
+						431 text first_attempt_only: true
+						432 text 结构化检查回答
+						433 text −1.20
+						434 button 删除这条证据
+							435 image
+						436 text 2026/09/06 22:10 负向证据
+						437 text concept/stack
+						438 text 映射方式 direct_node · 100% · wiki-page-mapping/v1
+						439 button d4a7bb69-c320-433f-9a51-7e93d036d092
+							440 image
+							441 text d4a7bb69-c320-433f-9a51-7e93d036d092
+						442 text answer: 0
+						443 text selected: 1
+						444 text rationale: 栈：Python 常用操作；执行 stack[-1] == 4。
+						445 text session_id: 53c5c1bc-da8e-478c-adde-0e50394a3518
+						446 text question_id: peek
+						447 text quiz_version: hello-algo-code-v1
+						448 text first_attempt_only: true
+						90 text 结构化检查回答
+						91 text +1.20
+						92 button 删除这条证据
+							93 image
+						94 text 2026/09/06 22:08 正向证据
+						95 text concept/linked-list
+						96 text 映射方式 direct_node · 100% · wiki-page-mapping/v1
+						97 button d2f1b44c-179b-4b5f-adc8-4738235a8db7
+							98 image
+							99 text d2f1b44c-179b-4b5f-adc8-4738235a8db7
+						100 text answer: 0
+						101 text selected: 0
+						102 text rationale: 链表：查找节点；执行官方 find 函数。
+						103 text session_id: aa8a799b-4c52-4c8e-8b1a-7d34872ccbcf
+						104 text question_id: find
+						105 text quiz_version: hello-algo-code-v1
+						106 text first_attempt_only: true
+						107 text 结构化检查回答
+						108 text +1.20
+						109 button 删除这条证据
+							110 image
+						111 text 2026/09/06 22:08 正向证据
+						112 text concept/linked-list
+						113 text 映射方式 direct_node · 100% · wiki-page-mapping/v1
+						114 button d2f1b44c-179b-4b5f-adc8-4738235a8db7
+							115 image
+							116 text d2f1b44c-179b-4b5f-adc8-4738235a8db7
+						117 text answer: 0
+						118 text selected: 0
+						119 text rationale: 链表：访问节点；执行官方 access 函数。
+						120 text session_id: aa8a799b-4c52-4c8e-8b1a-7d34872ccbcf
+						121 text question_id: access
+						122 text quiz_version: hello-algo-code-v1
+						123 text first_attempt_only: true
+						124 text 结构化检查回答
+						125 text +1.20
+						126 button 删除这条证据
+							127 image
+						128 text 2026/09/06 22:08 正向证据
+						129 text concept/linked-list
+						130 text 映射方式 direct_node · 100% · wiki-page-mapping/v1
+						131 button d2f1b44c-179b-4b5f-adc8-4738235a8db7
+							132 image
+							133 text d2f1b44c-179b-4b5f-adc8-4738235a8db7
+						134 text answer: 1
+						135 text selected: 1
+						136 text rationale: 链表：删除节点；官方 remove 删除传入节点之后的节点。
+						137 text session_id: aa8a799b-4c52-4c8e-8b1a-7d34872ccbcf
+						138 text question_id: remove
+						139 text quiz_version: hello-algo-code-v1
+						140 text first_attempt_only: true
+						141 text 结构化检查回答
+						142 text +1.20
+						143 button 删除这条证据
+							144 image
+						145 text 2026/09/06 22:08 正向证据
+						146 text concept/linked-list
+						147 text 映射方式 direct_node · 100% · wiki-page-mapping/v1
+						148 button d2f1b44c-179b-4b5f-adc8-4738235a8db7
+							149 image
+							150 text d2f1b44c-179b-4b5f-adc8-4738235a8db7
+						151 text answer: 0
+						152 text selected: 0
+						153 text rationale: 链表：插入节点；执行官方 insert 函数。
+						154 text session_id: aa8a799b-4c52-4c8e-8b1a-7d34872ccbcf
+						155 text question_id: insert
+						156 text quiz_version: hello-algo-code-v1
+						157 text first_attempt_only: true
+						158 text 结构化检查回答
+						159 text +1.20
+						160 button 删除这条证据
+							161 image
+						162 text 2026/09/06 22:06 正向证据
+						163 text concept/array
+						164 text 映射方式 direct_node · 100% · wiki-page-mapping/v1
+						165 button 28403a15-af7a-4d77-8e12-ea0d9fbd68aa
+							166 image
+							167 text 28403a15-af7a-4d77-8e12-ea0d9fbd68aa
+						168 text answer: 0
+						169 text selected: 0
+						170 text rationale: 数组：扩容数组；执行官方 extend 函数，长度为 7。
+						171 text session_id: 0603fbec-c866-4c1e-bbc8-166a2adfb147
+						172 text question_id: extend
+						173 text quiz_version: hello-algo-code-v1
+						174 text first_attempt_only: true
+						175 text 结构化检查回答
+						176 text +1.20
+						177 button 删除这条证据
+							178 image
+						179 text 2026/09/06 22:06 正向证据
+						180 text concept/array
+						181 text 映射方式 direct_node · 100% · wiki-page-mapping/v1
+						182 button 28403a15-af7a-4d77-8e12-ea0d9fbd68aa
+							183 image
+							184 text 28403a15-af7a-4d77-8e12-ea0d9fbd68aa
+						185 text answer: 1
+						186 text selected: 1
+						187 text rationale: 数组：查找元素；执行官方 find(nums,99) == -1。
+						188 text session_id: 0603fbec-c866-4c1e-bbc8-166a2adfb147
+						189 text question_id: find
+						190 text quiz_version: hello-algo-code-v1
+						191 text first_attempt_only: true
+						192 text 结构化检查回答
+						193 text +1.20
+						194 button 删除这条证据
+							195 image
+						196 text 2026/09/06 22:06 正向证据
+						197 text concept/array
+						198 text 映射方式 direct_node · 100% · wiki-page-mapping/v1
+						199 button 28403a15-af7a-4d77-8e12-ea0d9fbd68aa
+							200 image
+							201 text 28403a15-af7a-4d77-8e12-ea0d9fbd68aa
+						202 text answer: 0
+						203 text selected: 0
+						204 text rationale: 数组：插入元素；执行官方 insert 函数核验，尾部元素丢失。
+						205 text session_id: 0603fbec-c866-4c1e-bbc8-166a2adfb147
+						206 text question_id: insert
+						207 text quiz_version: hello-algo-code-v1
+						208 text first_attempt_only: true
+						209 text 结构化检查回答
+						210 text +1.20
+						211 button 删除这条证据
+							212 image
+						213 text 2026/09/06 22:06 正向证据
+						214 text concept/array
+						215 text 映射方式 direct_node · 100% · wiki-page-mapping/v1
+						216 button 28403a15-af7a-4d77-8e12-ea0d9fbd68aa
+							217 image
+							218 text 28403a15-af7a-4d77-8e12-ea0d9fbd68aa
+						219 text answer: 0
+						220 text selected: 0
+						221 text rationale: 数组：访问元素；Python 索引从 0 开始；执行 nums[2] == 2。
+						222 text session_id: 0603fbec-c866-4c1e-bbc8-166a2adfb147
+						223 text question_id: index
+						224 text quiz_version: hello-algo-code-v1
+						225 text first_attempt_only: true
+						226 text 记忆关联
+						227 text 0.00
+						228 button 删除这条证据
+							229 image
+						230 text 2026/09/06 22:05 中性证据
+						231 text 未关联 / 拒识
+						232 text 映射方式 unmapped · 0% · wiki-page-mapping/v1 memory:c95fc1cb-fa79-47bb-8de6-5a2761e1cd52
+						233 text basis: topic_or_content
+						234 text source: memory_item
+						235 text memory_id: c95fc1cb-fa79-47bb-8de6-5a2761e1cd52
+						236 text uncertainty: association_only_not_mastery
+						237 text runner_up_score: 0
+						238 text mapping_rejected: true
+						239 text mapping_uncertainty: Association confidence is not a calibrated probability of understanding.
+						240 text 记忆关联
+						241 text +0.05
+						242 button 删除这条证据
+							243 image
+						244 text 2026/09/06 18:48 正向证据
+						245 text concept/array
+						246 text 映射方式 title_exact · 100% · wiki-page-mapping/v1 memory:591a3d73-efcf-4e7c-83c4-5bdf9833c2fc
+						247 text basis: topic_or_content
+						248 text source: memory_item
+						249 text memory_id: 591a3d73-efcf-4e7c-83c4-5bdf9833c2fc
+						250 text uncertainty: association_only_not_mastery
+						251 text runner_up_score: 0
+						252 text mapping_rejected: false
+						253 text mapping_uncertainty: Association confidence is not a calibrated probability of understanding.
+						254 text 记忆关联
+						255 text +0.05
+						256 button 删除这条证据
+							257 image
+						258 text 2026/09/06 18:48 正向证据
+						259 text concept/stack
+						260 text 映射方式 title_exact · 100% · wiki-page-mapping/v1 memory:e344562b-93a6-49af-baae-0bd1fd214f49
+						261 text basis: topic_or_content
+						262 text source: memory_item
+						263 text memory_id: e344562b-93a6-49af-baae-0bd1fd214f49
+						264 text uncertainty: association_only_not_mastery
+						265 text runner_up_score: 0
+						266 text mapping_rejected: false
+						267 text mapping_uncertainty: Association confidence is not a calibrated probability of understanding.
+					268 text 自适应路径
+					269 heading 下一步推荐, Value: 3
+						270 text 下一步推荐
+					271 button
+						272 image
+					449 container
+						450 button 1 栈 无需额外先修节点；当前掌握缺口 85%；连接知识图中的 7 条关系。 15
+							451 text 1
+							452 text 栈
+							453 text 无需额外先修节点；当前掌握缺口 85%；连接知识图中的 7 条关系。
+							454 text 15
+						455 button (collapsed) 为什么推荐？, Secondary Actions: Expand
+							456 text 为什么推荐？
+						457 button 我已掌握
+						458 button 稍后再看
+						459 button 不感兴趣
+						460 button 开始学习
+				331 container
+					332 container
+						333 text 来源练习
+						334 container
+							335 text 栈 依据材料回答以下题目；计时仅供参考。
+							336 image
+							461 text 2:52
+							338 heading 来源材料, Value: 4
+								339 text 来源材料
+							340 text 介绍栈（stack）这一先入后出线性数据结构的概念、常用操作、链表与数组实现、两种实现对比及典型应用。
+							341 text d4a7bb69-c320-433f-9a51-7e93d036d092
+							342 text 结构化练习：按来源和确定答案评分。同一题目版本仅首次作答计入掌握度；复习结果不会覆盖首次证据。
+							343 container 依次入栈 1,3,2,5,4 后，栈顶是什么？
+								344 text 依次入栈 1,3,2,5,4 后，栈顶是什么？
+								345 radio button (disabled, settable, integer) Description: 4, Value: 0
+								346 radio button (disabled, settable, integer) 1
+								462 text 栈：Python 常用操作；执行 stack[-1] == 4。
+							347 container 同一栈第一次 pop() 返回什么？
+								348 text 同一栈第一次 pop() 返回什么？
+								349 radio button (disabled, settable, integer) 1
+								350 radio button (disabled, settable, integer) Description: 4, Value: 0
+								463 text 栈：Python 常用操作；执行 stack.pop() == 4。
+							351 container 上述第一次出栈后，栈内还有多少个元素？
+								352 text 上述第一次出栈后，栈内还有多少个元素？
+								353 radio button (disabled, settable, integer) Description: 4, Value: 0
+								354 radio button (disabled, settable, integer) Description: 5, Value: 1
+								464 text 栈：Python 常用操作；执行 len(stack) == 4。
+							355 container 上述第一次出栈后，新栈顶是什么？
+								356 text 上述第一次出栈后，新栈顶是什么？
+								357 radio button (disabled, settable, integer) Description: 5, Value: 0
+								358 radio button (disabled, settable, integer) Description: 3, Value: 1
+								465 text 栈：先入后出规则；执行 stack[-1] == 5。
+							466 text 正确率
+							467 text 0%
+							468 heading 已覆盖, Value: 5
+								469 text 已覆盖
+							470 text 暂未匹配到关键要点。
+							471 heading 尚未覆盖, Value: 5
+								472 text 尚未覆盖
+							473 content list
+								474 container
+									475 image
+									476 text 依次入栈 1,3,2,5,4 后，栈顶是什么？
+								477 container
+									478 image
+									479 text 同一栈第一次 pop() 返回什么？
+								480 container
+									481 image
+									482 text 上述第一次出栈后，栈内还有多少个元素？
+								483 container
+									484 image
+									485 text 上述第一次出栈后，新栈顶是什么？
+							359 button 关闭
+			285 container
+				286 container
+					287 image
+					288 text field (settable)
+					289 image
+				290 button 操作帮助
+					291 image
+			292 container
+				293 text 学习状态 ? 未知 ↗ 学习中 ✓ 已掌握 ! 盲点 页面类型 摘要 实体 概念 综合 对比
+				294 container Fit to View
+					295 image
+					296 text 适应屏幕
+				297 image
+				298 text 隐藏箭头
+				299 image
+				300 text 全库概览 7 / 7 个节点 已展示知识库全部节点
+
+The focused UI element is 1 AXWebArea WeKnora, URL: 127.0.0.1:18085/platform/knowledge-bases/e00bdb3e-69ee-4728-aaf3-d8a4ec753af0?tab=graph

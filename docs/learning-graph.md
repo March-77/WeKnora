@@ -4,7 +4,7 @@ Learning Graph 在现有 Wiki 图谱叠加个人学习证据，串联记忆关�
 
 ## 节点与作用域
 
-知识节点是非 index、未归档的 Wiki page；index 是导航页，不参与学习统计、映射或练习。节点身份为 `(knowledge_base_id, slug)`；普通 Wiki 链接不是先修关系。先修由教材作者在 `page_metadata.learning.prerequisites` 明确指定，schema_version=1。重命名 slug 不自动继承画像，需显式重映射。
+学习目标是未归档、非 index、非 summary 且未被作者用 learning.enabled=false 排除的 Wiki page；index/summary仍可作普通图节点，不参与学习统计或练习。节点身份为 `(knowledge_base_id, slug)`；普通 Wiki 链接不是先修关系。先修由教材作者在 `page_metadata.learning.prerequisite_slugs`（兼容 `prerequisites`） 明确指定，schema_version=1。重命名 slug 不自动继承画像，需显式重映射。
 
 个人数据作用域为认证上下文的 `caller_tenant_id + principal.StorageID() + knowledge_base_id`。共享知识库 guard 可改变 Wiki 所有者 tenant，但个人数据仍锚定 caller tenant。路由先验证知识库 Viewer/read 权限；客户端不能指定 tenant/subject 或评分。所有存储查询均带完整作用域。
 

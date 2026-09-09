@@ -1,0 +1,453 @@
+{
+  "exported_at": "2026-09-06T14:21:37.28218216Z",
+  "profile": {
+    "id": "709f615e-049c-42fe-a797-cc6e0cbf7902",
+    "knowledge_base_id": "e00bdb3e-69ee-4728-aaf3-d8a4ec753af0",
+    "generation": 2,
+    "state_revision": 2,
+    "algorithm_version": "learning-graph/v2",
+    "cleared_at": "2026-09-06T14:18:02.990826Z",
+    "created_at": "2026-09-06T14:04:39.263367Z",
+    "updated_at": "2026-09-06T14:21:37.213138Z"
+  },
+  "states": [
+    {
+      "id": "",
+      "knowledge_base_id": "e00bdb3e-69ee-4728-aaf3-d8a4ec753af0",
+      "node_slug": "concept/array",
+      "alpha": 1,
+      "beta": 1,
+      "mastery": 0.5,
+      "confidence": 0,
+      "status": "unknown",
+      "evidence_count": 0,
+      "algorithm_version": "learning-graph/v2",
+      "profile_generation": 0,
+      "state_revision": 0,
+      "recomputed_at": "2026-09-06T14:21:37.280282789Z",
+      "created_at": "0001-01-01T00:00:00Z",
+      "updated_at": "0001-01-01T00:00:00Z"
+    },
+    {
+      "id": "",
+      "knowledge_base_id": "e00bdb3e-69ee-4728-aaf3-d8a4ec753af0",
+      "node_slug": "concept/linked-list",
+      "alpha": 1,
+      "beta": 1,
+      "mastery": 0.5,
+      "confidence": 0,
+      "status": "unknown",
+      "evidence_count": 0,
+      "algorithm_version": "learning-graph/v2",
+      "profile_generation": 0,
+      "state_revision": 0,
+      "recomputed_at": "2026-09-06T14:21:37.280282789Z",
+      "created_at": "0001-01-01T00:00:00Z",
+      "updated_at": "0001-01-01T00:00:00Z"
+    },
+    {
+      "id": "",
+      "knowledge_base_id": "e00bdb3e-69ee-4728-aaf3-d8a4ec753af0",
+      "node_slug": "concept/stack",
+      "alpha": 1,
+      "beta": 1,
+      "mastery": 0.5,
+      "confidence": 0,
+      "status": "unknown",
+      "evidence_count": 0,
+      "algorithm_version": "learning-graph/v2",
+      "profile_generation": 0,
+      "state_revision": 0,
+      "recomputed_at": "2026-09-06T14:21:37.280282789Z",
+      "created_at": "0001-01-01T00:00:00Z",
+      "updated_at": "0001-01-01T00:00:00Z"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "83fa3137-faca-4e41-aea8-4cb2517fcc55",
+      "knowledge_base_id": "e00bdb3e-69ee-4728-aaf3-d8a4ec753af0",
+      "node_slug": "concept/array",
+      "evidence_type": "quiz_answer",
+      "direction": "positive",
+      "weight": 1.2,
+      "mapping_method": "direct_node",
+      "mapping_score": 1,
+      "mapping_version": "wiki-page-mapping/v1",
+      "occurred_at": "2026-09-06T14:21:26.421023Z",
+      "half_life_days": 120,
+      "source_ref": "28403a15-af7a-4d77-8e12-ea0d9fbd68aa",
+      "fingerprint": "dd460814784367e0003c4b1ff02a7e94563709c20c9f9dfc88c401423022be9e",
+      "details": {
+        "answer": 0,
+        "selected": 0,
+        "rationale": "数组：访问元素；Python 索引从 0 开始；执行 nums[2] == 2。",
+        "session_id": "55db9779-c58b-463a-8b1f-a3608d7e91ba",
+        "question_id": "index",
+        "quiz_version": "hello-algo-lifecycle-v1",
+        "first_attempt_only": true
+      },
+      "profile_generation": 2,
+      "created_at": "2026-09-06T14:21:26.421745Z",
+      "updated_at": "2026-09-06T14:21:26.421745Z"
+    },
+    {
+      "id": "3edf2a7c-8867-4554-b9d6-55fb3852968d",
+      "knowledge_base_id": "e00bdb3e-69ee-4728-aaf3-d8a4ec753af0",
+      "node_slug": "concept/array",
+      "evidence_type": "quiz_answer",
+      "direction": "positive",
+      "weight": 1.2,
+      "mapping_method": "direct_node",
+      "mapping_score": 1,
+      "mapping_version": "wiki-page-mapping/v1",
+      "occurred_at": "2026-09-06T14:21:26.42103Z",
+      "half_life_days": 120,
+      "source_ref": "28403a15-af7a-4d77-8e12-ea0d9fbd68aa",
+      "fingerprint": "757658b0489cae5ee3f618d93049df40bf09707f864cb633fac90c9ed3f71008",
+      "details": {
+        "answer": 0,
+        "selected": 0,
+        "rationale": "数组：插入元素；执行官方 insert 函数核验，尾部元素丢失。",
+        "session_id": "55db9779-c58b-463a-8b1f-a3608d7e91ba",
+        "question_id": "insert",
+        "quiz_version": "hello-algo-lifecycle-v1",
+        "first_attempt_only": true
+      },
+      "profile_generation": 2,
+      "created_at": "2026-09-06T14:21:26.422333Z",
+      "updated_at": "2026-09-06T14:21:26.422333Z"
+    },
+    {
+      "id": "d4a5c969-13c5-4b7a-b5e4-8e5fbfbedf57",
+      "knowledge_base_id": "e00bdb3e-69ee-4728-aaf3-d8a4ec753af0",
+      "node_slug": "concept/array",
+      "evidence_type": "quiz_answer",
+      "direction": "positive",
+      "weight": 1.2,
+      "mapping_method": "direct_node",
+      "mapping_score": 1,
+      "mapping_version": "wiki-page-mapping/v1",
+      "occurred_at": "2026-09-06T14:21:26.421033Z",
+      "half_life_days": 120,
+      "source_ref": "28403a15-af7a-4d77-8e12-ea0d9fbd68aa",
+      "fingerprint": "21f484aad72ae9ad7792ff621ec054a5473da23176944ad8a4c075438ed80abf",
+      "details": {
+        "answer": 1,
+        "selected": 1,
+        "rationale": "数组：查找元素；执行官方 find(nums,99) == -1。",
+        "session_id": "55db9779-c58b-463a-8b1f-a3608d7e91ba",
+        "question_id": "find",
+        "quiz_version": "hello-algo-lifecycle-v1",
+        "first_attempt_only": true
+      },
+      "profile_generation": 2,
+      "created_at": "2026-09-06T14:21:26.422762Z",
+      "updated_at": "2026-09-06T14:21:26.422762Z"
+    },
+    {
+      "id": "f6b6ab3c-b753-4640-bf6b-4ce881e82ccd",
+      "knowledge_base_id": "e00bdb3e-69ee-4728-aaf3-d8a4ec753af0",
+      "node_slug": "concept/array",
+      "evidence_type": "quiz_answer",
+      "direction": "positive",
+      "weight": 1.2,
+      "mapping_method": "direct_node",
+      "mapping_score": 1,
+      "mapping_version": "wiki-page-mapping/v1",
+      "occurred_at": "2026-09-06T14:21:26.421035Z",
+      "half_life_days": 120,
+      "source_ref": "28403a15-af7a-4d77-8e12-ea0d9fbd68aa",
+      "fingerprint": "61d8de5005ad4e5271c5edd355329b7dab1a6332c13f8226eae8190ad61e3d31",
+      "details": {
+        "answer": 0,
+        "selected": 0,
+        "rationale": "数组：扩容数组；执行官方 extend 函数，长度为 7。",
+        "session_id": "55db9779-c58b-463a-8b1f-a3608d7e91ba",
+        "question_id": "extend",
+        "quiz_version": "hello-algo-lifecycle-v1",
+        "first_attempt_only": true
+      },
+      "profile_generation": 2,
+      "created_at": "2026-09-06T14:21:26.423175Z",
+      "updated_at": "2026-09-06T14:21:26.423175Z"
+    }
+  ],
+  "tombstones": [
+    {
+      "id": "00820d34-fd4f-4dce-83f3-a0f9c73e0713",
+      "knowledge_base_id": "e00bdb3e-69ee-4728-aaf3-d8a4ec753af0",
+      "evidence_id": "b11fc2c4-c618-458c-959a-0f5eedf05d8b",
+      "fingerprint": "04c705adb2487f3215d97487b4390668a065f3603c31d0b446dd1a609408ec0f",
+      "profile_generation": 1,
+      "reason": "user_cleared_profile",
+      "created_at": "2026-09-06T14:18:02.987408Z"
+    },
+    {
+      "id": "0d2417cf-c23b-45c6-84c7-e76dc865891d",
+      "knowledge_base_id": "e00bdb3e-69ee-4728-aaf3-d8a4ec753af0",
+      "evidence_id": "205c24c9-8cc2-4a8c-ac82-2ab4c88b6d92",
+      "fingerprint": "bd32f6ba43ea4292d5a7507992b18a54cd12e0a4e54610ca67df21560d100f85",
+      "profile_generation": 1,
+      "reason": "user_cleared_profile",
+      "created_at": "2026-09-06T14:18:02.987408Z"
+    },
+    {
+      "id": "0e8bd4e4-2c48-4b1a-b67f-662356079db3",
+      "knowledge_base_id": "e00bdb3e-69ee-4728-aaf3-d8a4ec753af0",
+      "evidence_id": "21775da1-4c4e-4da4-a158-6c4b3afd239b",
+      "fingerprint": "18537d81d3b1df2dfa566d179ff5a442923727a267d458184692ba2381643d4a",
+      "profile_generation": 1,
+      "reason": "user_cleared_profile",
+      "created_at": "2026-09-06T14:18:02.987408Z"
+    },
+    {
+      "id": "48248c26-9caa-4676-a7a3-530c30956924",
+      "knowledge_base_id": "e00bdb3e-69ee-4728-aaf3-d8a4ec753af0",
+      "evidence_id": "538b11f4-db5a-4450-9018-55b886874de5",
+      "fingerprint": "517b66faf1d1911d5851d503a1abeedcc4836cf11b7cbbf587ec2fa99d070177",
+      "profile_generation": 1,
+      "reason": "user_cleared_profile",
+      "created_at": "2026-09-06T14:18:02.987408Z"
+    },
+    {
+      "id": "4ab51c1d-df2f-492c-96bc-3eda34d02403",
+      "knowledge_base_id": "e00bdb3e-69ee-4728-aaf3-d8a4ec753af0",
+      "evidence_id": "a5044556-8b15-45d4-b456-785bdc684b49",
+      "fingerprint": "8054feb5619dc74b6fe2e299d9ecc370d70b12354c28eba9f6c041eebde03656",
+      "profile_generation": 1,
+      "reason": "user_cleared_profile",
+      "created_at": "2026-09-06T14:18:02.987408Z"
+    },
+    {
+      "id": "59426ad5-6d10-465b-a3b7-17f8f6125897",
+      "knowledge_base_id": "e00bdb3e-69ee-4728-aaf3-d8a4ec753af0",
+      "evidence_id": "26281652-da6e-4362-84fd-13c95e6f3823",
+      "fingerprint": "0109d5188fad21f7cc127affdb2bf769fa9ce9d26f904b77b9da64adb21734be",
+      "profile_generation": 1,
+      "reason": "user_cleared_profile",
+      "created_at": "2026-09-06T14:18:02.987408Z"
+    },
+    {
+      "id": "5bf6ff76-220e-405c-9634-a7e5a44cc314",
+      "knowledge_base_id": "e00bdb3e-69ee-4728-aaf3-d8a4ec753af0",
+      "evidence_id": "2a31d838-871a-4f49-8feb-7aa723ccea5c",
+      "fingerprint": "da16f8e74870f7e18e79e962191a0e9fdf56fd0c81e9ddc2aa0806d850c88176",
+      "profile_generation": 1,
+      "reason": "user_cleared_profile",
+      "created_at": "2026-09-06T14:18:02.987408Z"
+    },
+    {
+      "id": "67b441d5-874a-4b4c-b119-b767f27f110f",
+      "knowledge_base_id": "e00bdb3e-69ee-4728-aaf3-d8a4ec753af0",
+      "evidence_id": "a2d43540-06f9-4ff7-b21f-a5f8628a7f6f",
+      "fingerprint": "444412121c90e3537ff1f2f84e2e7677dc7315cbeb1b14e142daab6323976c02",
+      "profile_generation": 1,
+      "reason": "user_cleared_profile",
+      "created_at": "2026-09-06T14:18:02.987408Z"
+    },
+    {
+      "id": "87514709-2405-4707-9772-f4c200e4f170",
+      "knowledge_base_id": "e00bdb3e-69ee-4728-aaf3-d8a4ec753af0",
+      "evidence_id": "e16b2280-6e96-4a4f-9932-84e2302ee5a2",
+      "fingerprint": "a36c3c642972bd868dbfe819f8f61f752149b27704977c9967fa1e0e4a71460c",
+      "profile_generation": 1,
+      "reason": "user_cleared_profile",
+      "created_at": "2026-09-06T14:18:02.987408Z"
+    },
+    {
+      "id": "8b82ac78-9f4b-4d0b-bf3c-1b613882f28e",
+      "knowledge_base_id": "e00bdb3e-69ee-4728-aaf3-d8a4ec753af0",
+      "evidence_id": "2fa51ebb-bc6d-44d9-ba55-feabd80726d5",
+      "fingerprint": "2338ee1eb7b53dd0e7d2a4e946bca4e7336ab23e515d85fdb9b0529b22ce7ecd",
+      "profile_generation": 1,
+      "reason": "user_cleared_profile",
+      "created_at": "2026-09-06T14:18:02.987408Z"
+    },
+    {
+      "id": "962169a2-8c44-48ad-bbff-e923bb730d73",
+      "knowledge_base_id": "e00bdb3e-69ee-4728-aaf3-d8a4ec753af0",
+      "evidence_id": "c610fb58-51a6-4234-aff1-3da844c9fec9",
+      "fingerprint": "97385545737244146ad2375001c6182e8d9a22af7047b5d9ff72d5787e612ca8",
+      "profile_generation": 1,
+      "reason": "user_cleared_profile",
+      "created_at": "2026-09-06T14:18:02.987408Z"
+    },
+    {
+      "id": "a5852b61-c22d-4a4f-a4ce-88828a3954cd",
+      "knowledge_base_id": "e00bdb3e-69ee-4728-aaf3-d8a4ec753af0",
+      "evidence_id": "1f062c64-b577-4d32-9aae-e318e70f7594",
+      "fingerprint": "3b84fcc61cca96a686c008148d44952b01613a43e9b76cb14f4a5f956f065863",
+      "profile_generation": 1,
+      "reason": "user_cleared_profile",
+      "created_at": "2026-09-06T14:18:02.987408Z"
+    },
+    {
+      "id": "c4284a7c-9410-48be-a0fa-bd0824baa55c",
+      "knowledge_base_id": "e00bdb3e-69ee-4728-aaf3-d8a4ec753af0",
+      "evidence_id": "0790b261-fc81-4e65-8e1f-44335a4fd17a",
+      "fingerprint": "0032f5a47e17a45c975ced6904002998f6eed2646ba53f156137ed2618eff864",
+      "profile_generation": 1,
+      "reason": "user_cleared_profile",
+      "created_at": "2026-09-06T14:18:02.987408Z"
+    },
+    {
+      "id": "f20bdc05-594c-49eb-86ac-11ce0be3ff29",
+      "knowledge_base_id": "e00bdb3e-69ee-4728-aaf3-d8a4ec753af0",
+      "evidence_id": "36528f91-0054-4035-92b1-972c68792b58",
+      "fingerprint": "f53072c2eb1f96a85326118241ad43bddb1d538b48e3843a1abca73882fa01e5",
+      "profile_generation": 1,
+      "reason": "user_cleared_profile",
+      "created_at": "2026-09-06T14:18:02.987408Z"
+    },
+    {
+      "id": "f97d07c7-717a-43c5-af4d-9fcba9deb672",
+      "knowledge_base_id": "e00bdb3e-69ee-4728-aaf3-d8a4ec753af0",
+      "evidence_id": "4b7ad812-f318-49ac-a16c-4cea7e01aeba",
+      "fingerprint": "965976f11dc7e4ad226b36fef2ba7d48eb7ad308b20da4d51f9bafc5c4e78107",
+      "profile_generation": 1,
+      "reason": "user_cleared_profile",
+      "created_at": "2026-09-06T14:18:02.987408Z"
+    }
+  ],
+  "recommendations": [
+    {
+      "id": "a0613909-b7c2-4818-a13f-b2ec540f37b8",
+      "knowledge_base_id": "e00bdb3e-69ee-4728-aaf3-d8a4ec753af0",
+      "node_slug": "concept/stack",
+      "title": "栈",
+      "batch_id": "32f507b6-4c08-4df9-b00c-bffea04112a1",
+      "rank": 1,
+      "score": 0.1091911970751497,
+      "prerequisite_readiness": 1,
+      "mastery_gap": 0.5,
+      "graph_importance": 1,
+      "interest_affinity": 0.55,
+      "difficulty_fit": 0.3970588984550898,
+      "novelty": 1,
+      "explanation": "无需额外先修节点；当前掌握缺口 50%；连接知识图中的 7 条关系。",
+      "reason_codes": [
+        "prerequisites_ready",
+        "mastery_gap",
+        "graph_bridge"
+      ],
+      "status": "pending",
+      "algorithm_version": "learning-graph/v2",
+      "state_revision": 2,
+      "profile_generation": 2,
+      "generated_at": "2026-09-06T14:21:37.218246Z",
+      "expires_at": "2026-09-07T14:21:37.218246Z",
+      "created_at": "2026-09-06T14:21:37.220122Z",
+      "updated_at": "2026-09-06T14:21:37.220122Z"
+    },
+    {
+      "id": "e652a00c-5f52-4389-9b7b-f722596c6ab4",
+      "knowledge_base_id": "e00bdb3e-69ee-4728-aaf3-d8a4ec753af0",
+      "node_slug": "concept/linked-list",
+      "title": "链表",
+      "batch_id": "32f507b6-4c08-4df9-b00c-bffea04112a1",
+      "rank": 2,
+      "score": 0.09937220144339412,
+      "prerequisite_readiness": 1,
+      "mastery_gap": 0.5,
+      "graph_importance": 0.9100752084895839,
+      "interest_affinity": 0.55,
+      "difficulty_fit": 0.3970588984550898,
+      "novelty": 1,
+      "explanation": "无需额外先修节点；当前掌握缺口 50%；连接知识图中的 5 条关系。",
+      "reason_codes": [
+        "prerequisites_ready",
+        "mastery_gap",
+        "graph_bridge"
+      ],
+      "status": "pending",
+      "algorithm_version": "learning-graph/v2",
+      "state_revision": 2,
+      "profile_generation": 2,
+      "generated_at": "2026-09-06T14:21:37.218246Z",
+      "expires_at": "2026-09-07T14:21:37.218246Z",
+      "created_at": "2026-09-06T14:21:37.220122Z",
+      "updated_at": "2026-09-06T14:21:37.220122Z"
+    }
+  ],
+  "sessions": [
+    {
+      "id": "a0bc9af2-e2a4-4125-a979-f6c80e2885d9",
+      "knowledge_base_id": "e00bdb3e-69ee-4728-aaf3-d8a4ec753af0",
+      "node_slug": "concept/array",
+      "source_material": "本页介绍数组（Array）概念，涵盖定义、存储方式、常用操作、优缺点及典型应用，并附有 Python 示例。",
+      "key_points": [
+        "本页介绍数组（Array）概念，涵盖定义、存储方式、常用操作、优缺点及典型应用，并附有 Python 示例"
+      ],
+      "status": "active",
+      "profile_generation": 2,
+      "created_at": "2026-09-06T14:20:41.644495Z",
+      "updated_at": "2026-09-06T14:20:41.644495Z"
+    },
+    {
+      "id": "55db9779-c58b-463a-8b1f-a3608d7e91ba",
+      "knowledge_base_id": "e00bdb3e-69ee-4728-aaf3-d8a4ec753af0",
+      "node_slug": "concept/array",
+      "source_material": "本页介绍数组（Array）概念，涵盖定义、存储方式、常用操作、优缺点及典型应用，并附有 Python 示例。",
+      "key_points": [
+        "本页介绍数组（Array）概念，涵盖定义、存储方式、常用操作、优缺点及典型应用，并附有 Python 示例"
+      ],
+      "response": "{\"extend\":0,\"find\":1,\"index\":0,\"insert\":0}",
+      "rubric": {
+        "version": "authored-quiz/v1",
+        "coverage": 1,
+        "matched_key_points": [
+          "nums = [1,3,2,5,4]，nums[2] 是多少？",
+          "教材固定长度 insert(nums,9,1) 后数组是什么？",
+          "教材 find 函数找不到 99 时返回什么？",
+          "长度 5 的数组执行 extend(nums,2) 后长度是多少？"
+        ],
+        "missing_key_points": null
+      },
+      "status": "completed",
+      "profile_generation": 2,
+      "completed_at": "2026-09-06T14:21:26.423415Z",
+      "created_at": "2026-09-06T14:21:26.405691Z",
+      "updated_at": "2026-09-06T14:21:26.423415Z"
+    },
+    {
+      "id": "d43261c8-ddef-49ff-8f27-190d08c15f9c",
+      "knowledge_base_id": "e00bdb3e-69ee-4728-aaf3-d8a4ec753af0",
+      "node_slug": "concept/array",
+      "source_material": "本页介绍数组（Array）概念，涵盖定义、存储方式、常用操作、优缺点及典型应用，并附有 Python 示例。",
+      "key_points": [
+        "本页介绍数组（Array）概念，涵盖定义、存储方式、常用操作、优缺点及典型应用，并附有 Python 示例"
+      ],
+      "response": "{\"extend\":0,\"find\":1,\"index\":0,\"insert\":0}",
+      "rubric": {
+        "version": "authored-quiz/v1",
+        "coverage": 1,
+        "matched_key_points": [
+          "nums = [1,3,2,5,4]，nums[2] 是多少？",
+          "教材固定长度 insert(nums,9,1) 后数组是什么？",
+          "教材 find 函数找不到 99 时返回什么？",
+          "长度 5 的数组执行 extend(nums,2) 后长度是多少？"
+        ],
+        "missing_key_points": null
+      },
+      "status": "completed",
+      "profile_generation": 2,
+      "completed_at": "2026-09-06T14:21:37.210151Z",
+      "created_at": "2026-09-06T14:21:37.16535Z",
+      "updated_at": "2026-09-06T14:21:37.210151Z"
+    },
+    {
+      "id": "edd6770c-522e-4801-9934-18a182029761",
+      "knowledge_base_id": "e00bdb3e-69ee-4728-aaf3-d8a4ec753af0",
+      "node_slug": "concept/array",
+      "source_material": "本页介绍数组（Array）概念，涵盖定义、存储方式、常用操作、优缺点及典型应用，并附有 Python 示例。",
+      "key_points": [
+        "本页介绍数组（Array）概念，涵盖定义、存储方式、常用操作、优缺点及典型应用，并附有 Python 示例"
+      ],
+      "status": "active",
+      "profile_generation": 2,
+      "created_at": "2026-09-06T14:21:37.228192Z",
+      "updated_at": "2026-09-06T14:21:37.228192Z"
+    }
+  ]
+}

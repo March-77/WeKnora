@@ -1,0 +1,206 @@
+Browser tab: 914776301, Title: "WeKnora", URL: "http://127.0.0.1:18085/platform/knowledge-bases/e00bdb3e-69ee-4728-aaf3-d8a4ec753af0?tab=graph".
+1 AXWebArea WeKnora, URL: 127.0.0.1:18085/platform/knowledge-bases/e00bdb3e-69ee-4728-aaf3-d8a4ec753af0?tab=graph
+	2 container app
+		14 container
+			15 container 搜索
+			16 text 新对话
+			17 text 知识库
+			18 text 智能体
+			19 text 共享空间
+			20 text 暂无对话
+			21 container
+				22 text H HelloAlgoDemo hello-algo-20260906@example.test
+				23 image
+		24 container
+			25 heading 知识库 Hello 算法 · 最终复演 文档 / Wiki / 图谱, Value: 2
+				26 button 知识库
+				27 image
+				28 button Hello 算法 · 最终复演
+					29 text Hello 算法 · 最终复演
+					30 image
+				31 image
+				32 text 文档
+				33 text /
+				34 text Wiki
+				35 text /
+				36 text 图谱
+			37 button
+				38 image
+			39 button
+				40 image
+			41 text 支持点击或拖拽上传，多格式文档自动解析并智能分块，快速构建可检索的知识库
+			42 image
+			43 text 部分文档类型（.doc、.docm、.docx、.epub、.htm、.html、.mhtml、.odp、.ods、.odt、.pdf、.ppt、.pptm、.pptx、.rtf、.xls、.xlsm、.xlsx、.xmind）暂无可用解析引擎，上传后将无法解析 前往配置 →
+			44 image
+				45 button 栈，未知，掌握度 50%，置信度 0%。按 Enter 或空格打开。
+					46 text ?
+					47 text 栈
+				48 button 数组，已掌握，掌握度 85%，置信度 70%。按 Enter 或空格打开。
+					49 text ✓
+					50 text 数组
+				51 button 链表，未知，掌握度 50%，置信度 0%。按 Enter 或空格打开。
+					52 text ?
+					53 text 链表
+				54 button linked_list.md - Summary，摘要。按 Enter 或空格打开。
+					55 text linked_list.md…
+				56 button array.md - Summary，摘要。按 Enter 或空格打开。
+					57 text array.md - Sum…
+				58 button stack.md - Summary，摘要。按 Enter 或空格打开。
+					59 text stack.md - Sum…
+				60 button Index，Index。按 Enter 或空格打开。
+					61 text Index
+			62 container 学习图谱
+				63 container
+					64 text 学习图谱 随学习持续演进的个人知识画像
+					65 button (expanded) Description: 收起学习图谱面板, Secondary Actions: Collapse
+						66 image
+				67 container
+					68 container 学习画像概览
+						69 container 未知
+							70 text 2
+							71 text 未知
+						72 container 学习中
+							73 text 0
+							74 text 学习中
+						75 container 已掌握
+							76 text 1
+							77 text 已掌握
+						78 container 盲点
+							79 text 0
+							80 text 盲点
+					81 button 同步记忆
+						82 image
+						83 text 同步记忆
+					84 button 重新计算
+						85 image
+						86 text 重新计算
+					87 button 导出 JSON
+						88 image
+						89 text 导出 JSON
+					90 button 清空画像
+						91 image
+						92 text 清空画像
+					93 container
+						94 checkbox (settable, integer) Description: 全部证据（含拒识）, Value: 1
+						95 text 全部证据（含拒识）
+					96 heading 证据时间线, Value: 4
+						97 text 证据时间线
+					98 button
+						99 image
+					100 container
+						101 text 结构化检查回答
+						102 text +1.20
+						103 button 删除这条证据
+							104 image
+						105 text 2026/09/06 22:21 正向证据
+						106 text concept/array
+						107 text 映射方式 direct_node · 100% · wiki-page-mapping/v1
+						108 button 28403a15-af7a-4d77-8e12-ea0d9fbd68aa
+							109 image
+							110 text 28403a15-af7a-4d77-8e12-ea0d9fbd68aa
+						111 text answer: 0
+						112 text selected: 0
+						113 text rationale: 数组：扩容数组；执行官方 extend 函数，长度为 7。
+						114 text session_id: 55db9779-c58b-463a-8b1f-a3608d7e91ba
+						115 text question_id: extend
+						116 text quiz_version: hello-algo-lifecycle-v1
+						117 text first_attempt_only: true
+						118 text 结构化检查回答
+						119 text +1.20
+						120 button 删除这条证据
+							121 image
+						122 text 2026/09/06 22:21 正向证据
+						123 text concept/array
+						124 text 映射方式 direct_node · 100% · wiki-page-mapping/v1
+						125 button 28403a15-af7a-4d77-8e12-ea0d9fbd68aa
+							126 image
+							127 text 28403a15-af7a-4d77-8e12-ea0d9fbd68aa
+						128 text answer: 1
+						129 text selected: 1
+						130 text rationale: 数组：查找元素；执行官方 find(nums,99) == -1。
+						131 text session_id: 55db9779-c58b-463a-8b1f-a3608d7e91ba
+						132 text question_id: find
+						133 text quiz_version: hello-algo-lifecycle-v1
+						134 text first_attempt_only: true
+						135 text 结构化检查回答
+						136 text +1.20
+						137 button 删除这条证据
+							138 image
+						139 text 2026/09/06 22:21 正向证据
+						140 text concept/array
+						141 text 映射方式 direct_node · 100% · wiki-page-mapping/v1
+						142 button 28403a15-af7a-4d77-8e12-ea0d9fbd68aa
+							143 image
+							144 text 28403a15-af7a-4d77-8e12-ea0d9fbd68aa
+						145 text answer: 0
+						146 text selected: 0
+						147 text rationale: 数组：插入元素；执行官方 insert 函数核验，尾部元素丢失。
+						148 text session_id: 55db9779-c58b-463a-8b1f-a3608d7e91ba
+						149 text question_id: insert
+						150 text quiz_version: hello-algo-lifecycle-v1
+						151 text first_attempt_only: true
+						152 text 结构化检查回答
+						153 text +1.20
+						154 button 删除这条证据
+							155 image
+						156 text 2026/09/06 22:21 正向证据
+						157 text concept/array
+						158 text 映射方式 direct_node · 100% · wiki-page-mapping/v1
+						159 button 28403a15-af7a-4d77-8e12-ea0d9fbd68aa
+							160 image
+							161 text 28403a15-af7a-4d77-8e12-ea0d9fbd68aa
+						162 text answer: 0
+						163 text selected: 0
+						164 text rationale: 数组：访问元素；Python 索引从 0 开始；执行 nums[2] == 2。
+						165 text session_id: 55db9779-c58b-463a-8b1f-a3608d7e91ba
+						166 text question_id: index
+						167 text quiz_version: hello-algo-lifecycle-v1
+						168 text first_attempt_only: true
+					169 text 自适应路径
+					170 heading 下一步推荐, Value: 3
+						171 text 下一步推荐
+					172 button
+						173 image
+					174 container
+						175 button 1 栈 无需额外先修节点；当前掌握缺口 50%；连接知识图中的 7 条关系。 11
+							176 text 1
+							177 text 栈
+							178 text 无需额外先修节点；当前掌握缺口 50%；连接知识图中的 7 条关系。
+							179 text 11
+						180 button (collapsed) 为什么推荐？, Secondary Actions: Expand
+							181 text 为什么推荐？
+						182 button 我已掌握
+						183 button 稍后再看
+						184 button 不感兴趣
+						185 button 开始学习
+					186 container
+						187 button 2 链表 无需额外先修节点；当前掌握缺口 50%；连接知识图中的 5 条关系。 10
+							188 text 2
+							189 text 链表
+							190 text 无需额外先修节点；当前掌握缺口 50%；连接知识图中的 5 条关系。
+							191 text 10
+						192 button (collapsed) 为什么推荐？, Secondary Actions: Expand
+							193 text 为什么推荐？
+						194 button 我已掌握
+						195 button 稍后再看
+						196 button 不感兴趣
+						197 button 开始学习
+			198 container
+				199 container
+					200 image
+					201 text field (settable)
+					202 image
+				203 button 操作帮助
+					204 image
+			205 container
+				206 text 学习状态 ? 未知 ↗ 学习中 ✓ 已掌握 ! 盲点 页面类型 摘要 实体 概念 综合 对比
+				207 container Fit to View
+					208 image
+					209 text 适应屏幕
+				210 image
+				211 text 隐藏箭头
+				212 image
+				213 text 全库概览 7 / 7 个节点 已展示知识库全部节点
+	13 container
+
+The focused UI element is 13 container

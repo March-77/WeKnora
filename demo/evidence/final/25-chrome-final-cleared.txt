@@ -1,0 +1,131 @@
+Browser tab: 914776301, Title: "WeKnora", URL: "http://127.0.0.1:18085/platform/knowledge-bases/e00bdb3e-69ee-4728-aaf3-d8a4ec753af0?tab=graph".
+1 AXWebArea WeKnora, URL: 127.0.0.1:18085/platform/knowledge-bases/e00bdb3e-69ee-4728-aaf3-d8a4ec753af0?tab=graph
+	2 container app
+		14 container
+			15 container 搜索
+			16 text 新对话
+			17 text 知识库
+			18 text 智能体
+			19 text 共享空间
+			20 text 暂无对话
+			21 container
+				22 text H HelloAlgoDemo hello-algo-20260906@example.test
+				23 image
+		24 container
+			25 heading 知识库 Hello 算法 · 最终复演 文档 / Wiki / 图谱, Value: 2
+				26 button 知识库
+				27 image
+				28 button Hello 算法 · 最终复演
+					29 text Hello 算法 · 最终复演
+					30 image
+				31 image
+				32 text 文档
+				33 text /
+				34 text Wiki
+				35 text /
+				36 text 图谱
+			37 button
+				38 image
+			39 button
+				40 image
+			41 text 支持点击或拖拽上传，多格式文档自动解析并智能分块，快速构建可检索的知识库
+			42 image
+			43 text 部分文档类型（.doc、.docm、.docx、.epub、.htm、.html、.mhtml、.odp、.ods、.odt、.pdf、.ppt、.pptm、.pptx、.rtf、.xls、.xlsm、.xlsx、.xmind）暂无可用解析引擎，上传后将无法解析 前往配置 →
+			237 image
+				238 button 链表，未知，掌握度 50%，置信度 0%。按 Enter 或空格打开。
+					239 text ?
+					240 text 链表
+				241 button 栈，未知，掌握度 50%，置信度 0%。按 Enter 或空格打开。
+					242 text ?
+					243 text 栈
+				244 button linked_list.md - Summary，摘要。按 Enter 或空格打开。
+					245 text linked_list.md…
+				246 button stack.md - Summary，摘要。按 Enter 或空格打开。
+					247 text stack.md - Sum…
+				248 button Index，Index。按 Enter 或空格打开。
+					249 text Index
+			57 container 学习图谱
+				58 container
+					59 text 学习图谱 随学习持续演进的个人知识画像
+					60 button (expanded) Description: 收起学习图谱面板, Secondary Actions: Collapse
+						61 image
+				62 container
+					63 container 学习画像概览
+						64 container 未知
+							250 text 2
+							66 text 未知
+						67 container 学习中
+							251 text 0
+							69 text 学习中
+						70 container 已掌握
+							71 text 0
+							72 text 已掌握
+						73 container 盲点
+							74 text 0
+							75 text 盲点
+					76 button 同步记忆
+						77 image
+						78 text 同步记忆
+					79 button 重新计算
+						80 image
+						81 text 重新计算
+					82 button 导出 JSON
+						236 image
+						84 text 导出 JSON
+					85 button 清空画像
+						252 image
+						87 text 清空画像
+					88 container
+						89 checkbox (settable, integer) Description: 全部证据（含拒识）, Value: 1
+						90 text 全部证据（含拒识）
+					91 heading 证据时间线, Value: 4
+						92 text 证据时间线
+					93 button
+						253 image
+					254 text 该节点暂未映射到证据。 自适应路径
+					96 heading 下一步推荐, Value: 3
+						97 text 下一步推荐
+					98 button
+						255 image
+					256 container
+						257 button 1 链表 无需额外先修节点；当前掌握缺口 50%；连接知识图中的 5 条关系。 21
+							258 text 1
+							259 text 链表
+							260 text 无需额外先修节点；当前掌握缺口 50%；连接知识图中的 5 条关系。
+							261 text 21
+						262 button (collapsed) 为什么推荐？, Secondary Actions: Expand
+							263 text 为什么推荐？
+						264 button 我已掌握
+						265 button 稍后再看
+						266 button 不感兴趣
+						267 button 开始学习
+					268 container
+						269 button 2 栈 无需额外先修节点；当前掌握缺口 50%；连接知识图中的 4 条关系。 19
+							270 text 2
+							271 text 栈
+							272 text 无需额外先修节点；当前掌握缺口 50%；连接知识图中的 4 条关系。
+							273 text 19
+						274 button (collapsed) 为什么推荐？, Secondary Actions: Expand
+							275 text 为什么推荐？
+						276 button 我已掌握
+						277 button 稍后再看
+						278 button 不感兴趣
+						279 button 开始学习
+			124 container
+				125 container
+					126 image
+					127 text field (settable)
+					128 image
+				129 button 操作帮助
+					130 image
+			131 container
+				132 text 学习状态 ? 未知 ↗ 学习中 ✓ 已掌握 ! 盲点 页面类型 摘要 实体 概念 综合 对比
+				133 container Fit to View
+					134 image
+					135 text 适应屏幕
+				136 image
+				137 text 隐藏箭头
+				138 image
+				139 text 全库概览 5 / 5 个节点 已展示知识库全部节点
+
+The focused UI element is 1 AXWebArea WeKnora, URL: 127.0.0.1:18085/platform/knowledge-bases/e00bdb3e-69ee-4728-aaf3-d8a4ec753af0?tab=graph

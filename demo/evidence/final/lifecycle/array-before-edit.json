@@ -1,0 +1,101 @@
+{
+  "id": "d0c5c6ce-668c-4978-affb-618a6f660d20",
+  "tenant_id": 10007,
+  "knowledge_base_id": "e00bdb3e-69ee-4728-aaf3-d8a4ec753af0",
+  "slug": "concept/array",
+  "title": "数组",
+  "page_type": "concept",
+  "status": "published",
+  "content": "# 数组\n\n**数组（array）** 是一种线性数据结构，将相同类型的元素存储在**连续的内存空间**中。元素在数组中的位置称为**索引（index）**。数组首个元素的索引为 $0$，因为索引本质上是内存地址的偏移量——首元素的地址偏移量为 $0$。\n\n![数组定义与存储方式](resource://tYVDr9JLeb4k7QNA3xAlCg)\n\n## 常用操作\n\n### 初始化数组\n\n两种初始化方式：无初始值（默认填充 $0$）和给定初始值。\n\n```python title=\"array.py\"\n# 初始化数组\narr: list[int] = [0] * 5  # [ 0, 0, 0, 0, 0 ]\nnums: list[int] = [1, 3, 2, 5, 4]\n```\n\n### 访问元素\n\n利用连续内存的特性，可通过地址计算公式直接定位元素，实现 $O(1)$ 时间的**随机访问**。\n\n![数组元素的内存地址计算](resource://oxZ06ZqEOZhgQQZZYjQr5A)\n\n```python\ndef random_access(nums: list[int]) -> int:\n    \"\"\"随机访问元素\"\"\"\n    random_index = random.randint(0, len(nums) - 1)\n    random_num = nums[random_index]\n    return random_num\n```\n\n### 插入元素\n\n数组元素在内存中“紧挨着”，插入元素需将该索引及其后的所有元素向后移动一位。由于数组长度固定，插入会导致尾部元素“丢失”。\n\n![数组插入元素示例](resource://eGDTwmUMTiFFXXJT4BqWkw)\n\n```python\ndef insert(nums: list[int], num: int, index: int):\n    \"\"\"在数组的索引 index 处插入元素 num\"\"\"\n    for i in range(len(nums) - 1, index, -1):\n        nums[i] = nums[i - 1]\n    nums[index] = num\n```\n\n### 删除元素\n\n删除索引 $i$ 处的元素，需将 $i$ 之后的元素向前移动一位。删除后末尾元素变得“无意义”，无须特意修改。\n\n![数组删除元素示例](resource://i6wZ_MYkRjzmYv8ClwMaHA)\n\n```python\ndef remove(nums: list[int], index: int):\n    \"\"\"删除索引 index 处的元素\"\"\"\n    for i in range(index, len(nums) - 1):\n        nums[i] = nums[i + 1]\n```\n\n**插入与删除的缺点**：\n- **时间复杂度高**：平均 $O(n)$，$n$ 为数组长度。\n- **丢失元素**：长度不可变，插入超出范围时尾部元素丢失。\n- **内存浪费**：预分配较长数组只使用前部，会造成空间浪费。\n\n### 遍历数组\n\n可通过索引遍历、直接遍历元素，或同时遍历索引与元素。\n\n```python\ndef traverse(nums: list[int]):\n    \"\"\"遍历数组\"\"\"\n    count = 0\n    for i in range(len(nums)):\n        count += nums[i]\n    for num in nums:\n        count += num\n    for i, num in enumerate(nums):\n        count += nums[i]\n        count += num\n```\n\n### 查找元素\n\n需遍历数组逐轮比对，称为**线性查找**。\n\n```python\ndef find(nums: list[int], target: int) -> int:\n    \"\"\"在数组中查找指定元素\"\"\"\n    for i in range(len(nums)):\n        if nums[i] == target:\n            return i\n    return -1\n```\n\n### 扩容数组\n\n大多数编程语言中数组长度不可变。扩容需新建更大数组并复制原元素，为 $O(n)$ 操作。\n\n```python\ndef extend(nums: list[int], enlarge: int) -> list[int]:\n    \"\"\"扩展数组长度\"\"\"\n    res = [0] * (len(nums) + enlarge)\n    for i in range(len(nums)):\n        res[i] = nums[i]\n    return res\n```\n\n## 优点与局限性\n\n### 优点\n\n- **空间效率高**：连续内存块，无额外结构开销。\n- **支持随机访问**：$O(1)$ 时间访问任意元素。\n- **缓存局部性**：访问时计算机缓存周围数据，提升后续操作速度。\n\n### 局限性\n\n- **插入与删除效率低**：元素多时需大量移动。\n- **长度不可变**：扩容需复制全部数据，开销大。\n- **空间浪费**：分配超过实际所需时多余空间被浪费。\n\n## 典型应用\n\n- **随机访问**：存储样本，按随机索引抽样。\n- **排序和搜索**：快速排序、归并排序、二分查找等主要基于数组。\n- **查找表**：如字符到 ASCII 码的映射，以码值作为索引。\n- **机器学习**：向量、矩阵、张量的线性代数运算以数组形式构建。\n- **数据结构实现**：可实现[[concept/stack|栈]]、队列、哈希表、堆、图等；图的邻接矩阵即二维数组。\n\n> 复演说明：本页来自《Hello 算法》数组小节；练习仅用于形成性流程验收。\n\n\n> 复演说明：本页来自《Hello 算法》数组小节；练习仅用于形成性流程验收。\n",
+  "summary": "本页介绍数组（Array）概念，涵盖定义、存储方式、常用操作、优缺点及典型应用，并附有 Python 示例。",
+  "aliases": [
+    "array"
+  ],
+  "folder_id": "1fa4d2fc-f0d6-4484-81db-31ef0c6de0f9",
+  "category_path": [
+    "数据结构"
+  ],
+  "wiki_path": "concept/数据结构/数组",
+  "depth": 1,
+  "source_refs": [
+    "28403a15-af7a-4d77-8e12-ea0d9fbd68aa"
+  ],
+  "chunk_refs": [
+    "f1cc3782-6d81-4dcb-a787-aa1cc43cfcf7",
+    "67c7f556-337f-46c2-b63e-81bc57a5599f",
+    "135c4d09-405c-4d86-b912-76b737cfa5d8"
+  ],
+  "in_links": [
+    "summary/28403a15-af7a-4d77-8e12-ea0d9fbd68aa",
+    "summary/d2f1b44c-179b-4b5f-adc8-4738235a8db7",
+    "concept/linked-list",
+    "concept/stack"
+  ],
+  "out_links": [
+    "concept/stack"
+  ],
+  "page_metadata": {
+    "learning": {
+      "quiz": {
+        "version": "hello-algo-lifecycle-v1",
+        "questions": [
+          {
+            "id": "index",
+            "answer": 0,
+            "prompt": "nums = [1,3,2,5,4]，nums[2] 是多少？",
+            "options": [
+              "2",
+              "3"
+            ],
+            "rationale": "数组：访问元素；Python 索引从 0 开始；执行 nums[2] == 2。",
+            "source_ref": "28403a15-af7a-4d77-8e12-ea0d9fbd68aa"
+          },
+          {
+            "id": "insert",
+            "answer": 0,
+            "prompt": "教材固定长度 insert(nums,9,1) 后数组是什么？",
+            "options": [
+              "[1,9,3,2,5]",
+              "[1,9,3,2,5,4]"
+            ],
+            "rationale": "数组：插入元素；执行官方 insert 函数核验，尾部元素丢失。",
+            "source_ref": "28403a15-af7a-4d77-8e12-ea0d9fbd68aa"
+          },
+          {
+            "id": "find",
+            "answer": 1,
+            "prompt": "教材 find 函数找不到 99 时返回什么？",
+            "options": [
+              "0",
+              "-1"
+            ],
+            "rationale": "数组：查找元素；执行官方 find(nums,99) == -1。",
+            "source_ref": "28403a15-af7a-4d77-8e12-ea0d9fbd68aa"
+          },
+          {
+            "id": "extend",
+            "answer": 0,
+            "prompt": "长度 5 的数组执行 extend(nums,2) 后长度是多少？",
+            "options": [
+              "7",
+              "5"
+            ],
+            "rationale": "数组：扩容数组；执行官方 extend 函数，长度为 7。",
+            "source_ref": "28403a15-af7a-4d77-8e12-ea0d9fbd68aa"
+          }
+        ]
+      },
+      "difficulty": 2,
+      "validation": "Executable publisher examples; formative process material only.",
+      "schema_version": 1,
+      "prerequisite_basis": "本组基础操作练习无已证实先修；教材的实现依赖不扩展为理解 LIFO 的必要条件。",
+      "prerequisite_slugs": []
+    }
+  },
+  "version": 3,
+  "last_edit_source": "user",
+  "last_editor_id": "69139c20-58f1-4b8e-88c0-c526fe16a343",
+  "created_at": "2026-09-06T13:26:57.829061Z",
+  "updated_at": "2026-09-06T14:21:26.410653Z",
+  "deleted_at": null
+}

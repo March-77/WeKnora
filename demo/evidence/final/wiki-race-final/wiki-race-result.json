@@ -1,0 +1,183 @@
+{
+  "status": "passed",
+  "started_at": "2026-09-06T14:23:59.900274+00:00",
+  "kb": "e00bdb3e-69ee-4728-aaf3-d8a4ec753af0",
+  "commit": "fc8410e9bbc376b8a5c2464016053efee200e754",
+  "dirty": false,
+  "script_sha256": "f93eb6e7184a085ab3ebaeae57da5c4e14ea37d4a118864fec757a655fb03fa7",
+  "gate": "SHARE lock on wiki_pages; ordinary SELECT remains possible",
+  "classification": "real model/Wiki process acceptance, not efficacy",
+  "gate_pid": 3243,
+  "gate_acquired_at": "2026-09-06T14:24:00.293166+00:00",
+  "reparse_submitted_at": "2026-09-06T14:24:00.293180+00:00",
+  "reparse": {
+    "data": {
+      "id": "d4a7bb69-c320-433f-9a51-7e93d036d092",
+      "tenant_id": 10007,
+      "knowledge_base_id": "e00bdb3e-69ee-4728-aaf3-d8a4ec753af0",
+      "tags": null,
+      "type": "file",
+      "title": "stack.md",
+      "description": "",
+      "source": "",
+      "channel": "web",
+      "parse_status": "pending",
+      "pending_subtasks_count": 0,
+      "summary_status": "completed",
+      "enable_status": "disabled",
+      "embedding_model_id": "",
+      "file_name": "stack.md",
+      "folder_path": "",
+      "file_type": "md",
+      "file_size": 8139,
+      "file_hash": "f393708b7aa8894d36d8fbc78a68a478",
+      "file_path": "resource://PDstfMYcqK07VfiWLvwgPQ",
+      "storage_size": 0,
+      "metadata": {
+        "process_overrides": {
+          "asr_config": {
+            "enabled": false,
+            "language": "",
+            "model_id": ""
+          },
+          "vlm_config": {
+            "enabled": false,
+            "base_url": "",
+            "model_id": "",
+            "model_name": "",
+            "interface_type": ""
+          },
+          "graph_enabled": false,
+          "extract_config": {
+            "enabled": false
+          },
+          "chunking_config": {
+            "strategy": "auto",
+            "chunk_size": 2048,
+            "separators": [
+              "\n\n",
+              "\n",
+              "。",
+              "！",
+              "？",
+              ";",
+              "；"
+            ],
+            "chunk_overlap": 80,
+            "child_chunk_size": 384,
+            "parent_chunk_size": 4096
+          },
+          "enable_multimodel": false,
+          "parser_engine_rules": [
+            {
+              "engine": "simple",
+              "file_types": [
+                "md",
+                "markdown"
+              ]
+            }
+          ],
+          "question_generation_config": {
+            "enabled": true,
+            "question_count": 3
+          }
+        }
+      },
+      "custom_metadata": {},
+      "last_faq_import_result": null,
+      "created_at": "2026-09-06T13:25:22.652115Z",
+      "updated_at": "2026-09-06T14:24:00.304426563Z",
+      "processed_at": null,
+      "error_message": "",
+      "deleted_at": null,
+      "knowledge_base_name": ""
+    },
+    "message": "Knowledge reparse task submitted",
+    "success": true
+  },
+  "worker_wait_observed_at": "2026-09-06T14:24:48.133249+00:00",
+  "waiting_worker": [
+    {
+      "pid": 2791,
+      "query_start": "2026-09-06T14:24:47.123228+00:00",
+      "state": "active",
+      "wait_event_type": "Lock",
+      "wait_event": "relation",
+      "operation": "UPDATE",
+      "relation": "wiki_pages",
+      "lock_mode": "RowExclusiveLock",
+      "blockers": [
+        3243
+      ]
+    }
+  ],
+  "clear_submitted_at": "2026-09-06T14:24:48.133267+00:00",
+  "clear": {
+    "removed": {
+      "knowledge_base_id": "e00bdb3e-69ee-4728-aaf3-d8a4ec753af0",
+      "generation": 3,
+      "cleared_at": "2026-09-06T14:24:48.138994412Z",
+      "deleted_evidence": 4,
+      "deleted_states": 1,
+      "deleted_recommendations": 2,
+      "deleted_sessions": 6
+    },
+    "success": true
+  },
+  "clear_committed_at": "2026-09-06T14:24:48.141565+00:00",
+  "waiting_after_clear": [
+    {
+      "pid": 2791,
+      "query_start": "2026-09-06T14:24:47.123228+00:00",
+      "state": "active",
+      "wait_event_type": "Lock",
+      "wait_event": "relation",
+      "operation": "UPDATE",
+      "relation": "wiki_pages",
+      "lock_mode": "RowExclusiveLock",
+      "blockers": [
+        3243
+      ]
+    }
+  ],
+  "released_at": "2026-09-06T14:24:48.529409+00:00",
+  "document_completed_at": "2026-09-06T14:25:00.842149+00:00",
+  "documents": [
+    {
+      "id": "d4a7bb69-c320-433f-9a51-7e93d036d092",
+      "file_name": "stack.md",
+      "parse_status": "completed"
+    },
+    {
+      "id": "d2f1b44c-179b-4b5f-adc8-4738235a8db7",
+      "file_name": "linked_list.md",
+      "parse_status": "completed"
+    }
+  ],
+  "readbacks": [
+    {
+      "at": "2026-09-06T14:25:00.851858+00:00",
+      "delay_seconds": 0,
+      "evidence": 0,
+      "sessions": 0,
+      "states": 2
+    },
+    {
+      "at": "2026-09-06T14:25:05.862408+00:00",
+      "delay_seconds": 5,
+      "evidence": 0,
+      "sessions": 0,
+      "states": 2
+    },
+    {
+      "at": "2026-09-06T14:25:15.873587+00:00",
+      "delay_seconds": 10,
+      "evidence": 0,
+      "sessions": 0,
+      "states": 2
+    }
+  ],
+  "old_session_status": 404,
+  "normal_wiki_pages": 5,
+  "finished_at": "2026-09-06T14:25:15.907541+00:00"
+}

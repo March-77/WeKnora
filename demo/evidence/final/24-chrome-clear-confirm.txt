@@ -1,0 +1,137 @@
+Browser tab: 914776301, Title: "WeKnora", URL: "http://127.0.0.1:18085/platform/knowledge-bases/e00bdb3e-69ee-4728-aaf3-d8a4ec753af0?tab=graph".
+1 AXWebArea WeKnora, URL: 127.0.0.1:18085/platform/knowledge-bases/e00bdb3e-69ee-4728-aaf3-d8a4ec753af0?tab=graph
+	2 container app
+		14 container
+			15 container 搜索
+			16 text 新对话
+			17 text 知识库
+			18 text 智能体
+			19 text 共享空间
+			20 text 暂无对话
+			21 container
+				22 text H HelloAlgoDemo hello-algo-20260906@example.test
+				23 image
+		24 container
+			25 heading 知识库 Hello 算法 · 最终复演 文档 / Wiki / 图谱, Value: 2
+				26 button 知识库
+				27 image
+				28 button Hello 算法 · 最终复演
+					29 text Hello 算法 · 最终复演
+					30 image
+				31 image
+				32 text 文档
+				33 text /
+				34 text Wiki
+				35 text /
+				36 text 图谱
+			37 button
+				38 image
+			39 button
+				40 image
+			41 text 支持点击或拖拽上传，多格式文档自动解析并智能分块，快速构建可检索的知识库
+			42 image
+			43 text 部分文档类型（.doc、.docm、.docx、.epub、.htm、.html、.mhtml、.odp、.ods、.odt、.pdf、.ppt、.pptm、.pptx、.rtf、.xls、.xlsm、.xlsx、.xmind）暂无可用解析引擎，上传后将无法解析 前往配置 →
+			197 image
+				198 button 链表，学习中，掌握度 56%，置信度 6%。按 Enter 或空格打开。
+					199 text ↗
+					200 text 链表
+				201 button 栈，未知，掌握度 50%，置信度 0%。按 Enter 或空格打开。
+					202 text ?
+					203 text 栈
+				204 button linked_list.md - Summary，摘要。按 Enter 或空格打开。
+					205 text linked_list.md…
+				206 button stack.md - Summary，摘要。按 Enter 或空格打开。
+					207 text stack.md - Sum…
+				208 button Index，Index。按 Enter 或空格打开。
+					209 text Index
+			57 container 学习图谱
+				58 container
+					59 text 学习图谱 随学习持续演进的个人知识画像
+					60 button (expanded) Description: 收起学习图谱面板, Secondary Actions: Collapse
+						61 image
+				62 container
+					63 container 学习画像概览
+						64 container 未知
+							210 text 1
+							66 text 未知
+						67 container 学习中
+							211 text 1
+							69 text 学习中
+						70 container 已掌握
+							71 text 0
+							72 text 已掌握
+						73 container 盲点
+							74 text 0
+							75 text 盲点
+					76 button 同步记忆
+						77 image
+						78 text 同步记忆
+					79 button 重新计算
+						80 image
+						81 text 重新计算
+					82 button 导出 JSON
+						236 image
+						84 text 导出 JSON
+					85 button 清空画像
+						86 image
+						87 text 清空画像
+					88 container
+						89 checkbox (settable, integer) Description: 全部证据（含拒识）, Value: 1
+						90 text 全部证据（含拒识）
+					91 heading 证据时间线, Value: 4
+						92 text 证据时间线
+					93 button
+						179 image
+					195 text 该节点暂未映射到证据。 自适应路径
+					96 heading 下一步推荐, Value: 3
+						97 text 下一步推荐
+					98 button
+						196 image
+					212 container
+						213 button 1 栈 无需额外先修节点；当前掌握缺口 50%；连接知识图中的 4 条关系。 18
+							214 text 1
+							215 text 栈
+							216 text 无需额外先修节点；当前掌握缺口 50%；连接知识图中的 4 条关系。
+							217 text 18
+						218 button (collapsed) 为什么推荐？, Secondary Actions: Expand
+							219 text 为什么推荐？
+						220 button 我已掌握
+						221 button 稍后再看
+						222 button 不感兴趣
+						223 button 开始学习
+					224 container
+						225 button 2 链表 无需额外先修节点；当前掌握缺口 44%；连接知识图中的 5 条关系。 14
+							226 text 2
+							227 text 链表
+							228 text 无需额外先修节点；当前掌握缺口 44%；连接知识图中的 5 条关系。
+							229 text 14
+						230 button (collapsed) 为什么推荐？, Secondary Actions: Expand
+							231 text 为什么推荐？
+						232 button 我已掌握
+						233 button 稍后再看
+						234 button 不感兴趣
+						235 button 开始学习
+			124 container
+				125 container
+					126 image
+					127 text field (settable)
+					128 image
+				129 button 操作帮助
+					130 image
+			131 container
+				132 text 学习状态 ? 未知 ↗ 学习中 ✓ 已掌握 ! 盲点 页面类型 摘要 实体 概念 综合 对比
+				133 container Fit to View
+					134 image
+					135 text 适应屏幕
+				136 image
+				137 text 隐藏箭头
+				138 image
+				139 text 全库概览 5 / 5 个节点 已展示知识库全部节点
+	237 container
+		238 image
+		239 text 确定清空学习画像及全部证据吗？此操作无法撤销。
+		240 container
+			241 button 取消
+			242 button 清空画像
+
+The focused UI element is 85 button 清空画像

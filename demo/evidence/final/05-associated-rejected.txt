@@ -1,0 +1,193 @@
+Browser tab: 1, Title: "WeKnora", URL: "http://127.0.0.1:18085/platform/knowledge-bases/e00bdb3e-69ee-4728-aaf3-d8a4ec753af0?tab=graph".
+1 AXWebArea WeKnora, URL: 127.0.0.1:18085/platform/knowledge-bases/e00bdb3e-69ee-4728-aaf3-d8a4ec753af0?tab=graph
+	2 container app
+		3 container
+			4 container 搜索
+			5 text 新对话
+			6 text 知识库
+			7 text 智能体
+			8 text 共享空间
+			9 text 暂无对话
+			10 container
+				11 text H HelloAlgoDemo hello-algo-20260906@example.test
+				12 image
+		13 container
+			14 heading 知识库 Hello 算法 · 最终复演 文档 / Wiki / 图谱, Value: 2
+				15 button 知识库
+				16 image
+				17 button Hello 算法 · 最终复演
+					18 text Hello 算法 · 最终复演
+					19 image
+				20 image
+				21 text 文档
+				22 text /
+				23 text Wiki
+				24 text /
+				25 text 图谱
+			26 button
+				27 image
+			28 button
+				29 image
+			30 text 支持点击或拖拽上传，多格式文档自动解析并智能分块，快速构建可检索的知识库
+			31 image
+			32 text 部分文档类型（.doc、.docm、.docx、.epub、.htm、.html、.mhtml、.odp、.ods、.odt、.pdf、.ppt、.pptm、.pptx、.rtf、.xls、.xlsm、.xlsx、.xmind）暂无可用解析引擎，上传后将无法解析 前往配置 →
+			33 image
+				34 button 栈，未知，掌握度 51%，置信度 1%。按 Enter 或空格打开。
+					35 text ?
+					36 text 栈
+				37 button 数组，未知，掌握度 51%，置信度 1%。按 Enter 或空格打开。
+					38 text ?
+					39 text 数组
+				40 button 链表，未知，掌握度 50%，置信度 0%。按 Enter 或空格打开。
+					41 text ?
+					42 text 链表
+				43 button linked_list.md - Summary，摘要。按 Enter 或空格打开。
+					44 text linked_list.md…
+				45 button stack.md - Summary，摘要。按 Enter 或空格打开。
+					46 text stack.md - Sum…
+				47 button array.md - Summary，摘要。按 Enter 或空格打开。
+					48 text array.md - Sum…
+				49 button Index，Index。按 Enter 或空格打开。
+					50 text Index
+			51 container 学习图谱
+				52 container
+					53 text 学习图谱 随学习持续演进的个人知识画像
+					54 button (expanded) Description: 收起学习图谱面板, Secondary Actions: Collapse
+						55 image
+				56 container
+					57 container 学习画像概览
+						58 container 未知
+							59 text 3
+							60 text 未知
+						61 container 学习中
+							62 text 0
+							63 text 学习中
+						64 container 已掌握
+							65 text 0
+							66 text 已掌握
+						67 container 盲点
+							68 text 0
+							69 text 盲点
+					70 button 同步记忆
+						71 image
+						72 text 同步记忆
+					73 button 重新计算
+						74 image
+						75 text 重新计算
+					76 button 导出 JSON
+						77 image
+						78 text 导出 JSON
+					79 button 清空画像
+						80 image
+						81 text 清空画像
+					82 container
+						83 checkbox (settable, integer) Description: 全部证据（含拒识）, Value: 1
+						84 text 全部证据（含拒识）
+					85 heading 证据时间线, Value: 4
+						86 text 证据时间线
+					87 button
+						88 image
+					89 container
+						90 text 记忆关联
+						91 text 0.00
+						92 button 删除这条证据
+							93 image
+						94 text 2026/09/06 22:05 中性证据
+						95 text 未关联 / 拒识
+						96 text 映射方式 unmapped · 0% · wiki-page-mapping/v1 memory:c95fc1cb-fa79-47bb-8de6-5a2761e1cd52
+						97 text basis: topic_or_content
+						98 text source: memory_item
+						99 text memory_id: c95fc1cb-fa79-47bb-8de6-5a2761e1cd52
+						100 text uncertainty: association_only_not_mastery
+						101 text runner_up_score: 0
+						102 text mapping_rejected: true
+						103 text mapping_uncertainty: Association confidence is not a calibrated probability of understanding.
+						104 text 记忆关联
+						105 text +0.05
+						106 button 删除这条证据
+							107 image
+						108 text 2026/09/06 18:48 正向证据
+						109 text concept/array
+						110 text 映射方式 title_exact · 100% · wiki-page-mapping/v1 memory:591a3d73-efcf-4e7c-83c4-5bdf9833c2fc
+						111 text basis: topic_or_content
+						112 text source: memory_item
+						113 text memory_id: 591a3d73-efcf-4e7c-83c4-5bdf9833c2fc
+						114 text uncertainty: association_only_not_mastery
+						115 text runner_up_score: 0
+						116 text mapping_rejected: false
+						117 text mapping_uncertainty: Association confidence is not a calibrated probability of understanding.
+						118 text 记忆关联
+						119 text +0.05
+						120 button 删除这条证据
+							121 image
+						122 text 2026/09/06 18:48 正向证据
+						123 text concept/stack
+						124 text 映射方式 title_exact · 100% · wiki-page-mapping/v1 memory:e344562b-93a6-49af-baae-0bd1fd214f49
+						125 text basis: topic_or_content
+						126 text source: memory_item
+						127 text memory_id: e344562b-93a6-49af-baae-0bd1fd214f49
+						128 text uncertainty: association_only_not_mastery
+						129 text runner_up_score: 0
+						130 text mapping_rejected: false
+						131 text mapping_uncertainty: Association confidence is not a calibrated probability of understanding.
+					132 text 自适应路径
+					133 heading 下一步推荐, Value: 3
+						134 text 下一步推荐
+					135 button
+						136 image
+					137 container
+						138 button 1 链表 无需额外先修节点；当前掌握缺口 50%；连接知识图中的 5 条关系。 18
+							139 text 1
+							140 text 链表
+							141 text 无需额外先修节点；当前掌握缺口 50%；连接知识图中的 5 条关系。
+							142 text 18
+						143 button (collapsed) 为什么推荐？, Secondary Actions: Expand
+							144 text 为什么推荐？
+						145 button 我已掌握
+						146 button 稍后再看
+						147 button 不感兴趣
+						148 button 开始学习
+					149 container
+						150 button 2 栈 无需额外先修节点；当前掌握缺口 49%；连接知识图中的 7 条关系。 16
+							151 text 2
+							152 text 栈
+							153 text 无需额外先修节点；当前掌握缺口 49%；连接知识图中的 7 条关系。
+							154 text 16
+						155 button (collapsed) 为什么推荐？, Secondary Actions: Expand
+							156 text 为什么推荐？
+						157 button 我已掌握
+						158 button 稍后再看
+						159 button 不感兴趣
+						160 button 开始学习
+					161 container
+						162 button 3 数组 无需额外先修节点；当前掌握缺口 49%；连接知识图中的 6 条关系。 16
+							163 text 3
+							164 text 数组
+							165 text 无需额外先修节点；当前掌握缺口 49%；连接知识图中的 6 条关系。
+							166 text 16
+						167 button (collapsed) 为什么推荐？, Secondary Actions: Expand
+							168 text 为什么推荐？
+						169 button 我已掌握
+						170 button 稍后再看
+						171 button 不感兴趣
+						172 button 开始学习
+			173 container
+				174 container
+					175 image
+					176 text field (settable)
+					177 image
+				178 button 操作帮助
+					179 image
+			180 container
+				181 text 学习状态 ? 未知 ↗ 学习中 ✓ 已掌握 ! 盲点 页面类型 摘要 实体 概念 综合 对比
+				182 container Fit to View
+					183 image
+					184 text 适应屏幕
+				185 image
+				186 text 隐藏箭头
+				187 image
+				188 text 全库概览 7 / 7 个节点 已展示知识库全部节点
+	192 container
+		193 text 把长期记忆中的有效信号映射为学习证据
+
+The focused UI element is 1 AXWebArea WeKnora, URL: 127.0.0.1:18085/platform/knowledge-bases/e00bdb3e-69ee-4728-aaf3-d8a4ec753af0?tab=graph

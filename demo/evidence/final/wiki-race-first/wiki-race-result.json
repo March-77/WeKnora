@@ -1,0 +1,96 @@
+{
+  "status": "failed",
+  "started_at": "2026-09-06T14:12:42.968276+00:00",
+  "kb": "e00bdb3e-69ee-4728-aaf3-d8a4ec753af0",
+  "commit": "f863cc6b308db78405e073cf4b6ac64860836b2a",
+  "gate": "SHARE lock on wiki_pages; ordinary SELECT remains possible",
+  "classification": "real model/Wiki process acceptance, not efficacy",
+  "gate_acquired_at": "2026-09-06T14:12:43.275503+00:00",
+  "reparse_submitted_at": "2026-09-06T14:12:43.275518+00:00",
+  "reparse": {
+    "data": {
+      "id": "d4a7bb69-c320-433f-9a51-7e93d036d092",
+      "tenant_id": 10007,
+      "knowledge_base_id": "e00bdb3e-69ee-4728-aaf3-d8a4ec753af0",
+      "tags": null,
+      "type": "file",
+      "title": "stack.md",
+      "description": "",
+      "source": "",
+      "channel": "web",
+      "parse_status": "pending",
+      "pending_subtasks_count": 0,
+      "summary_status": "completed",
+      "enable_status": "disabled",
+      "embedding_model_id": "",
+      "file_name": "stack.md",
+      "folder_path": "",
+      "file_type": "md",
+      "file_size": 8139,
+      "file_hash": "f393708b7aa8894d36d8fbc78a68a478",
+      "file_path": "resource://PDstfMYcqK07VfiWLvwgPQ",
+      "storage_size": 0,
+      "metadata": {
+        "process_overrides": {
+          "asr_config": {
+            "enabled": false,
+            "language": "",
+            "model_id": ""
+          },
+          "vlm_config": {
+            "enabled": false,
+            "base_url": "",
+            "model_id": "",
+            "model_name": "",
+            "interface_type": ""
+          },
+          "graph_enabled": false,
+          "extract_config": {
+            "enabled": false
+          },
+          "chunking_config": {
+            "strategy": "auto",
+            "chunk_size": 2048,
+            "separators": [
+              "\n\n",
+              "\n",
+              "。",
+              "！",
+              "？",
+              ";",
+              "；"
+            ],
+            "chunk_overlap": 80,
+            "child_chunk_size": 384,
+            "parent_chunk_size": 4096
+          },
+          "enable_multimodel": false,
+          "parser_engine_rules": [
+            {
+              "engine": "simple",
+              "file_types": [
+                "md",
+                "markdown"
+              ]
+            }
+          ],
+          "question_generation_config": {
+            "enabled": true,
+            "question_count": 3
+          }
+        }
+      },
+      "custom_metadata": {},
+      "last_faq_import_result": null,
+      "created_at": "2026-09-06T13:25:22.652115Z",
+      "updated_at": "2026-09-06T14:12:43.312822869Z",
+      "processed_at": null,
+      "error_message": "",
+      "deleted_at": null,
+      "knowledge_base_name": ""
+    },
+    "message": "Knowledge reparse task submitted",
+    "success": true
+  },
+  "finished_at": "2026-09-06T14:15:44.456610+00:00"
+}

@@ -1,0 +1,23 @@
+{
+  "id": "21b2d29e-c3b9-4892-9fc8-730442563e3b",
+  "tenant_id": 10007,
+  "knowledge_base_id": "e00bdb3e-69ee-4728-aaf3-d8a4ec753af0",
+  "slug": "index",
+  "title": "Index",
+  "page_type": "index",
+  "status": "published",
+  "content": "# Wiki Index\n\n本维基索引页面收录了数据结构与算法相关的核心概念文档。当前已涵盖链表、数组、栈与队列四种基础线性数据结构，分别介绍其定义、存储方式、常用操作、实现对比及典型应用场景，并附有 Python 示例。本索引将随文档的增补自动更新。",
+  "summary": "# Wiki Index\n\n本维基索引页面收录了数据结构与算法相关的核心概念文档。当前已涵盖链表、数组、栈与队列四种基础线性数据结构，分别介绍其定义、存储方式、常用操作、实现对比及典型应用场景，并附有 Python 示例。本索引将随文档的增补自动更新。",
+  "aliases": null,
+  "wiki_path": "index/Index",
+  "source_refs": null,
+  "chunk_refs": null,
+  "in_links": null,
+  "out_links": null,
+  "page_metadata": null,
+  "version": 3,
+  "last_edit_source": "pipeline",
+  "created_at": "2026-09-06T13:27:19.155451Z",
+  "updated_at": "2026-09-06T14:18:36.584323Z",
+  "deleted_at": null
+}

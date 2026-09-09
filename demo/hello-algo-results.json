@@ -1,56 +1,75 @@
 {
-  "classification": "engineering process validation only; no new independent efficacy labels",
-  "verification": ".local/learning-graph/verification/20260906T113417Z",
-  "status": {
+  "status": "local_engineering_ready_pending_identity_and_public_release",
+  "verification": {
     "status": "passed_engineering_checks_only",
-    "started_at": "20260906T113417Z",
-    "commit": "b6da56fe287bd00b24f3ffba47809b6428f8bd77",
+    "started_at": "20260906T142850Z",
+    "commit": "3a9f4013d2fe6f32cd35ba45610fdc08a8918e5b",
     "dirty": false,
     "tests_run": true,
-    "tracked_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    "tracked_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "finished_at": "2026-09-06T14:32:44.077091+00:00",
+    "duration_seconds": 233.639,
+    "end_commit": "3a9f4013d2fe6f32cd35ba45610fdc08a8918e5b",
+    "end_dirty": false
   },
-  "go_test_records_including_subtests": {
-    "pass": 1687
+  "counts": {
+    "go_test_and_subtest_records": {
+      "pass": 1687,
+      "fail": 0,
+      "skip": 0
+    },
+    "go_packages": 10,
+    "frontend": {
+      "pass": 608,
+      "fail": 0,
+      "skip": 0
+    },
+    "i18n": {
+      "pass": 11,
+      "fail": 0,
+      "skip": 0
+    },
+    "python": {
+      "pass": 12,
+      "fail": 0,
+      "skip": 0
+    }
   },
-  "go_packages": {
-    "pass": 10
-  },
-  "frontend": {
-    "passed": 608,
-    "failed": 0,
-    "skipped": 0
-  },
-  "i18n": {
-    "passed": 11,
-    "failed": 0,
-    "skipped": 0
-  },
-  "python": {
-    "passed": 9,
-    "failed": 0,
-    "skipped": 0
+  "tools": {
+    "Go": "1.26.8 linux/amd64",
+    "Node": "24.14.1",
+    "Python": "3.13.11",
+    "Docker": "29.7.2"
   },
   "documents": {
     "pages": 59,
     "internal_links": 144,
-    "broken_links": 0,
-    "mermaid": 61,
-    "failed_mermaid": 0
+    "broken": 0,
+    "mermaid_diagrams": 61,
+    "mermaid_failed": 0
   },
-  "actual_textbook": {
-    "source_revision": "28c1e74c1d3594fca7cc41b78a6bd18b700c5ce9",
-    "sections": 3,
-    "browser_quiz_answers": 12,
-    "correct": 8,
-    "intentional_wrong": 4,
-    "final_profile_generation": 3,
-    "final_evidence": 0,
-    "final_sessions": 0,
-    "async_check": "actual HTTP sync blocked after generation capture; clear then release returns 409",
-    "limitations": [
-      "No independent efficacy labels or overall algorithm advantage",
-      "Wiki/model queue clear timing not established",
-      "Some original screenshots scaled, tiled or cropped; AX and HTTP records preserved"
-    ]
-  }
+  "real_wiki_race": "demo/evidence/final/wiki-race-final/wiki-race-result.json",
+  "runtime_note": "Real backend acceptance ran fc8410e9; 3a9f4013 changes only dialog layout. Runtime browser screenshots after fix use final frontend dist. Backend learning code unchanged since b6da56fe.",
+  "limitations": [
+    "No overall algorithm advantage established",
+    "No independent Chinese labels or causal learning gain",
+    "No mobile or stress validation",
+    "Wiki/model output needs source review; index overclaim preserved and corrected",
+    "One deterministic real Wiki schedule, not all possible async schedules"
+  ],
+  "public_release": {
+    "pushed": false,
+    "tag_created": false,
+    "submitted": false
+  },
+  "final_readback": {
+    "at": "2026-09-09T15:17:16.397822209Z",
+    "generation": 5,
+    "evidence": 0,
+    "sessions": 0,
+    "unknown_states": 2,
+    "path": "demo/evidence/final/final-export-20260909.json"
+  },
+  "browser_resumed_at": "2026-09-09",
+  "code_changes_after_verification": false
 }

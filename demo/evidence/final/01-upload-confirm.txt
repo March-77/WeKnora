@@ -1,0 +1,140 @@
+Browser tab: 2, Title: "WeKnora", URL: "http://127.0.0.1:18085/platform/knowledge-bases/e00bdb3e-69ee-4728-aaf3-d8a4ec753af0".
+0 AXWebArea WeKnora, URL: 127.0.0.1:18085/platform/knowledge-bases/e00bdb3e-69ee-4728-aaf3-d8a4ec753af0
+	1 container app
+		42 container
+			43 container 搜索
+			44 text 新对话
+			45 text 知识库
+			46 text 智能体
+			47 text 共享空间
+			48 text 暂无对话
+			49 container
+				50 text H HelloAlgoDemo hello-algo-20260906@example.test
+				51 image
+		52 container
+			53 heading 知识库 Hello 算法 · 最终复演 文档 / Wiki / 图谱, Value: 2
+				54 button 知识库
+				55 image
+				56 button Hello 算法 · 最终复演
+					57 text Hello 算法 · 最终复演
+					58 image
+				59 image
+				60 text 文档
+				61 text /
+				62 text Wiki
+				63 text /
+				64 text 图谱
+			65 button
+				66 image
+			67 button
+				68 image
+			69 text 支持点击或拖拽上传，多格式文档自动解析并智能分块，快速构建可检索的知识库
+			70 image
+			71 text 部分文档类型（.doc、.docm、.docx、.epub、.htm、.html、.mhtml、.odp、.ods、.odt、.pdf、.ppt、.pptm、.pptx、.rtf、.xls、.xlsm、.xlsx、.xmind）暂无可用解析引擎，上传后将无法解析 前往配置 →
+			72 container
+				73 image
+				74 text field (settable)
+			75 button 按标签筛选
+				76 text 全部标签
+				77 image
+			78 container
+				79 image
+				80 text field 全部类型
+				81 image
+			82 container
+				83 image
+				84 text field 全部状态
+				85 image
+			86 container
+				87 image
+				88 text field 全部来源
+				89 image
+			90 container
+				91 image
+				92 text field (settable)
+				93 text -
+				94 text field (settable)
+				95 image
+			96 container
+				97 container 切换视图
+					98 checkbox 1
+						99 image
+					100 checkbox 0
+						101 image
+				102 button 选择文件
+				103 button 选择文件
+				104 button
+					105 image
+			106 container
+				107 text 知识为空，拖放上传 pdf、doc 格式文件，不超过10M text、markdown格式文件，不超过200K
+	117 container 上传文档确认
+		118 button 关闭设置
+		119 container
+			120 heading 上传文档确认, Value: 2
+				121 text 上传文档确认
+			122 text 3
+			123 button 选择文件
+			124 button 选择文件
+			125 button
+				126 image
+			127 button (collapsed) Description: 更改上传位置, Help: 根目录, Secondary Actions: Expand
+				128 text 上传位置
+				129 text 根目录
+				130 image
+			131 content list
+				132 container
+					133 image
+					134 text array.md 8.6 KB
+					135 button 移除
+						136 image
+				137 container
+					138 image
+					139 text linked_list.md 9.8 KB
+					140 button 移除
+						141 image
+				142 container
+					143 image
+					144 text stack.md 7.9 KB
+					145 button 移除
+						146 image
+		147 container
+			148 heading 解析配置, Value: 2
+				149 text 解析配置
+			150 container 解析配置导航
+				151 button 文档标签 未设置
+					152 image
+					153 text 文档标签
+					154 text 未设置
+				155 button 解析引擎 已自定义
+					156 image
+					157 text 解析引擎
+					158 text 已自定义
+				159 button 分块设置 分块 2048
+					160 image
+					161 text 分块设置
+					162 text 分块 2048
+				163 button 图像处理 未开启
+					164 image
+					165 text 图像处理
+					166 text 未开启
+				167 button 音频处理 未开启
+					168 image
+					169 text 音频处理
+					170 text 未开启
+				171 button AI 问题生成 3 个
+					172 image
+					173 text AI 问题生成
+					174 text 3 个
+		175 heading 文档标签, Value: 2
+			176 text 文档标签
+		177 text 为本批次导入的所有文档选择标签，可多选
+		178 text 请选择标签（可多选）
+		179 container
+			180 text field (settable)
+			181 image
+		182 text 当前知识库暂无标签，可上传后在标签管理中创建
+		183 container
+			184 button 取消
+			185 button 确认上传并解析
+
+The focused UI element is 0 AXWebArea WeKnora, URL: 127.0.0.1:18085/platform/knowledge-bases/e00bdb3e-69ee-4728-aaf3-d8a4ec753af0

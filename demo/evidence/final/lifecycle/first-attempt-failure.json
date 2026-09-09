@@ -1,0 +1,5 @@
+{
+  "status": "failed",
+  "http_status": 409,
+  "context": "Attempt to reuse cleared quiz version after Wiki clear; no pass claimed. Lifecycle uses explicit new formative revision."
+}

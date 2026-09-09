@@ -1,0 +1,72 @@
+{
+  "status": "passed",
+  "kb": "e00bdb3e-69ee-4728-aaf3-d8a4ec753af0",
+  "scope": "actual uploaded textbook; direct local share fixture, no message or invitation",
+  "requests": [
+    {
+      "path": "auth/register",
+      "method": "POST",
+      "status": 201
+    },
+    {
+      "path": "auth/login",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "knowledgebase/e00bdb3e-69ee-4728-aaf3-d8a4ec753af0/learning/profile",
+      "method": "GET",
+      "status": 403
+    },
+    {
+      "path": "knowledgebase/e00bdb3e-69ee-4728-aaf3-d8a4ec753af0/learning/profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "knowledgebase/e00bdb3e-69ee-4728-aaf3-d8a4ec753af0/learning/sessions",
+      "method": "POST",
+      "status": 201
+    },
+    {
+      "path": "knowledgebase/e00bdb3e-69ee-4728-aaf3-d8a4ec753af0/learning/export",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "knowledgebase/e00bdb3e-69ee-4728-aaf3-d8a4ec753af0/wiki/pages/concept/stack",
+      "method": "PUT",
+      "status": 403
+    },
+    {
+      "path": "knowledgebase/e00bdb3e-69ee-4728-aaf3-d8a4ec753af0/learning/profile",
+      "method": "GET",
+      "status": 403
+    },
+    {
+      "path": "knowledgebase/e00bdb3e-69ee-4728-aaf3-d8a4ec753af0/learning/evidence",
+      "method": "GET",
+      "status": 403
+    },
+    {
+      "path": "knowledgebase/e00bdb3e-69ee-4728-aaf3-d8a4ec753af0/learning/recommendations",
+      "method": "GET",
+      "status": 403
+    },
+    {
+      "path": "knowledgebase/e00bdb3e-69ee-4728-aaf3-d8a4ec753af0/learning/export",
+      "method": "GET",
+      "status": 403
+    },
+    {
+      "path": "knowledgebase/e00bdb3e-69ee-4728-aaf3-d8a4ec753af0/learning/sessions/a5b9fbc9-979c-445d-a43b-5d1ce2db18ab/complete",
+      "method": "POST",
+      "status": 403
+    },
+    {
+      "path": "knowledgebase/e00bdb3e-69ee-4728-aaf3-d8a4ec753af0/learning/profile",
+      "method": "DELETE",
+      "status": 403
+    }
+  ]
+}
