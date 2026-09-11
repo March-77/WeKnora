@@ -1,36 +1,47 @@
 收件人：wxg_prc_cpg@tencent.com
 标题：【犀牛鸟实战提交】【4】【张哲瑞 / March-77】
 
-评委老师好：
+各位评委老师好：
 
-我是张哲瑞，提交腾讯犀牛鸟开源实战课题四的最终成果。
+我是张哲瑞，GitHub ID 为 March-77。现提交 WeKnora 课题四“知识网络与引导式学习”实战成果。
 
-姓名：张哲瑞
-GitHub ID：March-77
-选题编号和题目：4 知识网络与引导式学习
-成果类型：代码
-成果入口：https://github.com/March-77/WeKnora/blob/codex/rhino-learning-graph/SUBMISSION.md
-代码仓库：https://github.com/March-77/WeKnora
-提交分支：codex/rhino-learning-graph
-最终代码 Tag：rhino-2026-final-4
-完整 Commit SHA：68a66e50f6fec1b533a44f49ec8a85a3e6186910
+本次主要在现有 Wiki 知识图谱上实现了个人学习画像，打通记忆关联、形成性练习、掌握状态更新与下一步推荐，并提供画像查看、导出与删除。主要亮点包括：
 
-阅读说明：成果入口链接至完整Markdown报告，包含设计、实验方法与结果、工程验收、真实截图和复现步骤。demo/REPLAY.md提供详细运行说明，demo/evidence/保留原始证据及版本信息。最终Tag固定已验收的代码；分支随后追加报告和提交信息，未改变功能代码。
+1. 从真实教材到学习反馈的完整闭环：使用《Hello 算法》数组、链表、栈三节，完成真实上传、解析和模型生成 Wiki，并通过12道来源明确的练习验证状态与推荐变化。演示中安排8题正确、4题错误，展示已掌握节点与盲点；脚本化作答与独立有效性实验明确区分。
+2. 掌握状态和推荐有据可查：记忆关联保留匹配依据与拒识原因，练习由服务端依据确定答案评分，状态可追溯至逐条证据与教材来源，推荐展示掌握缺口等因素。浏览、记忆关联和自报采用弱证据上限，避免仅靠重复点击或自报就判定“已掌握”。
+3. 删除保护经过真实后台任务验证：画像按租户、用户和知识库隔离，支持单条证据删除与整体清空。通过真实 Wiki 写入等待期间清空、随后释放任务的实验，验证旧证据与会话不会恢复，同时正常 Wiki 内容仍能保留。
 
-运行及验证命令（仓库根目录）：
-python scripts/learning-graph.py prepare
-python scripts/learning-graph.py up
-python scripts/learning-graph.py verify
+报告包含设计、实验设置与结果、真实截图及复现说明。另完成 N3、EdNet 公开标签离线评估，并如实保留负结果：目前未建立整体算法优势，也未证明因果学习增益。
 
-完成情况：实现Wiki上的个人学习画像、记忆关联与拒识、来源可追溯的形成性练习、掌握状态及推荐、租户与用户隔离、导出与删除。已完成真实教材闭环、权限和删除边界验收，以及N3、EdNet公开标签离线评估。主验收Go 1,687、前端608、国际化11、Python12通过；额外对话与记忆回归257通过、2项需模型配置的评估跳过，均在报告中说明。
+代码仓库：
+https://github.com/March-77/WeKnora
 
-已知限制：离线评估未建立整体算法优势；映射召回提高但精度下降，掌握度预测未优于合理基线，下一交互排序弱于热门技能基线。尚无中文独立标签和因果学习增益验证，未完成移动端与大画像压力验证。真实教材演示与独立有效性评估已明确区分。
+提交分支：
+codex/rhino-learning-graph
 
-附件：submission.yaml；课题4_张哲瑞_最终提交材料.zip（Markdown报告、截图及必要证据，公开仓库仍为代码成果入口）。
+最终代码 Tag：
+rhino-2026-final-4
 
-感谢老师审阅。
+完整代码 Commit SHA：
+68a66e50f6fec1b533a44f49ec8a85a3e6186910
+
+Tag 链接：
+https://github.com/March-77/WeKnora/tree/rhino-2026-final-4
+
+最终实战报告：
+https://github.com/March-77/WeKnora/blob/37d7af708828d666783c8971cb4618d70de406fe/submission/课题4_张哲瑞_知识网络与引导式学习最终报告.md
+
+运行、测试及复现说明：
+https://github.com/March-77/WeKnora/blob/37d7af708828d666783c8971cb4618d70de406fe/demo/REPLAY.md
+
+最终 submission.yaml：
+https://github.com/March-77/WeKnora/blob/37d7af708828d666783c8971cb4618d70de406fe/submission.yaml
+
+最终代码 Tag 固定已验收的代码版本；报告与 submission.yaml 位于随后追加的材料提交，未改变功能代码。
+
+附件为实战报告与证据材料包，以及 submission.yaml。
+
+感谢各位老师审阅！
 
 张哲瑞
-
-——以下为发送前提示，请勿复制进正文——
-本文件仅准备正文，尚未发送。请在2026年9月13日00:00北京时间前发送，建议9月12日白天完成；发送时添加上述附件，并保留已发送邮件。
+GitHub：March-77
