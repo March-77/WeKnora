@@ -6,7 +6,6 @@
   "sha256": {
     ".gitattributes": "79c5bc07f83df245bb7b5f72c0a929978b00486632a6a5ae7ba597e6e5b778aa",
     "baselines/public-quality-v2-quick-20260910.json": "c4865dd423630fa27c156986d8a7f602fb0699aae8980aeb7f2273cd6422c94b",
-    "demo-script.md": "5de2de592348268ddb52109770f0c7b5e066039b3683d8f6d34e931e4b08986a",
     "evidence/build-attestation.json": "6883166d5089f94b1cd9a21c46325732701e94c9dcd4d41333ac892b87409ff3",
     "evidence/cache-report-data.json": "3b7a1e095cdacba221e918a30d7254a3cced11c3437ce19693bf509cce6f48b0",
     "evidence/closeout-verification.json": "d70371b04d48147da01aace47c192bedead0b9ccd593de63821f333fec787d78",
@@ -72,7 +71,7 @@
     "evidence/screenshots-original-manifest.json": "cddc2a903bb755cc634846ced2c2bde932b93ec1886a5ae5bb5850a7f53d275c",
     "evidence/supplement-audit.json": "b52c41bc5e31cc9b2d9bbaa6e0a58bd2d86f00808146a9cb16ef3f9bf25cc105",
     "evidence/verify.py": "4451fc83de5c42e1fa6af41375079f70a111cbb0b15a45a7930576a1b23f5887",
-    "final-report.md": "6cf415f86e81788963ac07f4fa54f8e7a7111fe4b85a0d972cbe283fb705ede2",
-    "README.md": "4df351c036740ff166245e8f8508304009e59a8ff78ad700d6d2296cc4adf511"
+    "final-report.md": "d6335dadc7b7b52c3108ae13a61c83a8f89863eedca4e9d5bfc1822463ebacb0",
+    "README.md": "9081928ada4bb91507b70254d67b3886fa22a0855cb3bc320a46a604a72a8edd"
   }
 }
