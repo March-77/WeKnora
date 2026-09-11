@@ -7,9 +7,9 @@ topic:
   title: "质量评测基线与成本可观测"
 result:
   type: code
-  url: "https://github.com/March-77/WeKnora/tree/rhino-2026-final-3/docs/evalops"
+  url: "https://github.com/March-77/WeKnora/tree/rhino-2026-final-3-v2/docs/evalops"
 repository:
   url: "https://github.com/March-77/WeKnora"
   branch: "codex/rhino-evalops-cloud-pilot"
-  commit: "f430dd5bafdfdf8ef2ed66dc971cc772d344d745"
-  tag: "rhino-2026-final-3"
+  commit: "c34fbb260ecb715c8e7ba1a0bfc0c091ff32e510"
+  tag: "rhino-2026-final-3-v2"
