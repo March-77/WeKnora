@@ -350,7 +350,7 @@ README 给出工具链、数据准备、模型配置、预算和运行入口。s
 
 ## 15 提交内容与证据索引
 
-作者：张哲瑞（March-77）。课题编号：3。成果类型：代码。[代码仓库](https://github.com/March-77/WeKnora)；分支 codex/rhino-evalops-cloud-pilot；最终 Tag 为 rhino-2026-final-3-v2，确切代码 SHA 见[分支上的 submission.yaml](https://github.com/March-77/WeKnora/blob/codex/rhino-evalops-cloud-pilot/submission.yaml)或邮件附件。按照指引，元数据在代码 Tag 固定后以独立提交填写，因此 Tag 内的旧元数据模板不作为最终提交清单。
+作者：张哲瑞（March-77）。课题编号：3。成果类型：代码。[代码仓库](https://github.com/March-77/WeKnora)；分支 codex/rhino-evalops-cloud-pilot；最终 Tag 为 rhino-2026-final-3，确切代码 SHA 见[分支上的 submission.yaml](https://github.com/March-77/WeKnora/blob/codex/rhino-evalops-cloud-pilot/submission.yaml)或邮件附件。按照指引，元数据在代码 Tag 固定后以独立提交填写，因此 Tag 内的旧元数据模板不作为最终提交清单。
 
 | 文件 | 用途 |
 | --- | --- |
