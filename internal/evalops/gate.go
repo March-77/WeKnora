@@ -131,6 +131,7 @@ func EvaluateMetricGate(policy MetricGate, candidate, baseline []float64, seed i
 		return result
 	}
 	if len(candidate) != len(baseline) || len(baseline) == 0 || !allFinite(baseline) {
+		result.SampleCount = 0
 		result.Status = GateInconclusive
 		result.Reason = "paired baseline observations are unavailable"
 		return result

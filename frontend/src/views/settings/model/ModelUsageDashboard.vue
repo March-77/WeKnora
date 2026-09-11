@@ -38,7 +38,7 @@
       <section class="model-usage-kpis">
         <article><span>{{ t('evalOps.ledger.kpis.calls') }}</span><strong>{{ compact(summary?.total_calls) }}</strong></article>
         <article><span>{{ t('evalOps.ledger.kpis.cost') }}</span><strong>{{ formatMetricValue(summary?.estimated_cost, summary?.currency || 'USD', locale) }}</strong></article>
-        <article><span>{{ t('evalOps.ledger.kpis.tokens') }}</span><strong>{{ compact(summary?.total_tokens ?? tokenSummary) }}</strong></article>
+        <article><span>{{ t('evalOps.ledger.kpis.tokens') }}</span><strong>{{ compact(tokenSummary) }}</strong></article>
         <article><span>{{ t('evalOps.ledger.kpis.cacheHit') }}</span><strong>{{ percent(cacheHitRate) }}</strong><small>{{ cacheSupportHint }}</small></article>
         <article :class="{ danger: (errorRate || 0) > 0.05 }"><span>{{ t('evalOps.ledger.kpis.errorRate') }}</span><strong>{{ percent(errorRate) }}</strong></article>
         <article><span>{{ t('evalOps.ledger.kpis.p95') }}</span><strong>{{ formatDuration(summary?.p95_latency_ms, locale) }}</strong></article>
@@ -48,7 +48,7 @@
         <article class="model-usage-panel"><LightLineChart :title="t('evalOps.ledger.charts.calls')" :series="callSeries" :empty-text="t('evalOps.metrics.noData')" :locale="locale" /></article>
         <article class="model-usage-panel"><LightLineChart :title="t('evalOps.ledger.charts.cost')" :series="costSeries" :unit="summary?.currency || ''" :empty-text="t('evalOps.metrics.noData')" :locale="locale" /></article>
         <article class="model-usage-panel"><LightLineChart :title="t('evalOps.ledger.charts.cacheAndErrors')" :series="rateSeries" unit="%" :empty-text="t('evalOps.metrics.noData')" :locale="locale" /></article>
-        <article class="model-usage-panel"><LightLineChart :title="t('evalOps.ledger.charts.p95')" :series="latencySeries" unit="ms" :empty-text="t('evalOps.metrics.noData')" :locale="locale" /></article>
+        <article class="model-usage-panel"><LightLineChart :title="t('evalOps.ledger.kpis.p95')" :series="latencySeries" unit="ms" :empty-text="t('evalOps.metrics.noData')" :locale="locale" /></article>
       </section>
 
       <section v-if="modelBreakdown.length" class="model-usage-panel model-usage-breakdown">
@@ -104,6 +104,7 @@ import {
   groupTimeSeries,
   customUsageTimeRange,
   modelCallDisplayName,
+  observedModelFilters,
   modelCallRunPath,
   modelCallTokenTotal,
   resolveUsageTimeRange,
@@ -140,14 +141,14 @@ let revision = 0
 
 const cacheStatuses = ['hit', 'miss', 'partial', 'unsupported', 'unknown'] as const
 const modelOptions = computed(() => {
-  const configured = props.models.map((model) => ({ value: model.name || model.id || '', label: model.display_name || model.name || model.id || '' }))
-  const observed = uniqueFilterValues(calls.value, 'model').map((model) => ({ value: model, label: model }))
+  const configured = props.models.map((model) => ({ value: model.id || '', label: model.display_name || model.name || model.id || '' }))
+  const observed = observedModelFilters(calls.value)
   return [...new Map([...configured, ...observed].filter((item) => item.value).map((item) => [item.value, item])).values()]
 })
 const purposeOptions = computed(() => uniqueFilterValues(calls.value, 'purpose'))
 const cacheHitRate = computed(() => summaryCacheHitRate(summary.value, calls.value))
 const errorRate = computed(() => summaryErrorRate(summary.value))
-const tokenSummary = computed(() => Number(summary.value?.prompt_tokens || 0) + Number(summary.value?.completion_tokens || 0))
+const tokenSummary = computed(() => Number(summary.value?.total_tokens ?? (Number(summary.value?.prompt_tokens || 0) + Number(summary.value?.completion_tokens || 0))) + Number(summary.value?.embedding_tokens || 0))
 const cacheSupportHint = computed(() => summary.value?.cache_supported_calls !== undefined
   ? t('evalOps.ledger.cacheSupported', { count: summary.value.cache_supported_calls })
   : '')
@@ -156,11 +157,14 @@ const maxBreakdownCost = computed(() => Math.max(...modelBreakdown.value.map((ro
 
 const callSeries = computed(() => groupTimeSeries(timeSeries.value, 'calls', 'model').slice(0, 5))
 const costSeries = computed(() => summary.value?.currency ? groupTimeSeries(timeSeries.value.filter((point) => point.currency === summary.value?.currency), 'estimated_cost', 'model').slice(0, 5) : [])
-const rateSeries = computed(() => [
-  { key: 'cache', label: t('evalOps.ledger.kpis.cacheHit'), points: ratioPoints('cache_hit_rate'), color: 'var(--td-success-color)' },
-  { key: 'errors', label: t('evalOps.ledger.kpis.errorRate'), points: ratioPoints('error_rate'), color: 'var(--td-error-color)' },
-].filter((item) => item.points.length))
-const latencySeries = computed(() => groupTimeSeries(timeSeries.value, 'p95_latency_ms'))
+const rateSeries = computed(() => (['cache_hit_rate', 'error_rate'] as const).flatMap((metric) =>
+  groupTimeSeries(timeSeries.value, metric, 'model').map((series) => ({
+    key: `${metric}:${series.key}`,
+    label: `${series.label} · ${t(metric === 'cache_hit_rate' ? 'evalOps.ledger.kpis.cacheHit' : 'evalOps.ledger.kpis.errorRate')}`,
+    points: series.points.map((point) => ({ ...point, value: point.value * 100 })),
+  })),
+))
+const latencySeries = computed(() => groupTimeSeries(timeSeries.value, 'p95_latency_ms', 'model'))
 
 const columns = computed(() => [
   { colKey: 'created_at', title: t('evalOps.ledger.columns.time'), width: 160 },
@@ -209,19 +213,16 @@ async function load(resetPage = false) {
   } finally { if (current === revision) loading.value = false }
 }
 
-function ratioPoints(key: 'cache_hit_rate' | 'error_rate') {
-  return timeSeries.value.flatMap((point) => {
-    const timestamp = String(point.timestamp || point.bucket_start || '')
-    const raw = point[key]
-    if (!timestamp || typeof raw !== 'number') return []
-    return [{ timestamp, value: raw <= 1 ? raw * 100 : raw }]
-  }).sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime())
-}
 function compact(value: unknown): string {
+  if (value === null || value === undefined) return '—'
   const number = Number(value)
   return Number.isFinite(number) ? new Intl.NumberFormat(locale.value, { notation: 'compact', maximumFractionDigits: 1 }).format(number) : '—'
 }
-function percent(value: number | null): string { return value === null ? '—' : `${new Intl.NumberFormat(locale.value, { maximumFractionDigits: 1 }).format(value * 100)}%` }
+function percent(value: number | null): string {
+  if (value === null) return '—'
+  if (value > 0 && value < 0.000001) return `<${new Intl.NumberFormat(locale.value, { maximumFractionDigits: 4 }).format(0.0001)}%`
+  return `${new Intl.NumberFormat(locale.value, { maximumFractionDigits: 4 }).format(value * 100)}%`
+}
 function purposeLabel(value: unknown): string {
   const purpose = String(value || 'unknown').toLowerCase().replace(/[.@/\s-]+/g, '_')
   const key = `evalOps.purposes.${purpose}`

@@ -117,6 +117,15 @@ export interface EvaluationGateRule extends EvaluationMetricValue {
 }
 
 export interface EvaluationGate {
+  pairing?: {
+    protocol: string
+    sampling_unit: string
+    candidate_originals: number
+    candidate_expanded: number
+    baseline_originals: number
+    baseline_expanded: number
+    metrics: Record<string, { paired_originals: number; paired_expanded: number; excluded?: Record<string, string> }>
+  }
   status?: EvaluationGateStatus
   baseline_run_id?: string
   reason?: string
@@ -328,6 +337,7 @@ function normalizeRun(run: EvaluationRun): EvaluationRun {
     ...run,
     benchmark_version: run.benchmark_version || String(run.config_version || ''),
     commit_sha: run.commit_sha || run.code_commit,
+    environment: run.environment || run.environment_snapshot,
     summary: run.summary || (metrics && typeof metrics === 'object'
       ? metrics as Record<string, unknown>
       : envelope),
@@ -369,7 +379,7 @@ export async function getEvaluationRun(runId: string): Promise<EvaluationRunDeta
   const data = unwrapData<EvaluationRunDetail | EvaluationRun>(response)
   if (data && typeof data === 'object' && 'run' in data) {
     const detail = data as EvaluationRunDetail
-    return { ...detail, run: normalizeRun(detail.run) }
+    return { ...detail, run: normalizeRun({...detail.run, budget_usage: (detail as unknown as Record<string, unknown>).budget_usage}) }
   }
   return { run: normalizeRun(data as EvaluationRun) }
 }

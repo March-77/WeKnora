@@ -244,7 +244,10 @@ def rgb_scenarios(cases, seed):
     return result
 
 
-def prepare(entry, cache, output, limit, seed, distractors, download=False, accept_unlicensed=False):
+def prepare(entry, cache, output, limit, seed, distractors, download=False, accept_unlicensed=False,
+            source_issue_policy="reject"):
+    if source_issue_policy not in ("reject", "retain-e2e-v2"):
+        raise ValueError("unknown source issue policy")
     if entry["license"]["status"] == "unverified" and not accept_unlicensed:
         raise ValueError("upstream license unspecified; review sources and explicitly use --accept-unverified-license")
     paths = {f["role"]: fetch_file(f, cache, download) for f in entry["files"]}
@@ -263,7 +266,7 @@ def prepare(entry, cache, output, limit, seed, distractors, download=False, acce
                      for c in cases if c["metadata"].get("source_annotation_issues")]
     cases = sample(cases, limit, seed)
     invalid_selected = [c["case_key"] for c in cases if c["metadata"].get("source_annotation_issues")]
-    if invalid_selected:
+    if invalid_selected and source_issue_policy == "reject":
         raise ValueError(f"selected cases have invalid source evidence (no replacement or label repair): {invalid_selected}")
     if kind == "rgb":
         cases = rgb_scenarios(cases, seed)
@@ -284,5 +287,12 @@ def prepare(entry, cache, output, limit, seed, distractors, download=False, acce
                 "source_annotation_issues": source_issues, "selected_evidence_validated": True,
                 "source_lock": entry, "source_sha256": {role: digest(p.read_bytes()) for role, p in paths.items()},
                 "sha256": {name: digest((output / name).read_bytes()) for name in ["dataset.jsonl", "fixtures.jsonl"]}}
+    if source_issue_policy == "retain-e2e-v2":
+        manifest.update(source_issue_policy=source_issue_policy,
+                        protocol=manifest["protocol"].replace("-v1", "-source-issues-v2"),
+                        selected_evidence_validated=not bool(invalid_selected),
+                        selected_source_issue_ids=invalid_selected,
+                        source_labels_modified=False,
+                        official_span_sentence_joint_metrics="not_evaluated")
     (output / "dataset.lock.json").write_bytes(canonical(manifest))
     return manifest

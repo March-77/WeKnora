@@ -7,13 +7,52 @@ import {
   canonicalGateStatus,
   canonicalRunStatus,
   flattenMetrics,
+  formatMetricValue,
+  metricDisplayUnit,
+  monetaryMetrics,
+  comparableChartRuns,
   groupedMetrics,
   normalizeTimeSeries,
   paretoFrontierIds,
   polylinePoints,
   runProgress,
+  runDisplayStatus,
   sortStages,
 } from './evaluationViewModel.ts'
+
+test('terminal runs with failed, skipped or missing cases do not display success', () => {
+  const run = {id:'full-cmrc', status:'succeeded', total_cases:3219, completed_cases:3134, failed_cases:85}
+  assert.equal(runDisplayStatus(run), 'incomplete')
+  assert.equal(runDisplayStatus({...run, failed_cases:0, skipped_cases:85}), 'incomplete')
+  assert.equal(runDisplayStatus({...run, failed_cases:0}), 'incomplete')
+  assert.equal(runDisplayStatus({...run, completed_cases:3219, failed_cases:0}), 'success')
+  assert.equal(runDisplayStatus({...run, status:'running'}), 'running')
+  assert.equal(runDisplayStatus({...run, status:'failed'}), 'failed')
+  assert.equal(runDisplayStatus({id:'legacy', status:'succeeded'}), 'success')
+})
+
+test('renders real CNY nanos and preserves separate currencies and unknown costs', () => {
+  assert.deepEqual(monetaryMetrics({estimated_cost_nanos_cny: 10103600, estimated_cost_nanos_usd: 0}),
+    [{value: 0.0101036, currency: 'CNY'}, {value: 0, currency: 'USD'}])
+  assert.deepEqual(monetaryMetrics({model_calls: 24, unpriced_calls: 1}), [])
+  assert.equal(formatMetricValue(10103600, 'CNY_nanos', 'en-US'), 'CN¥0.0101036')
+  assert.equal(formatMetricValue(null, 'CNY', 'en-US'), '—')
+})
+
+test('comparison metrics without a unit retain the named currency and nanos for values and deltas', () => {
+  const unit = metricDisplayUnit({name:'estimated_cost_nanos_cny'})
+  assert.equal(formatMetricValue(17100200, unit, 'en-US'), 'CN¥0.0171002')
+  assert.equal(formatMetricValue(-369476800, unit, 'en-US'), '-CN¥0.3694768')
+  assert.equal(metricDisplayUnit({name:'estimated_cost'}), '')
+  assert.equal(metricDisplayUnit({name:'total_latency_ms'}), 'ms')
+})
+
+test('does not draw quality trends across different datasets or configurations', () => {
+  const anchor = {id:'a', dataset_hash:'d', fixture_hash:'f', config_fingerprint:'c'}
+  const rows = [anchor, {...anchor,id:'b'}, {...anchor,id:'other-data',dataset_hash:'x'}, {...anchor,id:'other-config',config_fingerprint:'x'}]
+  assert.deepEqual(comparableChartRuns(rows, anchor).map(r => r.id), ['a','b'])
+  assert.deepEqual(comparableChartRuns(rows, {id:'legacy'}), [])
+})
 
 test('canonicalizes persisted run and gate status aliases', () => {
   assert.equal(canonicalRunStatus('queued'), 'pending')

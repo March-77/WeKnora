@@ -1,6 +1,7 @@
 package handler
 
 import (
+	stderrors "errors"
 	"net/http"
 	"strconv"
 	"strings"
@@ -12,6 +13,7 @@ import (
 	"github.com/Tencent/WeKnora/internal/types/interfaces"
 	secutils "github.com/Tencent/WeKnora/internal/utils"
 	"github.com/gin-gonic/gin"
+	"gorm.io/gorm"
 )
 
 // EvaluationHandler handles evaluation related HTTP requests
@@ -191,7 +193,7 @@ func (e *EvaluationHandler) ListRuns(c *gin.Context) {
 func (e *EvaluationHandler) GetRun(c *gin.Context) {
 	detail, err := e.evaluationService.GetRunDetail(c.Request.Context(), c.Param("id"))
 	if err != nil {
-		c.Error(errors.NewInternalServerError(err.Error()))
+		c.Error(evaluationReadError(err))
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"success": true, "data": detail})
@@ -227,10 +229,19 @@ func (e *EvaluationHandler) ListCases(c *gin.Context) {
 func (e *EvaluationHandler) GetCase(c *gin.Context) {
 	detail, err := e.evaluationService.GetCaseDetail(c.Request.Context(), c.Param("id"), c.Param("caseId"))
 	if err != nil {
-		c.Error(errors.NewInternalServerError(err.Error()))
+		c.Error(evaluationReadError(err))
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"success": true, "data": detail})
+}
+
+// Tenant-scoped misses must not be reported as server failures. The same
+// response covers absent and other-tenant identities without disclosing either.
+func evaluationReadError(err error) *errors.AppError {
+	if stderrors.Is(err, gorm.ErrRecordNotFound) {
+		return errors.NewNotFoundError("evaluation resource not found")
+	}
+	return errors.NewInternalServerError(err.Error())
 }
 
 func (e *EvaluationHandler) CompareRuns(c *gin.Context) {
@@ -298,6 +309,7 @@ func (e *EvaluationHandler) ModelCallSummary(c *gin.Context) {
 	}
 	total, failed, known, hits := int64(0), int64(0), int64(0), int64(0)
 	promptTokens, completionTokens, totalTokens := int64(0), int64(0), int64(0)
+	embeddingTokens := int64(0)
 	costByCurrency := map[string]int64{}
 	unpriced, providerRequests := int64(0), int64(0)
 	p95 := int64(0)
@@ -312,6 +324,7 @@ func (e *EvaluationHandler) ModelCallSummary(c *gin.Context) {
 		promptTokens += row.PromptTokens
 		completionTokens += row.CompletionTokens
 		totalTokens += row.TotalTokens
+		embeddingTokens += row.EmbeddingTokens
 		if row.Currency != "" {
 			costByCurrency[row.Currency] += row.EstimatedCostNanos
 		}
@@ -337,6 +350,7 @@ func (e *EvaluationHandler) ModelCallSummary(c *gin.Context) {
 		"unpriced_calls": unpriced, "provider_requests": providerRequests,
 		"error_rate": safeRatio(failed, total), "cache_hit_rate": hitRate, "cache_supported_calls": known,
 		"prompt_tokens": promptTokens, "completion_tokens": completionTokens, "total_tokens": totalTokens,
+		"embedding_tokens":     embeddingTokens,
 		"estimated_cost_nanos": costNanos, "estimated_cost": estimatedCost, "currency": currency,
 		"cost_by_currency_nanos": costByCurrency, "p95_latency_ms": p95, "by_model": byModel,
 	}})

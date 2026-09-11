@@ -52,6 +52,7 @@ const RETRIEVAL_METRICS = [
   'ndcg', 'ndcg3', 'ndcg10', 'context_coverage', 'context_coverage_rate',
 ]
 const ANSWER_METRICS = [
+	'answer_em', 'answer_f1', 'rgb_answer_accuracy',
   'correctness', 'answer_correctness', 'relevance', 'answer_relevance',
   'faithfulness', 'bleu', 'bleu1', 'bleu2', 'bleu4', 'rouge', 'rouge1',
   'rouge2', 'rougel',
@@ -286,6 +287,45 @@ export function metricValueFromRun(run: EvaluationRun, candidates: string[]): nu
   return null
 }
 
+// A terminal worker status does not establish successful case completion.
+export function runDisplayStatus(run: EvaluationRun): CanonicalRunStatus | 'incomplete' {
+  const status = canonicalRunStatus(run.status)
+  if (status !== 'success') return status
+  const completed = finiteNumber(run.completed_cases)
+  const total = finiteNumber(run.total_cases)
+  if ((finiteNumber(run.failed_cases) || 0) > 0
+    || (finiteNumber(run.skipped_cases) || 0) > 0
+    || (completed !== null && total !== null && completed < total)) return 'incomplete'
+  return status
+}
+
+export function monetaryMetrics(metrics: EvaluationMetrics): Array<{ value: number; currency: string }> {
+  return flattenMetrics(metrics).flatMap((m) => {
+    const match = /^estimated_cost_nanos_([a-z]{3})$/.exec(m.name)
+    return match && m.value !== null ? [{ value: m.value / 1e9, currency: match[1]!.toUpperCase() }] : []
+  })
+}
+
+export function runMonetaryMetrics(run: EvaluationRun) {
+  return monetaryMetrics(run.summary || run.summary_snapshot)
+}
+
+export function comparableChartRuns(runs: EvaluationRun[], anchor?: EvaluationRun): EvaluationRun[] {
+  if (!anchor?.dataset_hash || !anchor.fixture_hash || !anchor.config_fingerprint) return []
+  return runs.filter((r) => r.dataset_hash === anchor.dataset_hash && r.fixture_hash === anchor.fixture_hash
+    && r.config_fingerprint === anchor.config_fingerprint)
+}
+
+export function metricDisplayUnit(item: Pick<MetricDisplayItem, 'name' | 'unit'>): string {
+  if (item.unit) return item.unit
+  const cost = /^estimated_cost_nanos_([a-z]{3})$/.exec(item.name)
+  if (cost) return `${cost[1]}_nanos`
+  if (item.name.includes('latency') || item.name.endsWith('_ms') || ['p50', 'p95'].includes(item.name)) return 'ms'
+  if (item.name.includes('token')) return 'tokens'
+  if (item.name.includes('call') || item.name.includes('count')) return 'count'
+  return '' // Currency cannot be inferred from the word "cost" alone.
+}
+
 export function formatMetricValue(
   value: number | null | undefined,
   unit = '',
@@ -293,16 +333,18 @@ export function formatMetricValue(
 ): string {
   if (value === null || value === undefined || !Number.isFinite(value)) return '—'
   const normalizedUnit = unit.toLowerCase()
+  const nanosCurrency = /^([a-z]{3})_nanos$/.exec(normalizedUnit)
+  if (nanosCurrency) return formatMetricValue(value / 1e9, nanosCurrency[1]!.toUpperCase(), locale)
   if (normalizedUnit === '%' || normalizedUnit === 'percent' || normalizedUnit === 'percentage') {
     const percentage = Math.abs(value) <= 1 ? value * 100 : value
     return `${new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(percentage)}%`
   }
-  if (normalizedUnit.includes('usd') || normalizedUnit === '$') {
+  if (['usd', 'cny', 'eur', 'gbp', 'jpy', 'krw', 'rub', '$'].includes(normalizedUnit)) {
     return new Intl.NumberFormat(locale, {
       style: 'currency',
-      currency: 'USD',
-      minimumFractionDigits: value < 0.01 && value > 0 ? 4 : 2,
-      maximumFractionDigits: value < 0.01 && value > 0 ? 6 : 2,
+      currency: normalizedUnit === '$' ? 'USD' : normalizedUnit.toUpperCase(),
+      minimumFractionDigits: Math.abs(value) < 1 && value !== 0 ? 4 : 2,
+      maximumFractionDigits: Math.abs(value) < 1 && value !== 0 ? 8 : 2,
     }).format(value)
   }
   if (normalizedUnit === 'ms' || normalizedUnit.includes('millisecond')) {

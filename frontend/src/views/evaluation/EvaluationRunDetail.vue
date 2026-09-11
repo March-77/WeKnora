@@ -9,7 +9,7 @@
         </nav>
         <div class="eval-page__title-row">
           <h2>{{ run ? runTitle(run) : t('evalOps.runDetail.title') }}</h2>
-          <EvaluationStatusTag v-if="run" :value="String(run.status || '')" />
+          <EvaluationStatusTag v-if="run" :value="String(run.status || '')" :run="run" />
           <EvaluationStatusTag v-if="gate" :value="String(gate.status || '')" kind="gate" />
         </div>
         <p v-if="run">{{ run.id }}<template v-if="run.commit_sha"> · {{ t('evalOps.runDetail.commit') }} {{ run.commit_sha }}</template></p>
@@ -74,11 +74,11 @@
           <t-empty v-else-if="filteredCases.length === 0" :description="t('evalOps.runDetail.noCases')" />
           <div v-else class="eval-table-shell">
             <t-table row-key="id" :data="filteredCases" :columns="caseColumns" hover size="medium" @row-click="openCaseFromRow">
-              <template #index="{ row }"><span class="eval-case-index">#{{ row.index ?? '—' }}</span></template>
+              <template #index="{ row }"><span class="eval-case-index">#{{ row.index ?? row.ordinal ?? '—' }}</span></template>
               <template #question="{ row }"><div class="eval-case-question" :title="caseQuestion(row)">{{ caseQuestion(row) }}</div></template>
               <template #classification="{ row }"><t-tag size="small" variant="light" :theme="caseTheme(row)">{{ caseClassLabel(row) }}</t-tag></template>
               <template #quality="{ row }">{{ formatMetricValue(caseQuality(row), '', locale) }}</template>
-              <template #cost="{ row }">{{ formatMetricValue(caseCost(row), 'USD', locale) }}</template>
+              <template #cost="{ row }">{{ caseCost(row) }}</template>
               <template #latency="{ row }">{{ formatDuration(row.total_latency_ms, locale) }}</template>
             </t-table>
           </div>
@@ -86,6 +86,7 @@
         </div>
 
         <div v-else-if="activeTab === 'fingerprint'" class="eval-fingerprint-grid">
+          <section class="eval-panel"><header><h3>{{ t('evalOps.runDetail.executionEvidence') }}</h3></header><pre class="eval-code">{{ pretty({run_id: run.id, attempt: run.attempt, completed_cases: run.completed_cases, failed_cases: run.failed_cases, budget_usage: run.budget_usage, budget_currency: (run.config_snapshot?.budget as Record<string, unknown> | undefined)?.currency, environment: run.environment}) }}</pre></section>
           <section class="eval-panel"><header><h3>{{ t('evalOps.runDetail.configSnapshot') }}</h3></header><pre class="eval-code">{{ pretty(run.config_snapshot) }}</pre></section>
           <section class="eval-panel"><header><h3>{{ t('evalOps.runDetail.environment') }}</h3></header><pre class="eval-code">{{ pretty(run.environment) }}</pre></section>
           <section class="eval-panel eval-fingerprint-fields">
@@ -130,6 +131,7 @@ import EvaluationMetricGrid from './components/EvaluationMetricGrid.vue'
 import {
   caseQuestion,
   flattenMetrics,
+  monetaryMetrics,
   formatDateTime,
   formatDuration,
   formatMetricValue,
@@ -242,9 +244,8 @@ function caseTheme(item: EvaluationCase): 'success' | 'danger' | 'warning' | 'de
 function caseQuality(item: EvaluationCase): number | null {
   return flattenMetrics(item.metrics).find((metric) => ['faithfulness', 'correctness', 'mrr'].includes(metric.name))?.value ?? null
 }
-function caseCost(item: EvaluationCase): number | null {
-  if (typeof item.estimated_cost === 'number') return item.estimated_cost
-  return flattenMetrics(item.metrics).find((metric) => metric.name.includes('cost'))?.value ?? null
+function caseCost(item: EvaluationCase): string {
+  return monetaryMetrics(item.metrics).map(m => formatMetricValue(m.value, m.currency, locale.value)).join(' + ') || '—'
 }
 function pretty(value: unknown): string {
   if (value === undefined || value === null) return t('evalOps.common.notAvailable')

@@ -39,14 +39,14 @@ def command(argv, cwd=ROOT, log=None, env=None):
             return 127
 
 
-def config_for(manifest, profile, embedding, generation, paid=False):
+def config_for(manifest, profile, embedding, generation, paid=False, quality_protocol=None):
     retrieval = manifest["source_lock"]["adapter"] == "retrieval"
     metrics = ["recall", "mrr", "ndcg10", "total_latency_ms", "model_calls", "embedding_cache_hit_rate"]
     if not retrieval:
         metrics += ["answer_em", "answer_f1", "bleu1", "rouge1"]
     if manifest["source_lock"]["adapter"] == "rgb":
         metrics += ["rgb_answer_accuracy"]
-    return {"version": 1, "corpusScope": "case" if manifest["source_lock"]["adapter"] == "rgb" else "pooled", "name": manifest["dataset"] + "-" + profile["name"],
+    config = {"version": 1, "corpusScope": "case" if manifest["source_lock"]["adapter"] == "rgb" else "pooled", "name": manifest["dataset"] + "-" + profile["name"],
             "dataset": {"path": "dataset.jsonl", "sha256": manifest["sha256"]["dataset.jsonl"], "format": "jsonl"},
             "knowledgeBase": {"fixtures": "fixtures.jsonl", "fixtureSha256": manifest["sha256"]["fixtures.jsonl"],
                               "embeddingRef": embedding, "chunking": profile["chunking"]},
@@ -61,6 +61,16 @@ def config_for(manifest, profile, embedding, generation, paid=False):
                            "mrr": {"maxRegression": 0.05, "comparator": "higher_is_better"}},
             "compare": {"bootstrapSamples": 10000, "confidenceLevel": 0.95, "minPairedCases": profile["minimum_pairs"],
                         "failOnInconclusive": True}}
+    if quality_protocol:
+        if quality_protocol != "public-quality-v2":
+            raise ValueError("unsupported quality protocol")
+        config.update(qualityProtocol=quality_protocol, answerScoringVersion="v2")
+        config["name"] += "-" + quality_protocol
+        config["compare"]["minPairedCases"] = max(24, profile["minimum_pairs"])
+        if not retrieval:
+            metric = "rgb_answer_accuracy" if manifest["source_lock"]["adapter"] == "rgb" else "answer_f1"
+            config["thresholds"][metric] = {"maxRegression": 0.05, "comparator": "higher_is_better"}
+    return config
 
 
 def prepare_suite(args):
@@ -83,11 +93,12 @@ def prepare_suite(args):
         license_review = review.get("datasets", {}).get(entry["id"], {})
         verified = license_review.get("status") == "declared" and bool(license_review.get("evidence_sha256"))
         manifest = prepare(entry, args.cache, out, profile["case_limit"], profile["seed"],
-                           profile["distractors"], args.download, args.accept_unverified_license or verified)
+                           profile["distractors"], args.download, args.accept_unverified_license or verified,
+                           source_issue_policy=args.source_issue_policy)
         if license_review:
             manifest["license_review"] = license_review
             (out / "dataset.lock.json").write_bytes(canonical(manifest))
-        config = config_for(manifest, profile, args.embedding, args.generation)
+        config = config_for(manifest, profile, args.embedding, args.generation, quality_protocol=args.quality_protocol)
         (out / "benchmark.yaml").write_bytes(canonical(config))
         print(f"prepared {entry['id']}: {manifest['cases']} cases, {manifest['corpus']} passages; no evaluation executed")
 
@@ -146,10 +157,8 @@ def run_suite(args):
         if dataset in baseline:
             argv += ["--baseline", baseline[dataset]["run_id"]]
         if args.allow_paid:
-            from campaign import allocate
-            state = args.campaign.parent / authorization["state_file"]
-            allocation = allocate(state, authorization, args.stage,
-                str(out.resolve()), config["budget"]["maxCostNanos"], config["budget"]["currency"])
+            from campaign import reserve
+            allocation = reserve(args.campaign, args.stage, str(out.resolve()), config["budget"])
             args.output.mkdir(parents=True, exist_ok=True)
             (args.output / f"{dataset}.allocation.json").write_bytes(canonical(allocation))
         started = time.time()
@@ -193,8 +202,9 @@ def run_suite(args):
     args.output.mkdir(parents=True, exist_ok=True)
     (args.output / "suite.json").write_bytes(canonical({"results": results, "passed": None if args.establish_baseline or smoke else not failure}))
     render_report(results, args.output)
-    proposed = {r["dataset"]: {"run_id": r["run_id"], "status": r["status"]} for r in results if r["status"] == "succeeded"}
-    if not smoke:
+    proposed = {r["dataset"]: {"run_id": r["run_id"], "status": r["status"]} for r in results
+                if r.get("baseline_review_required") or (r["status"] == "succeeded" and r["gate"].get("status") == "pass")}
+    if args.establish_baseline and not failure and len(proposed) == len(configs):
         (args.output / "baseline.candidate.json").write_bytes(canonical(proposed))
     return int(failure)
 
@@ -233,12 +243,21 @@ def test_suite(args):
               (["go", "test", "-json", "./internal/evalops/...", "./evaldata/wiki-prompt-cache", "./internal/types/...", "./internal/models/modelcall/...", "./internal/models/embedding/...", "./internal/models/chat/...", "./internal/models/rerank/...", "./internal/application/repository/...", "./internal/application/service/...", "./internal/database/...", "./internal/handler/...", "./internal/router/...", "./internal/container/..."], ROOT, "backend"),
               (["go", "test", "-json", "./..."], ROOT / "client", "client"),
               (["go", "test", "-json", "./cmd/eval/..."], ROOT / "cli", "cli"),
-              (["npm.cmd" if os.name == "nt" else "npm", "run", "test:evalops"], ROOT / "frontend", "frontend")]
+              (["npm.cmd" if os.name == "nt" else "npm", "run", "test:evalops"], ROOT / "frontend", "frontend"),
+              (["go", "test", "-count=1", "-json", "./..."], ROOT / "cli", "cli-all"),
+              (["go", "vet", "./..."], ROOT / "cli", "cli-vet"),
+              (["npm.cmd" if os.name == "nt" else "npm", "run", "type-check"], ROOT / "frontend", "frontend-types"),
+              (["npm.cmd" if os.name == "nt" else "npm", "run", "build"], ROOT / "frontend", "frontend-build")]
     # Never inherit opt-ins for upstream live model tests into this offline job.
     offline_env = {**os.environ, "WEKNORA_MEMORY_EVAL_MODEL": "",
                    "DEEPSEEK_API_KEY": "", "SILICONFLOW_API_KEY": "", "ALIYUN_API_KEY": ""}
     selected = getattr(args, "check", None)
-    results = {name: command(argv, cwd, out / f"{name}.log", env=offline_env) for argv, cwd, name in checks if not selected or name in selected}
+    pattern = getattr(args, "go_test_pattern", None)
+    if pattern:
+        checks = [(argv + ["-run", pattern] if argv[:2] == ["go", "test"] else argv, cwd, name)
+                  for argv, cwd, name in checks]
+    enabled = set(selected or ["adapters", "backend", "client", "cli", "frontend"])
+    results = {name: command(argv, cwd, out / f"{name}.log", env=offline_env) for argv, cwd, name in checks if name in enabled}
     (out / "checks.json").write_bytes(canonical(results))
     return int(any(results.values()))
 
@@ -253,6 +272,9 @@ def main():
     p.add_argument("--output", type=Path, default=ROOT / "artifacts/datasets/quick")
     p.add_argument("--download", action="store_true")
     p.add_argument("--accept-unverified-license", action="store_true")
+    p.add_argument("--quality-protocol", choices=["public-quality-v2"])
+    p.add_argument("--source-issue-policy", choices=["reject", "retain-e2e-v2"], default="reject",
+                   help="Explicit reviewed E2E adaptation retaining original erroneous span/sentence annotations")
     p.add_argument("--embedding", default="REPLACE_WITH_EMBEDDING_MODEL_ID")
     p.add_argument("--generation", default="REPLACE_WITH_CHAT_MODEL_ID")
     p = sub.add_parser("run")
@@ -267,7 +289,8 @@ def main():
     p.add_argument("--budget", type=Path)
     p.add_argument("--timeout", default="12h")
     p = sub.add_parser("test")
-    p.add_argument("--check", action="append", choices=["adapters", "backend", "client", "cli", "frontend"], help="Run only relevant checks, retaining offline environment isolation")
+    p.add_argument("--check", action="append", choices=["adapters", "backend", "client", "cli", "frontend", "cli-all", "cli-vet", "frontend-types", "frontend-build"], help="Run only relevant checks, retaining offline environment isolation")
+    p.add_argument("--go-test-pattern", help="Target necessary Go checks while retaining offline isolation")
     p.add_argument("--output", type=Path, default=ROOT / "artifacts/evalops-tests")
     args = parser.parse_args()
     try:

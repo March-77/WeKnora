@@ -8,6 +8,10 @@
       <EvaluationStatusTag :value="status" kind="gate" />
     </header>
     <p v-if="gate?.reason" class="eval-gate-panel__reason">{{ gate.reason }}</p>
+    <details v-if="gate?.pairing" class="eval-gate-panel__pairing">
+      <summary>{{ t('evalOps.gate.pairing') }} · {{ t('evalOps.gate.questionCounts', { originals: gate.pairing.candidate_originals, expanded: gate.pairing.candidate_expanded }) }}</summary>
+      <pre>{{ JSON.stringify(gate.pairing, null, 2) }}</pre>
+    </details>
     <ul v-if="gate?.reasons?.length" class="eval-gate-panel__reasons">
       <li v-for="reason in gate.reasons" :key="reason">{{ reason }}</li>
     </ul>
@@ -63,6 +67,9 @@ function ruleSummary(rule: EvaluationGateRule): string {
 .eval-gate-panel__eyebrow { color: var(--td-text-color-placeholder); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
 .eval-gate-panel h3 { margin: 3px 0 0; color: var(--td-text-color-primary); font-size: 18px; }
 .eval-gate-panel__reason { margin: 12px 0 0; color: var(--td-text-color-secondary); }
+.eval-gate-panel__pairing { margin-top: 12px; color: var(--td-text-color-secondary); font-size: 13px; }
+.eval-gate-panel__pairing summary { cursor: pointer; }
+.eval-gate-panel__pairing pre { max-height: 320px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
 .eval-gate-panel__reasons { margin: 10px 0 0; padding-left: 20px; color: var(--td-text-color-secondary); font-size: 13px; }
 .eval-gate-panel__rules { display: grid; gap: 8px; margin-top: 14px; }
 .eval-gate-rule { display: grid; grid-template-columns: auto minmax(90px, .5fr) minmax(160px, 1fr); align-items: center; gap: 10px; padding: 9px 10px; border-radius: 8px; background: var(--td-bg-color-secondarycontainer); font-size: 12px; }

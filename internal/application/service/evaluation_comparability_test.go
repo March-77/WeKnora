@@ -46,3 +46,21 @@ func TestMetricVersionMismatchAndEmptyEvidenceRejected(t *testing.T) {
 		t.Fatal("current metric rejected")
 	}
 }
+
+func TestAnswerMetricSchemasRequireCompatibleVersions(t *testing.T) {
+	old := []*types.EvaluationMetricValue{{MetricName: "recall", MetricVersion: evaluationMetricVersion}, {MetricName: "answer_em", MetricVersion: "weknora.answer.zh.v1"}}
+	current := []*types.EvaluationMetricValue{{MetricName: "recall", MetricVersion: evaluationMetricVersion}, {MetricName: "answer_em", MetricVersion: "weknora.answer.zh.v2"}}
+	if !evaluationMetricVersionsMatch(old) || !evaluationMetricVersionsMatch(current) {
+		t.Fatal("valid metric-specific version rejected")
+	}
+	if evaluationMetricSchemasEqual(old, current) {
+		t.Fatal("incompatible rescoring paired")
+	}
+	if !evaluationMetricSchemasEqual(current, current) {
+		t.Fatal("same schema rejected")
+	}
+	mixed := append(append([]*types.EvaluationMetricValue{}, current...), old[1])
+	if evaluationMetricSchemasEqual(mixed, mixed) {
+		t.Fatal("mixed versions accepted")
+	}
+}

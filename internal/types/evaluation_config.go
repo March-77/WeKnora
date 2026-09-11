@@ -23,6 +23,8 @@ const (
 // client; a remote client must upload their content rather than asking the
 // server to open the client's filesystem.
 type EvaluationBenchmarkConfig struct {
+	QualityProtocol         string                         `json:"quality_protocol,omitempty" yaml:"qualityProtocol,omitempty"`
+	AnswerScoringVersion    string                         `json:"answer_scoring_version,omitempty" yaml:"answerScoringVersion,omitempty"`
 	CorpusScope             string                         `json:"corpus_scope,omitempty" yaml:"corpusScope,omitempty"`
 	EmbeddingCacheNamespace string                         `json:"embedding_cache_namespace,omitempty" yaml:"embeddingCacheNamespace,omitempty"`
 	Budget                  *EvaluationBudget              `json:"budget,omitempty" yaml:"budget,omitempty"`
@@ -204,6 +206,7 @@ type EvaluationGateRuleResult struct {
 }
 
 type EvaluationGateResult struct {
+	Pairing       *EvaluationPairingEvidence `json:"pairing,omitempty"`
 	Status        EvaluationGateStatus       `json:"status"`
 	BaselineRunID string                     `json:"baseline_run_id,omitempty"`
 	Reason        string                     `json:"reason,omitempty"`
@@ -215,10 +218,29 @@ type EvaluationGateResult struct {
 }
 
 type EvaluationRunDetail struct {
-	Run      *EvaluationRun           `json:"run"`
-	Metrics  []*EvaluationMetricValue `json:"metrics"`
-	Gate     EvaluationGateResult     `json:"gate"`
-	Progress EvaluationProgress       `json:"progress"`
+	BudgetUsage *EvaluationBudgetUsage   `json:"budget_usage,omitempty"`
+	Run         *EvaluationRun           `json:"run"`
+	Metrics     []*EvaluationMetricValue `json:"metrics"`
+	Gate        EvaluationGateResult     `json:"gate"`
+	Progress    EvaluationProgress       `json:"progress"`
+}
+
+// EvaluationPairingEvidence distinguishes independent questions from expanded scenarios.
+type EvaluationPairingEvidence struct {
+	Protocol           string                             `json:"protocol"`
+	SamplingUnit       string                             `json:"sampling_unit"`
+	CandidateOriginals int                                `json:"candidate_originals"`
+	BaselineOriginals  int                                `json:"baseline_originals"`
+	CandidateExpanded  int                                `json:"candidate_expanded"`
+	BaselineExpanded   int                                `json:"baseline_expanded"`
+	Metrics            map[string]EvaluationPairingMetric `json:"metrics"`
+}
+
+// EvaluationPairingMetric records only complete original-question pairs.
+type EvaluationPairingMetric struct {
+	PairedOriginals int               `json:"paired_originals"`
+	PairedExpanded  int               `json:"paired_expanded"`
+	Excluded        map[string]string `json:"excluded,omitempty"`
 }
 
 type EvaluationProgress struct {
@@ -267,6 +289,15 @@ func (c *EvaluationBenchmarkConfig) ApplyDefaults() {
 }
 
 func (c EvaluationBenchmarkConfig) Validate() error {
+	if c.QualityProtocol != "" && c.QualityProtocol != "public-quality-v2" {
+		return errors.New("evaluation benchmark: unsupported qualityProtocol")
+	}
+	if c.QualityProtocol == "public-quality-v2" && (c.AnswerScoringVersion != "v2" || c.Compare == nil) {
+		return errors.New("evaluation benchmark: public-quality-v2 requires answerScoringVersion v2 and compare")
+	}
+	if c.AnswerScoringVersion != "" && c.AnswerScoringVersion != "v1" && c.AnswerScoringVersion != "v2" {
+		return errors.New("answerScoringVersion must be v1 or v2")
+	}
 	if c.CorpusScope != "" && c.CorpusScope != "pooled" && c.CorpusScope != "case" {
 		return errors.New("corpusScope must be pooled or case")
 	}

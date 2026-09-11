@@ -2,6 +2,7 @@ package service
 
 import (
 	"github.com/Tencent/WeKnora/internal/models/modelcall"
+	"github.com/Tencent/WeKnora/internal/types"
 	"github.com/stretchr/testify/require"
 	"testing"
 )
@@ -18,4 +19,22 @@ func TestExplicitFreeCloudPriceRequiresCompleteFixedEvidence(t *testing.T) {
 	} {
 		require.False(t, explicitlyFreeEvaluationPrice(invalid, "CNY", modelcall.MeterEmbeddingToken))
 	}
+}
+
+func TestExplicitFreeRerankReservationKeepsFixedModelAndPriceBoundary(t *testing.T) {
+	models := evaluationResolvedModels{embedding: &types.Model{ID: "embedding"}, generation: &types.Model{ID: "chat"}, rerank: &types.Model{ID: "rerank"}}
+	price := modelcall.PriceSnapshot{Version: "official", Currency: "CNY", Rates: []modelcall.PriceRate{{Meter: modelcall.MeterRequest, PerUnits: 1}, {Meter: modelcall.MeterRerankItem, PerUnits: 1}}}
+	require.True(t, explicitlyFreeEvaluationModel(models, "rerank", price, "CNY"))
+	for _, id := range []string{"chat", "embedding", "other"} {
+		require.False(t, explicitlyFreeEvaluationModel(models, id, price, "CNY"))
+	}
+	require.False(t, explicitlyFreeEvaluationModel(models, "rerank", price, "USD"))
+	missing := price.Clone()
+	missing.Rates = missing.Rates[:1]
+	require.False(t, explicitlyFreeEvaluationModel(models, "rerank", missing, "CNY"))
+	paid := price.Clone()
+	paid.Rates[1].UnitNanos = 1
+	require.False(t, explicitlyFreeEvaluationModel(models, "rerank", paid, "CNY"))
+	models.rerank = nil
+	require.False(t, explicitlyFreeEvaluationModel(models, "rerank", price, "CNY"))
 }

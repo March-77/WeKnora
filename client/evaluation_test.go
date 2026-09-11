@@ -25,7 +25,7 @@ func TestRunWikiPromptCacheExperimentContract(t *testing.T) {
 			"success": true,
 			"data": map[string]any{
 				"model_id": "model-a", "input_fingerprint": "digest", "repetitions": 2,
-				"case_count": 2, "total_calls": 8, "measurements": []any{}, "variants": []any{},
+				"case_count": 2, "total_calls": 8, "measurements": []any{map[string]any{"generated_answer": "retained stream output", "finish_reason": "stop"}}, "variants": []any{},
 				"conclusion": "inconclusive: provider did not report cache accounting for both variants",
 			},
 		})
@@ -45,5 +45,8 @@ func TestRunWikiPromptCacheExperimentContract(t *testing.T) {
 	}
 	if report.ModelID != "model-a" || report.InputFingerprint != "digest" || report.TotalCalls != 8 {
 		t.Fatalf("report=%+v", report)
+	}
+	if len(report.Measurements) != 1 || report.Measurements[0].GeneratedAnswer != "retained stream output" || report.Measurements[0].FinishReason != "stop" {
+		t.Fatal("client discarded stream answer evidence")
 	}
 }

@@ -116,6 +116,7 @@ type ModelCallSummary struct {
 	PromptTokens       int64     `json:"prompt_tokens"`
 	CompletionTokens   int64     `json:"completion_tokens"`
 	TotalTokens        int64     `json:"total_tokens"`
+	EmbeddingTokens    int64     `json:"embedding_tokens"`
 	EstimatedCostNanos int64     `json:"estimated_cost_nanos"`
 	DurationP95MS      int64     `json:"duration_p95_ms"`
 }

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="WeKnora EvalOps" tests="33" failures="0" skipped="0" time="40.199">
+  <testsuite name="paired-rgb-integration-zh-quick-v1-public-quality-v2" tests="33" failures="0" skipped="0" time="40.199">
+    <testcase name="integration:86:noise=0" classname="weknora.eval.case" time="1.166"></testcase>
+    <testcase name="integration:50:noise=0" classname="weknora.eval.case" time="1.275"></testcase>
+    <testcase name="integration:5:noise=0" classname="weknora.eval.case" time="1.100"></testcase>
+    <testcase name="integration:89:noise=0" classname="weknora.eval.case" time="0.897"></testcase>
+    <testcase name="integration:21:noise=0" classname="weknora.eval.case" time="1.589"></testcase>
+    <testcase name="integration:34:noise=0" classname="weknora.eval.case" time="1.098"></testcase>
+    <testcase name="integration:10:noise=0" classname="weknora.eval.case" time="1.532"></testcase>
+    <testcase name="integration:18:noise=0" classname="weknora.eval.case" time="1.112"></testcase>
+    <testcase name="integration:96:noise=0" classname="weknora.eval.case" time="1.333"></testcase>
+    <testcase name="integration:15:noise=0" classname="weknora.eval.case" time="1.558"></testcase>
+    <testcase name="integration:75:noise=0" classname="weknora.eval.case" time="1.109"></testcase>
+    <testcase name="integration:54:noise=0" classname="weknora.eval.case" time="1.285"></testcase>
+    <testcase name="integration:27:noise=0" classname="weknora.eval.case" time="1.122"></testcase>
+    <testcase name="integration:42:noise=0" classname="weknora.eval.case" time="1.041"></testcase>
+    <testcase name="integration:38:noise=0" classname="weknora.eval.case" time="1.365"></testcase>
+    <testcase name="integration:92:noise=0" classname="weknora.eval.case" time="1.168"></testcase>
+    <testcase name="integration:22:noise=0" classname="weknora.eval.case" time="1.390"></testcase>
+    <testcase name="integration:9:noise=0" classname="weknora.eval.case" time="1.117"></testcase>
+    <testcase name="integration:78:noise=0" classname="weknora.eval.case" time="1.155"></testcase>
+    <testcase name="integration:20:noise=0" classname="weknora.eval.case" time="1.097"></testcase>
+    <testcase name="integration:67:noise=0" classname="weknora.eval.case" time="1.697"></testcase>
+    <testcase name="integration:0:noise=0" classname="weknora.eval.case" time="1.101"></testcase>
+    <testcase name="integration:14:noise=0" classname="weknora.eval.case" time="0.989"></testcase>
+    <testcase name="integration:98:noise=0" classname="weknora.eval.case" time="1.607"></testcase>
+    <testcase name="integration:60:noise=0" classname="weknora.eval.case" time="1.412"></testcase>
+    <testcase name="integration:51:noise=0" classname="weknora.eval.case" time="1.584"></testcase>
+    <testcase name="integration:33:noise=0" classname="weknora.eval.case" time="1.483"></testcase>
+    <testcase name="integration:55:noise=0" classname="weknora.eval.case" time="1.409"></testcase>
+    <testcase name="integration:72:noise=0" classname="weknora.eval.case" time="1.033"></testcase>
+    <testcase name="integration:64:noise=0" classname="weknora.eval.case" time="1.041"></testcase>
+    <testcase name="integration:48:noise=0" classname="weknora.eval.case" time="1.085"></testcase>
+    <testcase name="integration:63:noise=0" classname="weknora.eval.case" time="1.246"></testcase>
+    <testcase name="quality-gate" classname="weknora.eval.gate" time=""></testcase>
+  </testsuite>
+</testsuites>

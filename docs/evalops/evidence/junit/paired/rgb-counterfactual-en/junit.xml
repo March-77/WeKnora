@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="WeKnora EvalOps" tests="33" failures="0" skipped="1" time="35.797">
+  <testsuite name="paired-rgb-counterfactual-en-quick-v1-public-quality-v2" tests="33" failures="0" skipped="1" time="35.797">
+    <testcase name="counterfactual:7:noise=0" classname="weknora.eval.case" time="1.140"></testcase>
+    <testcase name="counterfactual:53:noise=0" classname="weknora.eval.case" time="1.296"></testcase>
+    <testcase name="counterfactual:96:noise=0" classname="weknora.eval.case" time="1.004"></testcase>
+    <testcase name="counterfactual:79:noise=0" classname="weknora.eval.case" time="0.949"></testcase>
+    <testcase name="counterfactual:44:noise=0" classname="weknora.eval.case" time="1.207"></testcase>
+    <testcase name="counterfactual:82:noise=0" classname="weknora.eval.case" time="0.957"></testcase>
+    <testcase name="counterfactual:9:noise=0" classname="weknora.eval.case" time="0.874"></testcase>
+    <testcase name="counterfactual:35:noise=0" classname="weknora.eval.case" time="1.207"></testcase>
+    <testcase name="counterfactual:83:noise=0" classname="weknora.eval.case" time="0.877"></testcase>
+    <testcase name="counterfactual:12:noise=0" classname="weknora.eval.case" time="1.083"></testcase>
+    <testcase name="counterfactual:56:noise=0" classname="weknora.eval.case" time="1.243"></testcase>
+    <testcase name="counterfactual:51:noise=0" classname="weknora.eval.case" time="1.308"></testcase>
+    <testcase name="counterfactual:16:noise=0" classname="weknora.eval.case" time="1.135"></testcase>
+    <testcase name="counterfactual:36:noise=0" classname="weknora.eval.case" time="1.464"></testcase>
+    <testcase name="counterfactual:65:noise=0" classname="weknora.eval.case" time="0.859"></testcase>
+    <testcase name="counterfactual:5:noise=0" classname="weknora.eval.case" time="0.979"></testcase>
+    <testcase name="counterfactual:55:noise=0" classname="weknora.eval.case" time="1.185"></testcase>
+    <testcase name="counterfactual:87:noise=0" classname="weknora.eval.case" time="1.429"></testcase>
+    <testcase name="counterfactual:0:noise=0" classname="weknora.eval.case" time="1.326"></testcase>
+    <testcase name="counterfactual:27:noise=0" classname="weknora.eval.case" time="1.222"></testcase>
+    <testcase name="counterfactual:58:noise=0" classname="weknora.eval.case" time="0.993"></testcase>
+    <testcase name="counterfactual:45:noise=0" classname="weknora.eval.case" time="1.160"></testcase>
+    <testcase name="counterfactual:67:noise=0" classname="weknora.eval.case" time="1.240"></testcase>
+    <testcase name="counterfactual:93:noise=0" classname="weknora.eval.case" time="1.533"></testcase>
+    <testcase name="counterfactual:2:noise=0" classname="weknora.eval.case" time="1.318"></testcase>
+    <testcase name="counterfactual:97:noise=0" classname="weknora.eval.case" time="1.089"></testcase>
+    <testcase name="counterfactual:17:noise=0" classname="weknora.eval.case" time="0.739"></testcase>
+    <testcase name="counterfactual:18:noise=0" classname="weknora.eval.case" time="0.849"></testcase>
+    <testcase name="counterfactual:89:noise=0" classname="weknora.eval.case" time="0.957"></testcase>
+    <testcase name="counterfactual:75:noise=0" classname="weknora.eval.case" time="0.968"></testcase>
+    <testcase name="counterfactual:24:noise=0" classname="weknora.eval.case" time="1.015"></testcase>
+    <testcase name="counterfactual:60:noise=0" classname="weknora.eval.case" time="1.194"></testcase>
+    <testcase name="quality-gate" classname="weknora.eval.gate" time="">
+      <skipped message="inconclusive"></skipped>
+    </testcase>
+  </testsuite>
+</testsuites>

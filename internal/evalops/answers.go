@@ -8,6 +8,62 @@ import (
 
 var englishArticles = regexp.MustCompile(`\b(a|an|the)\b`)
 
+// AnswerBody removes only WeKnora citation tags, including their attributes.
+// It does not extract a short answer, remove explanations, or assert correctness.
+var kbCitation = regexp.MustCompile(`(?is)</?kb\b(?:"[^"]*"|'[^']*'|[^'">])*>`)
+
+func AnswerBody(prediction string) string {
+	return strings.TrimSpace(kbCitation.ReplaceAllString(prediction, ""))
+}
+
+// RGBAnswerCorrectV2 retains AND-of-OR groups, but scores the answer body and
+// requires numeric aliases to match a complete numeric token. The v1 function
+// below remains available for reproducibility of historical results.
+func RGBAnswerCorrectV2(prediction string, groups []any, language string) float64 {
+	prediction = strings.ToLower(AnswerBody(prediction))
+	if language == "zh" {
+		prediction = strings.ReplaceAll(prediction, " ", "")
+	}
+	if len(groups) == 0 {
+		return 0
+	}
+	for _, group := range groups {
+		aliases := []any{group}
+		if list, ok := group.([]any); ok {
+			aliases = list
+		}
+		matched := false
+		for _, alias := range aliases {
+			value, ok := alias.(string)
+			if !ok || value == "" {
+				continue
+			}
+			value = strings.ToLower(value)
+			if numericAlias.MatchString(value) {
+				for _, token := range numericToken.FindAllString(prediction, -1) {
+					// Some locked RGB labels omit the percent unit (e.g. 5.7).
+					// Keep that existing convention; never match a numeric substring.
+					if !strings.HasSuffix(value, "%") && !strings.HasSuffix(value, "％") {
+						token = strings.TrimRight(token, "%％")
+					}
+					if token == value {
+						matched = true
+					}
+				}
+			} else if strings.Contains(prediction, value) {
+				matched = true
+			}
+		}
+		if !matched {
+			return 0
+		}
+	}
+	return 1
+}
+
+var numericAlias = regexp.MustCompile(`^[+-]?[0-9]+(?:[.,][0-9]+)*(?:%|％)?$`)
+var numericToken = regexp.MustCompile(`[+-]?[0-9]+(?:[.,][0-9]+)*(?:%|％)?`)
+
 // AnswerScores computes best-reference normalized EM and bag-of-token F1.
 // Chinese uses Unicode characters (an adapted E2E metric, not CMRC's official
 // mixed-segmentation/LCS scorer). English follows Hotpot's normalization.

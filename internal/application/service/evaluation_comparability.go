@@ -33,7 +33,16 @@ func evaluationBaselineMismatch(baseline, candidate *types.EvaluationRun) string
 	}
 	normalize := func(c types.EvaluationBenchmarkConfig) types.EvaluationBenchmarkConfig {
 		c.Name, c.Dataset.Path, c.KnowledgeBase.Fixtures = "", "", ""
-		c.Budget, c.Compare, c.Thresholds = nil, nil, nil
+		c.Budget = nil
+		if c.QualityProtocol == "public-quality-v2" {
+			if c.Compare != nil {
+				comparison := *c.Compare
+				comparison.BaselineRunID = ""
+				c.Compare = &comparison
+			}
+		} else {
+			c.Compare, c.Thresholds = nil, nil
+		}
 		c.EmbeddingCacheNamespace = ""
 		return c
 	}
@@ -51,9 +60,42 @@ func evaluationSnapshotsEqual(a, b []byte) bool {
 
 func evaluationMetricVersionsMatch(values []*types.EvaluationMetricValue) bool {
 	for _, value := range values {
-		if value != nil && value.MetricVersion != evaluationMetricVersion {
+		if value == nil {
+			return false
+		}
+		valid := value.MetricVersion == evaluationMetricVersion
+		switch value.MetricName {
+		case "answer_em", "answer_f1":
+			valid = false
+			for _, language := range []string{"zh", "en"} {
+				for _, version := range []string{"v1", "v2"} {
+					valid = valid || value.MetricVersion == "weknora.answer."+language+"."+version
+				}
+			}
+		case "rgb_answer_accuracy":
+			valid = value.MetricVersion == "rgb.and-or.v1" || value.MetricVersion == "rgb.and-or.v2"
+		}
+		if !valid {
 			return false
 		}
 	}
 	return len(values) > 0
+}
+
+func evaluationMetricSchemasEqual(left, right []*types.EvaluationMetricValue) bool {
+	schema := func(values []*types.EvaluationMetricValue) map[string]string {
+		result := map[string]string{}
+		for _, v := range values {
+			if v == nil {
+				return nil
+			}
+			if old, ok := result[v.MetricName]; ok && old != v.MetricVersion {
+				return nil
+			}
+			result[v.MetricName] = v.MetricVersion
+		}
+		return result
+	}
+	l, r := schema(left), schema(right)
+	return len(l) > 0 && len(r) > 0 && reflect.DeepEqual(l, r)
 }

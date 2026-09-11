@@ -41,6 +41,15 @@
 
         <t-alert v-if="item.error_message" theme="error" :message="item.error_message" class="eval-case-error" />
 
+        <section class="eval-case-section eval-panel">
+          <header><h3>{{ t('evalOps.case.retrievalEvidence') }}</h3></header>
+          <details v-for="evidence in retrievedEvidence" :key="evidence.id">
+            <summary>{{ evidence.id }} · {{ evidence.score }}</summary>
+            <pre style="white-space: pre-wrap; overflow-wrap: anywhere">{{ evidence.content }}</pre>
+          </details>
+          <t-empty v-if="retrievedEvidence.length === 0" :description="t('evalOps.common.notAvailable')" />
+        </section>
+
         <section class="eval-case-section">
           <header><div><h3>{{ t('evalOps.case.metricsTitle') }}</h3><p>{{ t('evalOps.case.metricsHint') }}</p></div></header>
           <EvaluationMetricGrid :metrics="displayMetrics" />
@@ -59,7 +68,7 @@
               <template #created_at="{ row }">{{ formatDateTime(row.created_at, locale) }}</template>
               <template #model="{ row }"><div class="eval-call-model"><strong>{{ row.model_name || row.model || row.model_id || '—' }}</strong><span>{{ row.provider || row.model_type || '—' }}</span></div></template>
               <template #purpose="{ row }">{{ purposeLabel(row.purpose) }}</template>
-              <template #tokens="{ row }"><span class="eval-call-tokens">{{ number(row.total_tokens ?? tokenTotal(row)) }}</span></template>
+              <template #tokens="{ row }"><span class="eval-call-tokens">{{ number(modelCallTokenTotal(row)) }}</span></template>
               <template #cache_status="{ row }"><t-tag size="small" variant="light" :theme="cacheTheme(row.cache_status)">{{ cacheLabel(row.cache_status) }}</t-tag></template>
               <template #estimated_cost="{ row }">{{ formatMetricValue(row.estimated_cost, row.currency || 'USD', locale) }}</template>
               <template #latency_ms="{ row }">{{ formatDuration(row.latency_ms, locale) }}</template>
@@ -85,6 +94,7 @@ import {
 } from '@/api/evaluation'
 import EvaluationMetricGrid from './components/EvaluationMetricGrid.vue'
 import EvaluationStageTimeline from './components/EvaluationStageTimeline.vue'
+import { modelCallTokenTotal } from '../settings/model/modelUsageState'
 import {
   canonicalCacheStatus,
   caseAnswer,
@@ -108,6 +118,15 @@ const loading = ref(false)
 const error = ref('')
 
 const displayMetrics = computed(() => metrics.value || item.value?.metrics)
+const retrievedEvidence = computed(() => {
+  const generation = [...stages.value].filter(s => s.stage_name === 'generation' && s.status === 'succeeded')
+    .sort((a,b) => Number(b.attempt || 0)-Number(a.attempt || 0))[0]
+  const snapshot = generation?.output_snapshot as Record<string, unknown> | undefined
+  const evidence = snapshot?.merge_result
+  return Array.isArray(evidence) ? evidence.map((r: Record<string, unknown>) => ({
+    id: String(r.id || ''), content: String(r.content || ''), score: r.score,
+  })) : []
+})
 const classification = computed(() => String(item.value?.classification || item.value?.status || 'unknown').toLowerCase())
 const classificationLabel = computed(() => {
   const key = `evalOps.case.classification.${classification.value}`
@@ -167,10 +186,8 @@ function callStatusTheme(value: unknown): 'success' | 'danger' | 'default' {
   if (status === 'failed' || status === 'error') return 'danger'
   return 'default'
 }
-function tokenTotal(row: ModelCallLedgerRow): number {
-  return Number(row.prompt_tokens || 0) + Number(row.completion_tokens || 0)
-}
 function number(value: unknown): string {
+  if (value === null || value === undefined) return '—'
   return new Intl.NumberFormat(locale.value, { notation: 'compact', maximumFractionDigits: 1 }).format(Number(value || 0))
 }
 

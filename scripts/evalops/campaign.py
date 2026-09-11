@@ -13,6 +13,18 @@ from pathlib import Path
 from datasets import canonical, digest
 
 
+def reserve(campaign, stage, identity, budget):
+    """Require the existing campaign ledger; never create a replacement at an entry point."""
+    if not campaign or not stage:
+        raise ValueError("remote execution requires --campaign and --stage")
+    campaign = Path(campaign).resolve(strict=True)
+    authorization = json.loads(campaign.read_text(encoding="utf-8"))
+    state = campaign.parent / authorization["state_file"]
+    if state.resolve().parent != campaign.parent or not state.is_file():
+        raise ValueError("existing adjacent campaign state is required; do not reset allocation history")
+    return allocate(state, authorization, stage, identity, budget["maxCostNanos"], budget["currency"])
+
+
 def allocate(database, authorization, stage, identity, ceiling, currency):
     if authorization.get("authorized") is not True:
         raise ValueError("campaign budget has no explicit authorization")

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="WeKnora EvalOps" tests="33" failures="1" skipped="0" time="70.072">
+  <testsuite name="evalops-degradation-scifact-en-quick-v1-public-quality-v2" tests="33" failures="1" skipped="0" time="70.072">
+    <testcase name="1089" classname="weknora.eval.case" time="0.386"></testcase>
+    <testcase name="133" classname="weknora.eval.case" time="0.374"></testcase>
+    <testcase name="1100" classname="weknora.eval.case" time="0.365"></testcase>
+    <testcase name="1200" classname="weknora.eval.case" time="0.355"></testcase>
+    <testcase name="1280" classname="weknora.eval.case" time="0.328"></testcase>
+    <testcase name="911" classname="weknora.eval.case" time="0.340"></testcase>
+    <testcase name="298" classname="weknora.eval.case" time="0.336"></testcase>
+    <testcase name="921" classname="weknora.eval.case" time="0.334"></testcase>
+    <testcase name="536" classname="weknora.eval.case" time="0.345"></testcase>
+    <testcase name="975" classname="weknora.eval.case" time="0.382"></testcase>
+    <testcase name="1221" classname="weknora.eval.case" time="0.356"></testcase>
+    <testcase name="1191" classname="weknora.eval.case" time="0.325"></testcase>
+    <testcase name="1272" classname="weknora.eval.case" time="0.333"></testcase>
+    <testcase name="1266" classname="weknora.eval.case" time="0.331"></testcase>
+    <testcase name="411" classname="weknora.eval.case" time="0.337"></testcase>
+    <testcase name="1320" classname="weknora.eval.case" time="0.327"></testcase>
+    <testcase name="1379" classname="weknora.eval.case" time="0.324"></testcase>
+    <testcase name="1319" classname="weknora.eval.case" time="60.148"></testcase>
+    <testcase name="50" classname="weknora.eval.case" time="0.379"></testcase>
+    <testcase name="1041" classname="weknora.eval.case" time="0.273"></testcase>
+    <testcase name="236" classname="weknora.eval.case" time="0.280"></testcase>
+    <testcase name="354" classname="weknora.eval.case" time="0.348"></testcase>
+    <testcase name="1196" classname="weknora.eval.case" time="0.317"></testcase>
+    <testcase name="75" classname="weknora.eval.case" time="0.276"></testcase>
+    <testcase name="380" classname="weknora.eval.case" time="0.279"></testcase>
+    <testcase name="587" classname="weknora.eval.case" time="0.269"></testcase>
+    <testcase name="887" classname="weknora.eval.case" time="0.266"></testcase>
+    <testcase name="279" classname="weknora.eval.case" time="0.275"></testcase>
+    <testcase name="839" classname="weknora.eval.case" time="0.267"></testcase>
+    <testcase name="1062" classname="weknora.eval.case" time="0.280"></testcase>
+    <testcase name="218" classname="weknora.eval.case" time="0.271"></testcase>
+    <testcase name="269" classname="weknora.eval.case" time="0.267"></testcase>
+    <testcase name="quality-gate" classname="weknora.eval.gate" time="">
+      <failure message="quality gate failed" type="quality_gate">mrr: absolute (32 candidate): absolute thresholds satisfied; regression (32 paired): 95% CI [0.742188, 0.953125] confirms relative regression above 0.0429036; sampling unit=original_question: 32 paired originals / 32 expanded scenarios; recall: absolute (32 candidate): absolute thresholds satisfied; regression (32 paired): 95% CI [0.81875, 1] confirms relative regression above 0.0459375; sampling unit=original_question: 32 paired originals / 32 expanded scenarios</failure>
+    </testcase>
+  </testsuite>
+</testsuites>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="WeKnora EvalOps" tests="33" failures="1" skipped="0" time="37.352">
+  <testsuite name="evalops-degradation-cmrc2018-zh-quick-v1-public-quality-v2" tests="33" failures="1" skipped="0" time="37.352">
+    <testcase name="DEV_525_QUERY_1" classname="weknora.eval.case" time="1.602"></testcase>
+    <testcase name="DEV_402_QUERY_1" classname="weknora.eval.case" time="1.041"></testcase>
+    <testcase name="DEV_237_QUERY_0" classname="weknora.eval.case" time="1.149"></testcase>
+    <testcase name="DEV_1010_QUERY_0" classname="weknora.eval.case" time="1.272"></testcase>
+    <testcase name="DEV_202_QUERY_1" classname="weknora.eval.case" time="1.515"></testcase>
+    <testcase name="DEV_59_QUERY_3" classname="weknora.eval.case" time="0.969"></testcase>
+    <testcase name="DEV_472_QUERY_0" classname="weknora.eval.case" time="1.018"></testcase>
+    <testcase name="DEV_628_QUERY_4" classname="weknora.eval.case" time="0.806"></testcase>
+    <testcase name="DEV_429_QUERY_0" classname="weknora.eval.case" time="1.076"></testcase>
+    <testcase name="DEV_1125_QUERY_3" classname="weknora.eval.case" time="1.210"></testcase>
+    <testcase name="DEV_1692_QUERY_2" classname="weknora.eval.case" time="0.945"></testcase>
+    <testcase name="DEV_566_QUERY_2" classname="weknora.eval.case" time="1.297"></testcase>
+    <testcase name="DEV_227_QUERY_1" classname="weknora.eval.case" time="1.223"></testcase>
+    <testcase name="DEV_167_QUERY_2" classname="weknora.eval.case" time="1.051"></testcase>
+    <testcase name="DEV_483_QUERY_0" classname="weknora.eval.case" time="0.907"></testcase>
+    <testcase name="DEV_488_QUERY_3" classname="weknora.eval.case" time="1.224"></testcase>
+    <testcase name="DEV_133_QUERY_1" classname="weknora.eval.case" time="1.339"></testcase>
+    <testcase name="DEV_1769_QUERY_0" classname="weknora.eval.case" time="0.956"></testcase>
+    <testcase name="DEV_81_QUERY_0" classname="weknora.eval.case" time="1.382"></testcase>
+    <testcase name="DEV_1044_QUERY_3" classname="weknora.eval.case" time="1.037"></testcase>
+    <testcase name="DEV_560_QUERY_0" classname="weknora.eval.case" time="0.818"></testcase>
+    <testcase name="DEV_119_QUERY_2" classname="weknora.eval.case" time="1.774"></testcase>
+    <testcase name="DEV_605_QUERY_3" classname="weknora.eval.case" time="1.373"></testcase>
+    <testcase name="DEV_1087_QUERY_0" classname="weknora.eval.case" time="1.111"></testcase>
+    <testcase name="DEV_1595_QUERY_2" classname="weknora.eval.case" time="1.484"></testcase>
+    <testcase name="DEV_1040_QUERY_1" classname="weknora.eval.case" time="1.013"></testcase>
+    <testcase name="DEV_1831_QUERY_1" classname="weknora.eval.case" time="1.103"></testcase>
+    <testcase name="DEV_293_QUERY_2" classname="weknora.eval.case" time="1.238"></testcase>
+    <testcase name="DEV_41_QUERY_2" classname="weknora.eval.case" time="1.058"></testcase>
+    <testcase name="DEV_1933_QUERY_2" classname="weknora.eval.case" time="1.011"></testcase>
+    <testcase name="DEV_1076_QUERY_2" classname="weknora.eval.case" time="1.060"></testcase>
+    <testcase name="DEV_1131_QUERY_0" classname="weknora.eval.case" time="1.292"></testcase>
+    <testcase name="quality-gate" classname="weknora.eval.gate" time="">
+      <failure message="quality gate failed" type="quality_gate">answer_f1: absolute (32 candidate): absolute thresholds satisfied; regression (32 paired): 95% CI [0.274654, 0.437495] confirms relative regression above 0.0257307; sampling unit=original_question: 32 paired originals / 32 expanded scenarios; mrr: absolute (32 candidate): absolute thresholds satisfied; regression (32 paired): 95% CI [1, 1] confirms relative regression above 0.05; sampling unit=original_question: 32 paired originals / 32 expanded scenarios; recall: absolute (32 candidate): absolute thresholds satisfied; regression (32 paired): 95% CI [1, 1] confirms relative regression above 0.05; sampling unit=original_question: 32 paired originals / 32 expanded scenarios</failure>
+    </testcase>
+  </testsuite>
+</testsuites>

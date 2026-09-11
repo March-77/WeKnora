@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+test('unreported failed request tokens remain unknown instead of zero', () => {
+  assert.equal(modelCallTokenTotal({id:'402', usage_source:'unknown', total_tokens:0, prompt_tokens:0, completion_tokens:0}), null)
+  assert.equal(modelCallTokenTotal({id:'missing'}), null)
+  assert.equal(modelCallTokenTotal({id:'reported-zero', usage_source:'provider', total_tokens:0}), 0)
+})
+
 import {
   cacheStatusCounts,
   groupTimeSeries,
@@ -10,7 +16,38 @@ import {
   customUsageTimeRange,
   summaryCacheHitRate,
   summaryErrorRate,
+  observedModelFilters,
 } from './modelUsageState.ts'
+
+test('model filters send the persisted ID even when provider names match', () => {
+  assert.deepEqual(observedModelFilters([
+    { id: 'call-1', model_id: 'model-primary', model_name: 'BAAI/bge-m3' },
+    { id: 'call-2', model_id: 'model-primary', model_name: 'BAAI/bge-m3' },
+    { id: 'call-3', model_id: 'model-variant', model_name: 'BAAI/bge-m3' },
+    { id: 'call-4', model_name: 'no usable filter ID' },
+  ]), [
+    { value: 'model-primary', label: 'BAAI/bge-m3' },
+    { value: 'model-variant', label: 'BAAI/bge-m3' },
+  ])
+})
+
+test('embedding reported tokens are distinct from chat total_tokens', () => {
+  assert.equal(modelCallTokenTotal({id:'real-shape',call_type:'embedding',total_tokens:0,embedding_tokens:9}),9)
+})
+
+test('same-time purposes produce one model bucket with weighted rates, not artificial trends', () => {
+  const rows = [
+    { timestamp:'2026-09-09T00:00:00Z', model:'flash', purpose:'qa', calls:100, errors:1, provider_cache_known:100, provider_cache_hits:90, estimated_cost:2, p95_latency_ms:1000 },
+    { timestamp:'2026-09-09T00:00:00Z', model:'flash', purpose:'wiki', calls:10, errors:0, provider_cache_known:10, provider_cache_hits:5, estimated_cost:0.02, p95_latency_ms:1200 },
+  ]
+  const value = (key: keyof typeof rows[number]) => groupTimeSeries(rows, key, 'model')[0].points
+  assert.deepEqual(value('calls'), [{timestamp:rows[0].timestamp,value:110}])
+  assert.equal(value('estimated_cost')[0].value,2.02)
+  assert.equal(groupTimeSeries(rows,'error_rate','model')[0].points[0].value,1/110)
+  assert.equal(groupTimeSeries(rows,'cache_hit_rate','model')[0].points[0].value,95/110)
+  assert.equal(value('p95_latency_ms')[0].value,1200)
+  assert.deepEqual(groupTimeSeries([rows[0],{...rows[1],estimated_cost:undefined}],'estimated_cost','model'),[])
+})
 
 test('creates deterministic UTC windows and appropriate aggregation buckets', () => {
   const now = new Date('2026-08-22T12:00:00.000Z')

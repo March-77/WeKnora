@@ -9,6 +9,28 @@ import (
 	"gorm.io/gorm/clause"
 )
 
+// ClaimEvaluationBudget binds a caller-recorded experiment ID once, before any
+// provider request. An ambiguous failure must be inspected, never resubmitted.
+func (r *evaluationRepository) ClaimEvaluationBudget(ctx context.Context, tenantID uint64, runID string) error {
+	if tenantID == 0 || runID == "" {
+		return errors.New("budget claim requires tenant and run")
+	}
+	return r.db.WithContext(ctx).Create(&types.EvaluationBudgetUsage{RunID: runID, TenantID: tenantID}).Error
+}
+
+// GetEvaluationBudgetUsage returns only the requested tenant's durable reservation.
+func (r *evaluationRepository) GetEvaluationBudgetUsage(ctx context.Context, tenantID uint64, runID string) (*types.EvaluationBudgetUsage, error) {
+	var row types.EvaluationBudgetUsage
+	err := r.db.WithContext(ctx).Where("tenant_id = ? AND run_id = ?", tenantID, runID).First(&row).Error
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	return &row, nil
+}
+
 // ReserveEvaluationBudget atomically consumes one conservative reservation.
 // The predicate prevents overspending across workers and process restarts.
 func (r *evaluationRepository) ReserveEvaluationBudget(ctx context.Context, tenantID uint64, runID string, budget types.EvaluationBudget) error {

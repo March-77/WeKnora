@@ -15,7 +15,7 @@
           <div v-if="item.baselineValue !== null && item.baselineValue !== undefined" class="eval-metric-card__comparison">
             <span>{{ t('evalOps.metrics.baseline') }} {{ formatMetricValue(item.baselineValue, inferredUnit(item), locale) }}</span>
             <span v-if="item.delta !== null && item.delta !== undefined" :class="deltaClass(item)">
-              {{ signed(item.delta) }}
+              {{ signed(item.delta, item) }}
             </span>
           </div>
           <div v-if="item.ciLow !== null && item.ciLow !== undefined && item.ciHigh !== null && item.ciHigh !== undefined"
@@ -37,6 +37,7 @@ import type { EvaluationMetrics } from '@/api/evaluation'
 import {
   formatMetricValue,
   groupedMetrics,
+  metricDisplayUnit,
   type MetricCategory,
   type MetricDisplayItem,
 } from '../evaluationViewModel'
@@ -70,16 +71,11 @@ function metricLabel(name: string): string {
 }
 
 function inferredUnit(item: MetricDisplayItem): string {
-  if (item.unit) return item.unit
-  if (item.name.includes('cost')) return 'USD'
-  if (item.name.includes('latency') || item.name.endsWith('_ms') || item.name === 'p50' || item.name === 'p95') return 'ms'
-  if (item.name.includes('token')) return 'tokens'
-  if (item.name.includes('call') || item.name.includes('count')) return 'count'
-  return ''
+  return metricDisplayUnit(item)
 }
 
-function signed(value: number): string {
-  return `${value > 0 ? '+' : ''}${formatMetricValue(value, '', locale.value)}`
+function signed(value: number, item: MetricDisplayItem): string {
+  return `${value > 0 ? '+' : ''}${formatMetricValue(value, inferredUnit(item), locale.value)}`
 }
 
 function deltaClass(item: MetricDisplayItem): string {

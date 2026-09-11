@@ -1,0 +1,1266 @@
+{
+  "at": "2026-09-10T16:24:21.736617+00:00",
+  "status": "terminal_snapshot",
+  "deployments": [
+    {
+      "deployment": "primary",
+      "runs": 80,
+      "cases": 8517,
+      "ledger_rows": 15219
+    },
+    {
+      "deployment": "clean002",
+      "runs": 1,
+      "cases": 32,
+      "ledger_rows": 65
+    }
+  ],
+  "phases": {
+    "pilot_and_repair": {
+      "runs": [
+        {
+          "id": "2faae589-6373-4354-8dde-a29672a1879f",
+          "name": "rgb-counterfactual-zh-pilot-v1",
+          "status": "succeeded",
+          "total": 2,
+          "completed": 2,
+          "failed": 0,
+          "phase": "pilot_and_repair"
+        },
+        {
+          "id": "471ad13a-c925-494c-908b-43639dc772b4",
+          "name": "cmrc2018-zh-pilot-v1-query-repair",
+          "status": "succeeded",
+          "total": 2,
+          "completed": 2,
+          "failed": 0,
+          "phase": "pilot_and_repair"
+        },
+        {
+          "id": "4bb7ddc3-f292-48a5-89da-838fbc64917e",
+          "name": "cmrc2018-zh-pilot-v1",
+          "status": "succeeded",
+          "total": 2,
+          "completed": 2,
+          "failed": 0,
+          "phase": "pilot_and_repair"
+        },
+        {
+          "id": "a9a8eefa-e354-495f-85e9-8634a1f4cc35",
+          "name": "duretrieval-zh-pilot-v1",
+          "status": "succeeded",
+          "total": 2,
+          "completed": 2,
+          "failed": 0,
+          "phase": "pilot_and_repair"
+        },
+        {
+          "id": "ef13d425-b76d-422e-a172-ea49b33d4d0a",
+          "name": "duretrieval-zh-pilot-v1-query-repair",
+          "status": "succeeded",
+          "total": 2,
+          "completed": 2,
+          "failed": 0,
+          "phase": "pilot_and_repair"
+        },
+        {
+          "id": "bc19eb07-54e1-45a9-ac96-b6527c051eb1",
+          "name": "hotpotqa-en-pilot-v1",
+          "status": "succeeded",
+          "total": 2,
+          "completed": 2,
+          "failed": 0,
+          "phase": "pilot_and_repair"
+        },
+        {
+          "id": "f1bda1da-8de8-4d75-8c52-ae582c7a91f3",
+          "name": "rgb-counterfactual-en-pilot-v1",
+          "status": "succeeded",
+          "total": 2,
+          "completed": 2,
+          "failed": 0,
+          "phase": "pilot_and_repair"
+        },
+        {
+          "id": "7cdd0d33-0ac7-4f59-9484-eb702c449196",
+          "name": "rgb-integration-en-pilot-v1",
+          "status": "succeeded",
+          "total": 2,
+          "completed": 2,
+          "failed": 0,
+          "phase": "pilot_and_repair"
+        },
+        {
+          "id": "706b138b-551b-4ad8-a500-9379a06bf07b",
+          "name": "rgb-integration-zh-pilot-v1",
+          "status": "succeeded",
+          "total": 2,
+          "completed": 2,
+          "failed": 0,
+          "phase": "pilot_and_repair"
+        },
+        {
+          "id": "a2ca1328-081f-49e1-8e0f-4f981f66f4a3",
+          "name": "rgb-noise-en-pilot-v1",
+          "status": "succeeded",
+          "total": 12,
+          "completed": 12,
+          "failed": 0,
+          "phase": "pilot_and_repair"
+        },
+        {
+          "id": "dcf08e4d-f128-4349-b6b4-80e10c98aa60",
+          "name": "rgb-noise-zh-pilot-v1",
+          "status": "succeeded",
+          "total": 12,
+          "completed": 12,
+          "failed": 0,
+          "phase": "pilot_and_repair"
+        },
+        {
+          "id": "741adbe6-0b30-439b-bd71-e4d53a90db0e",
+          "name": "scifact-en-pilot-v1",
+          "status": "succeeded",
+          "total": 2,
+          "completed": 2,
+          "failed": 0,
+          "phase": "pilot_and_repair"
+        }
+      ],
+      "created_case_entries": 44,
+      "started_case_entries": 44,
+      "case_attempt_sum": 44,
+      "case_status_counts": {
+        "succeeded": 44
+      },
+      "logical_calls": 120,
+      "outcomes": {
+        "success": 120
+      },
+      "cost_status_counts": {
+        "priced_reported": 81,
+        "priced_estimated": 39
+      },
+      "usage_source_counts": {
+        "reported": 81,
+        "estimated": 39
+      },
+      "provider_cache_status_counts": {
+        "unsupported": 82,
+        "miss": 2,
+        "hit": 36
+      },
+      "requests_by_type": {
+        "embedding": 74,
+        "chat": 38
+      },
+      "provider_requests": 112,
+      "prompt_tokens": 53175,
+      "completion_tokens": 1182,
+      "embedding_tokens": 51989,
+      "cache_read_tokens": 11392,
+      "cache_miss_tokens": 41783,
+      "estimated_cost_nanos": 137126200
+    },
+    "quick_and_failed_import": {
+      "runs": [
+        {
+          "id": "17ca9cfd-f660-41ee-80ae-63320ad2e588",
+          "name": "cmrc2018-zh-quick-v1-public-quality-v2",
+          "status": "succeeded",
+          "total": 32,
+          "completed": 32,
+          "failed": 0,
+          "phase": "quick_and_failed_import"
+        },
+        {
+          "id": "b6a9dc6f-1cf4-4bc7-ba12-dee9142623a4",
+          "name": "rgb-counterfactual-zh-quick-v1-public-quality-v2",
+          "status": "succeeded",
+          "total": 32,
+          "completed": 32,
+          "failed": 0,
+          "phase": "quick_and_failed_import"
+        },
+        {
+          "id": "5822f111-3556-4f16-967b-ab8475407922",
+          "name": "duretrieval-zh-quick-v1-public-quality-v2",
+          "status": "failed",
+          "total": 32,
+          "completed": 0,
+          "failed": 0,
+          "phase": "quick_and_failed_import"
+        },
+        {
+          "id": "779aff4e-e673-4f87-9d93-b1cbb27b9fef",
+          "name": "hotpotqa-en-quick-v1-public-quality-v2",
+          "status": "succeeded",
+          "total": 32,
+          "completed": 32,
+          "failed": 0,
+          "phase": "quick_and_failed_import"
+        },
+        {
+          "id": "7b962031-03d9-4ffd-88f5-890bcc6520ee",
+          "name": "rgb-counterfactual-en-quick-v1-public-quality-v2",
+          "status": "succeeded",
+          "total": 32,
+          "completed": 32,
+          "failed": 0,
+          "phase": "quick_and_failed_import"
+        },
+        {
+          "id": "6cf8f5f4-b978-435d-8be0-3360aa8b5c35",
+          "name": "rgb-integration-en-quick-v1-public-quality-v2",
+          "status": "succeeded",
+          "total": 32,
+          "completed": 32,
+          "failed": 0,
+          "phase": "quick_and_failed_import"
+        },
+        {
+          "id": "fd4de742-fba9-42d2-a99a-5caf9180a6d6",
+          "name": "rgb-noise-zh-quick-v1-public-quality-v2",
+          "status": "succeeded",
+          "total": 192,
+          "completed": 192,
+          "failed": 0,
+          "phase": "quick_and_failed_import"
+        },
+        {
+          "id": "436a99ad-94ac-48cf-9e76-701722f7c1a5",
+          "name": "rgb-noise-en-quick-v1-public-quality-v2",
+          "status": "succeeded",
+          "total": 192,
+          "completed": 192,
+          "failed": 0,
+          "phase": "quick_and_failed_import"
+        },
+        {
+          "id": "6a8beb78-d094-452b-b47e-5961d6d89b01",
+          "name": "rgb-integration-zh-quick-v1-public-quality-v2",
+          "status": "succeeded",
+          "total": 32,
+          "completed": 32,
+          "failed": 0,
+          "phase": "quick_and_failed_import"
+        },
+        {
+          "id": "0e538435-88e9-4e37-8055-ca3fe3da4da7",
+          "name": "scifact-en-quick-v1-public-quality-v2",
+          "status": "succeeded",
+          "total": 32,
+          "completed": 32,
+          "failed": 0,
+          "phase": "quick_and_failed_import"
+        },
+        {
+          "id": "31c91614-ca0c-47db-b64c-27d93d791e7f",
+          "name": "duretrieval-zh-quick-v1-public-quality-v2",
+          "status": "succeeded",
+          "total": 32,
+          "completed": 32,
+          "failed": 0,
+          "phase": "quick_and_failed_import"
+        }
+      ],
+      "created_case_entries": 672,
+      "started_case_entries": 640,
+      "case_attempt_sum": 640,
+      "case_status_counts": {
+        "pending": 32,
+        "succeeded": 640
+      },
+      "logical_calls": 1732,
+      "outcomes": {
+        "success": 1732
+      },
+      "cost_status_counts": {
+        "priced_reported": 1398,
+        "priced_estimated": 334
+      },
+      "usage_source_counts": {
+        "reported": 1398,
+        "estimated": 334
+      },
+      "provider_cache_status_counts": {
+        "hit": 574,
+        "unsupported": 1156,
+        "miss": 2
+      },
+      "requests_by_type": {
+        "chat": 576,
+        "embedding": 1254
+      },
+      "provider_requests": 1830,
+      "prompt_tokens": 787223,
+      "completion_tokens": 20576,
+      "embedding_tokens": 602604,
+      "cache_read_tokens": 186240,
+      "cache_miss_tokens": 600983,
+      "estimated_cost_nanos": 2006757000
+    },
+    "stage2": {
+      "runs": [
+        {
+          "id": "9a325282-79d2-4708-96a5-a3744ec661e8",
+          "name": "rgb-counterfactual-en-stage2-v1",
+          "status": "succeeded",
+          "total": 8,
+          "completed": 8,
+          "failed": 0,
+          "phase": "stage2"
+        },
+        {
+          "id": "aa17bc20-00df-4b07-9a8a-29efc996b03b",
+          "name": "rgb-noise-zh-stage2-v1",
+          "status": "succeeded",
+          "total": 48,
+          "completed": 48,
+          "failed": 0,
+          "phase": "stage2"
+        },
+        {
+          "id": "1a969d3a-f34c-4670-9c5c-fd333295900c",
+          "name": "scifact-en-stage2-v1",
+          "status": "succeeded",
+          "total": 8,
+          "completed": 8,
+          "failed": 0,
+          "phase": "stage2"
+        },
+        {
+          "id": "2772f84b-3a5b-4c08-879e-fa3d585ceeb2",
+          "name": "rgb-counterfactual-zh-stage2-v1",
+          "status": "succeeded",
+          "total": 8,
+          "completed": 8,
+          "failed": 0,
+          "phase": "stage2"
+        },
+        {
+          "id": "8ec59762-8ab0-43b8-9147-e0e25c9abd4f",
+          "name": "cmrc2018-zh-stage2-v1",
+          "status": "succeeded",
+          "total": 8,
+          "completed": 8,
+          "failed": 0,
+          "phase": "stage2"
+        },
+        {
+          "id": "df503eaa-2b64-4b98-b959-984c8bcf50d4",
+          "name": "duretrieval-zh-stage2-v1",
+          "status": "succeeded",
+          "total": 8,
+          "completed": 8,
+          "failed": 0,
+          "phase": "stage2"
+        },
+        {
+          "id": "55ebbff4-5c8d-4ec3-84fc-4cf7cbfc2708",
+          "name": "rgb-integration-en-stage2-v1",
+          "status": "succeeded",
+          "total": 8,
+          "completed": 8,
+          "failed": 0,
+          "phase": "stage2"
+        },
+        {
+          "id": "85210e5b-6927-424b-9903-d01698a63214",
+          "name": "rgb-integration-zh-stage2-v1",
+          "status": "succeeded",
+          "total": 8,
+          "completed": 8,
+          "failed": 0,
+          "phase": "stage2"
+        },
+        {
+          "id": "c0c3347a-e9fd-4409-a5a5-156dd5a73c9d",
+          "name": "hotpotqa-en-stage2-v1",
+          "status": "succeeded",
+          "total": 8,
+          "completed": 8,
+          "failed": 0,
+          "phase": "stage2"
+        },
+        {
+          "id": "586a52d8-b6ab-4cb8-8bf8-eb3e83f9075f",
+          "name": "rgb-noise-en-stage2-v1",
+          "status": "succeeded",
+          "total": 48,
+          "completed": 48,
+          "failed": 0,
+          "phase": "stage2"
+        }
+      ],
+      "created_case_entries": 160,
+      "started_case_entries": 160,
+      "case_attempt_sum": 160,
+      "case_status_counts": {
+        "succeeded": 160
+      },
+      "logical_calls": 436,
+      "outcomes": {
+        "success": 436
+      },
+      "cost_status_counts": {
+        "priced_reported": 352,
+        "priced_estimated": 84
+      },
+      "usage_source_counts": {
+        "reported": 352,
+        "estimated": 84
+      },
+      "provider_cache_status_counts": {
+        "unsupported": 292,
+        "hit": 144
+      },
+      "requests_by_type": {
+        "embedding": 499,
+        "chat": 144
+      },
+      "provider_requests": 643,
+      "prompt_tokens": 197607,
+      "completion_tokens": 4749,
+      "embedding_tokens": 353603,
+      "cache_read_tokens": 56960,
+      "cache_miss_tokens": 140647,
+      "estimated_cost_nanos": 470378000
+    },
+    "embedding_cache": {
+      "runs": [
+        {
+          "id": "73c9d1b8-ceac-45d5-bed9-9723dcf4fe0f",
+          "name": "embedding-cache-scifact-quick-public-quality-v2",
+          "status": "succeeded",
+          "total": 32,
+          "completed": 32,
+          "failed": 0,
+          "phase": "embedding_cache"
+        },
+        {
+          "id": "677cd90a-f4aa-4ef9-ad84-f7a556c5216b",
+          "name": "embedding-cache-scifact-quick-public-quality-v2",
+          "status": "succeeded",
+          "total": 32,
+          "completed": 32,
+          "failed": 0,
+          "phase": "embedding_cache"
+        },
+        {
+          "id": "120e255e-4919-417c-9603-7e57e5dc9a1c",
+          "name": "cache-tenant-isolated-cold-scifact-public-quality-v2",
+          "status": "succeeded",
+          "total": 32,
+          "completed": 32,
+          "failed": 0,
+          "phase": "embedding_cache"
+        },
+        {
+          "id": "77c63da9-d575-499e-b2f4-5f69851aa125",
+          "name": "embedding-cache-scifact-quick-public-quality-v2",
+          "status": "succeeded",
+          "total": 32,
+          "completed": 32,
+          "failed": 0,
+          "phase": "embedding_cache"
+        },
+        {
+          "id": "dfd070ae-f03a-4e3d-83eb-30847d330ce4",
+          "name": "cache-content-changed-scifact-public-quality-v2",
+          "status": "succeeded",
+          "total": 32,
+          "completed": 32,
+          "failed": 0,
+          "phase": "embedding_cache"
+        },
+        {
+          "id": "d1cf3bff-4107-4fed-a6c1-4a9364597f72",
+          "name": "cache-tenant-isolated-warm-scifact-public-quality-v2",
+          "status": "succeeded",
+          "total": 32,
+          "completed": 32,
+          "failed": 0,
+          "phase": "embedding_cache"
+        },
+        {
+          "id": "f4df0ce8-2960-4399-bef5-4ff6d89842b1",
+          "name": "cache-model-config-cold-scifact-public-quality-v2",
+          "status": "succeeded",
+          "total": 32,
+          "completed": 32,
+          "failed": 0,
+          "phase": "embedding_cache"
+        },
+        {
+          "id": "b772bb9f-0413-44fa-a480-d0fccfc05b42",
+          "name": "cache-model-config-warm-scifact-public-quality-v2",
+          "status": "succeeded",
+          "total": 32,
+          "completed": 32,
+          "failed": 0,
+          "phase": "embedding_cache"
+        },
+        {
+          "id": "50429112-6e87-478f-874a-fa3e034e5f4b",
+          "name": "cache-original-tenant-still-warm-scifact-public-quality-v2",
+          "status": "succeeded",
+          "total": 32,
+          "completed": 32,
+          "failed": 0,
+          "phase": "embedding_cache"
+        }
+      ],
+      "created_case_entries": 288,
+      "started_case_entries": 288,
+      "case_attempt_sum": 288,
+      "case_status_counts": {
+        "succeeded": 288
+      },
+      "logical_calls": 297,
+      "outcomes": {
+        "success": 297
+      },
+      "cost_status_counts": {
+        "priced_reported": 133,
+        "priced_estimated": 164
+      },
+      "usage_source_counts": {
+        "reported": 133,
+        "estimated": 164
+      },
+      "provider_cache_status_counts": {
+        "unsupported": 297
+      },
+      "requests_by_type": {
+        "embedding": 689
+      },
+      "provider_requests": 689,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "embedding_tokens": 441390,
+      "cache_read_tokens": 0,
+      "cache_miss_tokens": 0,
+      "estimated_cost_nanos": 0
+    },
+    "rerank_all_attempts": {
+      "runs": [
+        {
+          "id": "4f31bba1-b217-4c42-aa4a-1267427b2e6b",
+          "name": "rerank-rgb-noise-zh-quick-v1-public-quality-v2",
+          "status": "succeeded",
+          "total": 192,
+          "completed": 192,
+          "failed": 0,
+          "phase": "rerank_all_attempts"
+        },
+        {
+          "id": "3e5441ac-afe3-4458-b6cc-25931c1dd965",
+          "name": "transport-supplement-rerank-hotpotqa-en-quick-v1-public-quality-v2",
+          "status": "succeeded",
+          "total": 1,
+          "completed": 1,
+          "failed": 0,
+          "phase": "rerank_all_attempts"
+        },
+        {
+          "id": "c62d7536-73bd-44e6-ac4a-b6aa6cab7134",
+          "name": "rerank-hotpotqa-en-quick-v1-public-quality-v2",
+          "status": "failed",
+          "total": 32,
+          "completed": 18,
+          "failed": 0,
+          "phase": "rerank_all_attempts"
+        },
+        {
+          "id": "d714d1f8-45df-42f8-9c3a-dc749cc1ed10",
+          "name": "repair-rerank-duretrieval-zh-quick-v1-public-quality-v2",
+          "status": "succeeded",
+          "total": 32,
+          "completed": 32,
+          "failed": 0,
+          "phase": "rerank_all_attempts"
+        },
+        {
+          "id": "a44c3b80-e4ff-4585-8b14-d262e70e32b5",
+          "name": "repair-rerank-cmrc2018-zh-quick-v1-public-quality-v2",
+          "status": "succeeded",
+          "total": 32,
+          "completed": 32,
+          "failed": 0,
+          "phase": "rerank_all_attempts"
+        },
+        {
+          "id": "25d74e3f-8051-448f-84ba-1c5f33abcfc4",
+          "name": "rerank-rgb-integration-zh-quick-v1-public-quality-v2",
+          "status": "succeeded",
+          "total": 32,
+          "completed": 32,
+          "failed": 0,
+          "phase": "rerank_all_attempts"
+        },
+        {
+          "id": "e9461497-8d74-4081-b501-3924abbe4d00",
+          "name": "rerank-cmrc2018-zh-quick-v1-public-quality-v2",
+          "status": "succeeded",
+          "total": 32,
+          "completed": 0,
+          "failed": 32,
+          "phase": "rerank_all_attempts"
+        },
+        {
+          "id": "b4581baa-05cd-4c57-be20-83ba4c399135",
+          "name": "rerank-rgb-counterfactual-en-quick-v1-public-quality-v2",
+          "status": "succeeded",
+          "total": 32,
+          "completed": 32,
+          "failed": 0,
+          "phase": "rerank_all_attempts"
+        },
+        {
+          "id": "47ab6633-3f18-47b7-96b1-e931dab731ac",
+          "name": "rerank-rgb-integration-en-quick-v1-public-quality-v2",
+          "status": "succeeded",
+          "total": 32,
+          "completed": 32,
+          "failed": 0,
+          "phase": "rerank_all_attempts"
+        },
+        {
+          "id": "3d05f23c-7c05-49d5-9d71-5f8bf169b708",
+          "name": "repair-rerank-hotpotqa-en-quick-v1-public-quality-v2",
+          "status": "succeeded",
+          "total": 32,
+          "completed": 31,
+          "failed": 1,
+          "phase": "rerank_all_attempts"
+        },
+        {
+          "id": "b6178cb7-f2c8-4b4f-b7d6-620b5950e47e",
+          "name": "rerank-rgb-counterfactual-zh-quick-v1-public-quality-v2",
+          "status": "succeeded",
+          "total": 32,
+          "completed": 32,
+          "failed": 0,
+          "phase": "rerank_all_attempts"
+        },
+        {
+          "id": "4a9f384c-9148-42e1-87b0-bc7de0ae53b8",
+          "name": "rerank-duretrieval-zh-quick-v1-public-quality-v2",
+          "status": "failed",
+          "total": 32,
+          "completed": 1,
+          "failed": 0,
+          "phase": "rerank_all_attempts"
+        },
+        {
+          "id": "1a101d25-4a8c-4379-9c44-3957bd604ce3",
+          "name": "rerank-scifact-en-quick-v1-public-quality-v2",
+          "status": "succeeded",
+          "total": 32,
+          "completed": 32,
+          "failed": 0,
+          "phase": "rerank_all_attempts"
+        },
+        {
+          "id": "427a8b47-292e-47dd-9995-4b058e3bf3a7",
+          "name": "rerank-rgb-noise-en-quick-v1-public-quality-v2",
+          "status": "succeeded",
+          "total": 192,
+          "completed": 192,
+          "failed": 0,
+          "phase": "rerank_all_attempts"
+        }
+      ],
+      "created_case_entries": 737,
+      "started_case_entries": 694,
+      "case_attempt_sum": 694,
+      "case_status_counts": {
+        "succeeded": 659,
+        "failed": 33,
+        "pending": 43,
+        "running": 2
+      },
+      "logical_calls": 2469,
+      "outcomes": {
+        "success": 2468,
+        "error": 1
+      },
+      "cost_status_counts": {
+        "priced_reported": 1472,
+        "priced_estimated": 336,
+        "partial": 661
+      },
+      "usage_source_counts": {
+        "reported": 1472,
+        "estimated": 336,
+        "unknown": 661
+      },
+      "provider_cache_status_counts": {
+        "hit": 594,
+        "unsupported": 1874,
+        "unreported": 1
+      },
+      "requests_by_type": {
+        "chat": 595,
+        "embedding": 1537,
+        "rerank": 660
+      },
+      "provider_requests": 2792,
+      "prompt_tokens": 824295,
+      "completion_tokens": 21652,
+      "embedding_tokens": 900660,
+      "cache_read_tokens": 458240,
+      "cache_miss_tokens": 366055,
+      "estimated_cost_nanos": 1338857000
+    },
+    "paired": {
+      "runs": [
+        {
+          "id": "9a273193-6310-466d-b926-9b2c7a3656d6",
+          "name": "paired-hotpotqa-en-quick-v1-public-quality-v2",
+          "status": "succeeded",
+          "total": 32,
+          "completed": 32,
+          "failed": 0,
+          "phase": "paired"
+        },
+        {
+          "id": "74bdc02c-a1c2-411d-92d4-75af20102b8e",
+          "name": "paired-rgb-integration-zh-quick-v1-public-quality-v2",
+          "status": "succeeded",
+          "total": 32,
+          "completed": 32,
+          "failed": 0,
+          "phase": "paired"
+        },
+        {
+          "id": "f74aa980-d3ad-44cf-8b9d-975091733536",
+          "name": "paired-cmrc2018-zh-quick-v1-public-quality-v2",
+          "status": "succeeded",
+          "total": 32,
+          "completed": 32,
+          "failed": 0,
+          "phase": "paired"
+        },
+        {
+          "id": "0da3ef3e-b785-4a0e-a87f-26250f191fc2",
+          "name": "paired-rgb-counterfactual-en-quick-v1-public-quality-v2",
+          "status": "succeeded",
+          "total": 32,
+          "completed": 32,
+          "failed": 0,
+          "phase": "paired"
+        },
+        {
+          "id": "8165e821-0d69-45db-a00d-df6db38fefc5",
+          "name": "paired-scifact-en-quick-v1-public-quality-v2",
+          "status": "succeeded",
+          "total": 32,
+          "completed": 32,
+          "failed": 0,
+          "phase": "paired"
+        },
+        {
+          "id": "24396056-2fba-4027-a4ee-4131ada057bc",
+          "name": "paired-rgb-noise-en-quick-v1-public-quality-v2",
+          "status": "succeeded",
+          "total": 192,
+          "completed": 192,
+          "failed": 0,
+          "phase": "paired"
+        },
+        {
+          "id": "ba6b6da0-55d6-4a42-8a8c-54e8c9b3ff70",
+          "name": "paired-rgb-counterfactual-zh-quick-v1-public-quality-v2",
+          "status": "succeeded",
+          "total": 32,
+          "completed": 32,
+          "failed": 0,
+          "phase": "paired"
+        },
+        {
+          "id": "094ee604-b0ef-411d-a5eb-9ef99c0f6118",
+          "name": "paired-duretrieval-zh-quick-v1-public-quality-v2",
+          "status": "succeeded",
+          "total": 32,
+          "completed": 32,
+          "failed": 0,
+          "phase": "paired"
+        },
+        {
+          "id": "f335b44b-2f5d-4d22-841c-5f997a2fecb3",
+          "name": "paired-rgb-integration-en-quick-v1-public-quality-v2",
+          "status": "succeeded",
+          "total": 32,
+          "completed": 32,
+          "failed": 0,
+          "phase": "paired"
+        },
+        {
+          "id": "8604259c-e4d3-49fe-a08b-5cce5dc3f88c",
+          "name": "paired-rgb-noise-zh-quick-v1-public-quality-v2",
+          "status": "succeeded",
+          "total": 192,
+          "completed": 192,
+          "failed": 0,
+          "phase": "paired"
+        }
+      ],
+      "created_case_entries": 640,
+      "started_case_entries": 640,
+      "case_attempt_sum": 640,
+      "case_status_counts": {
+        "succeeded": 640
+      },
+      "logical_calls": 1732,
+      "outcomes": {
+        "success": 1732
+      },
+      "cost_status_counts": {
+        "priced_reported": 1365,
+        "priced_estimated": 367
+      },
+      "usage_source_counts": {
+        "reported": 1365,
+        "estimated": 367
+      },
+      "provider_cache_status_counts": {
+        "hit": 576,
+        "unsupported": 1156
+      },
+      "requests_by_type": {
+        "chat": 576,
+        "embedding": 1156
+      },
+      "provider_requests": 1732,
+      "prompt_tokens": 788647,
+      "completion_tokens": 20687,
+      "embedding_tokens": 491916,
+      "cache_read_tokens": 376576,
+      "cache_miss_tokens": 412071,
+      "estimated_cost_nanos": 1460053600
+    },
+    "degradation": {
+      "runs": [
+        {
+          "id": "8932bbb8-c30b-49b2-a03d-21cadf1cb33d",
+          "name": "evalops-degradation-hotpotqa-en-quick-v1-public-quality-v2",
+          "status": "succeeded",
+          "total": 32,
+          "completed": 32,
+          "failed": 0,
+          "phase": "degradation"
+        },
+        {
+          "id": "c93902ba-c1d7-4ad6-85d5-7e03eae955d0",
+          "name": "evalops-degradation-cmrc2018-zh-quick-v1-public-quality-v2",
+          "status": "succeeded",
+          "total": 32,
+          "completed": 32,
+          "failed": 0,
+          "phase": "degradation"
+        },
+        {
+          "id": "acb81e8b-347d-403f-b5c1-c26205010422",
+          "name": "evalops-degradation-rgb-integration-en-quick-v1-public-quality-v2",
+          "status": "succeeded",
+          "total": 32,
+          "completed": 32,
+          "failed": 0,
+          "phase": "degradation"
+        },
+        {
+          "id": "43a9fc80-f18e-4c45-9eda-4f9eaf30fda5",
+          "name": "evalops-degradation-rgb-noise-en-quick-v1-public-quality-v2",
+          "status": "succeeded",
+          "total": 192,
+          "completed": 192,
+          "failed": 0,
+          "phase": "degradation"
+        },
+        {
+          "id": "df914153-663b-4c33-89fc-ba29edeb58ff",
+          "name": "evalops-degradation-duretrieval-zh-quick-v1-public-quality-v2",
+          "status": "succeeded",
+          "total": 32,
+          "completed": 32,
+          "failed": 0,
+          "phase": "degradation"
+        },
+        {
+          "id": "902ae90f-727a-45a9-ae91-f053c851b13c",
+          "name": "evalops-degradation-rgb-counterfactual-zh-quick-v1-public-quality-v2",
+          "status": "succeeded",
+          "total": 32,
+          "completed": 32,
+          "failed": 0,
+          "phase": "degradation"
+        },
+        {
+          "id": "76d44ad7-a961-47b4-9fb7-1eb9bcf6b7b5",
+          "name": "evalops-degradation-rgb-counterfactual-en-quick-v1-public-quality-v2",
+          "status": "succeeded",
+          "total": 32,
+          "completed": 32,
+          "failed": 0,
+          "phase": "degradation"
+        },
+        {
+          "id": "990fc94d-cf26-4c99-87a8-70a9d15b4587",
+          "name": "evalops-degradation-rgb-integration-zh-quick-v1-public-quality-v2",
+          "status": "succeeded",
+          "total": 32,
+          "completed": 32,
+          "failed": 0,
+          "phase": "degradation"
+        },
+        {
+          "id": "159d4528-1d03-49f9-a4b3-1ad2d5e29e9e",
+          "name": "evalops-degradation-rgb-noise-zh-quick-v1-public-quality-v2",
+          "status": "succeeded",
+          "total": 192,
+          "completed": 192,
+          "failed": 0,
+          "phase": "degradation"
+        },
+        {
+          "id": "bf8ca59b-d750-4340-93ac-419d6c7db403",
+          "name": "evalops-degradation-scifact-en-quick-v1-public-quality-v2",
+          "status": "succeeded",
+          "total": 32,
+          "completed": 32,
+          "failed": 0,
+          "phase": "degradation"
+        }
+      ],
+      "created_case_entries": 640,
+      "started_case_entries": 640,
+      "case_attempt_sum": 640,
+      "case_status_counts": {
+        "succeeded": 640
+      },
+      "logical_calls": 1732,
+      "outcomes": {
+        "success": 1730,
+        "error": 2
+      },
+      "cost_status_counts": {
+        "priced_reported": 1397,
+        "partial": 2,
+        "priced_estimated": 333
+      },
+      "usage_source_counts": {
+        "reported": 1397,
+        "unknown": 2,
+        "estimated": 333
+      },
+      "provider_cache_status_counts": {
+        "unsupported": 1156,
+        "hit": 576
+      },
+      "requests_by_type": {
+        "embedding": 1255,
+        "chat": 576
+      },
+      "provider_requests": 1831,
+      "prompt_tokens": 204130,
+      "completion_tokens": 12465,
+      "embedding_tokens": 602586,
+      "cache_read_tokens": 147456,
+      "cache_miss_tokens": 56674,
+      "estimated_cost_nanos": 296952600
+    },
+    "recovery": {
+      "runs": [
+        {
+          "id": "02716ade-74bf-40be-acf3-29a9212d821c",
+          "name": "recovery-cmrc2018-zh-quick-v1-public-quality-v2",
+          "status": "succeeded",
+          "total": 32,
+          "completed": 32,
+          "failed": 0,
+          "phase": "recovery"
+        }
+      ],
+      "created_case_entries": 32,
+      "started_case_entries": 32,
+      "case_attempt_sum": 33,
+      "case_status_counts": {
+        "succeeded": 32
+      },
+      "logical_calls": 67,
+      "outcomes": {
+        "success": 67
+      },
+      "cost_status_counts": {
+        "priced_estimated": 4,
+        "priced_reported": 63
+      },
+      "usage_source_counts": {
+        "estimated": 4,
+        "reported": 63
+      },
+      "provider_cache_status_counts": {
+        "unsupported": 35,
+        "hit": 32
+      },
+      "requests_by_type": {
+        "embedding": 80,
+        "chat": 32
+      },
+      "provider_requests": 112,
+      "prompt_tokens": 133790,
+      "completion_tokens": 852,
+      "embedding_tokens": 109136,
+      "cache_read_tokens": 66176,
+      "cache_miss_tokens": 67614,
+      "estimated_cost_nanos": 217127600
+    },
+    "full": {
+      "runs": [
+        {
+          "id": "33f7704c-6b8b-4ca0-b0cc-c84f56727877",
+          "name": "full-duretrieval-zh-full-v1-public-quality-v2",
+          "status": "failed",
+          "total": 2000,
+          "completed": 0,
+          "failed": 0,
+          "phase": "full"
+        },
+        {
+          "id": "d0fd0f8a-24f4-4342-9683-98d0cbbd7108",
+          "name": "full-balance-supplement-full-cmrc2018-zh-full-v1-public-quality-v2",
+          "status": "succeeded",
+          "total": 85,
+          "completed": 85,
+          "failed": 0,
+          "phase": "full"
+        },
+        {
+          "id": "4e854a14-782c-4bf8-9957-e52fe7ce505a",
+          "name": "full-cmrc2018-zh-full-v1-public-quality-v2",
+          "status": "succeeded",
+          "total": 3219,
+          "completed": 3134,
+          "failed": 85,
+          "phase": "full"
+        }
+      ],
+      "created_case_entries": 5304,
+      "started_case_entries": 3304,
+      "case_attempt_sum": 3304,
+      "case_status_counts": {
+        "pending": 2000,
+        "succeeded": 3219,
+        "failed": 85
+      },
+      "logical_calls": 6616,
+      "outcomes": {
+        "success": 6525,
+        "error": 91
+      },
+      "cost_status_counts": {
+        "priced_reported": 6524,
+        "partial": 91,
+        "priced_estimated": 1
+      },
+      "usage_source_counts": {
+        "reported": 6524,
+        "unknown": 91,
+        "estimated": 1
+      },
+      "provider_cache_status_counts": {
+        "hit": 3218,
+        "unsupported": 3312,
+        "unreported": 85,
+        "miss": 1
+      },
+      "requests_by_type": {
+        "chat": 3304,
+        "embedding": 8575
+      },
+      "provider_requests": 11879,
+      "prompt_tokens": 13721684,
+      "completion_tokens": 101331,
+      "embedding_tokens": 711215,
+      "cache_read_tokens": 817920,
+      "cache_miss_tokens": 12903764,
+      "estimated_cost_nanos": 39705063000
+    },
+    "wiki_cache": {
+      "runs": [],
+      "created_case_entries": 0,
+      "started_case_entries": 0,
+      "case_attempt_sum": 0,
+      "case_status_counts": {},
+      "logical_calls": 18,
+      "outcomes": {
+        "success": 18
+      },
+      "cost_status_counts": {
+        "priced_reported": 18
+      },
+      "usage_source_counts": {
+        "reported": 18
+      },
+      "provider_cache_status_counts": {
+        "miss": 4,
+        "hit": 14
+      },
+      "requests_by_type": {
+        "chat": 18
+      },
+      "provider_requests": 18,
+      "prompt_tokens": 22731,
+      "completion_tokens": 1060,
+      "embedding_tokens": 0,
+      "cache_read_tokens": 14976,
+      "cache_miss_tokens": 7755,
+      "estimated_cost_nanos": 34302600
+    },
+    "clean_reproduction": {
+      "runs": [
+        {
+          "id": "9db78d7c-1734-4c00-ae87-0e160ccd72cf",
+          "name": "clean-reproduction-cmrc2018-zh-quick-v1-public-quality-v2",
+          "status": "succeeded",
+          "total": 32,
+          "completed": 32,
+          "failed": 0,
+          "phase": "clean_reproduction"
+        }
+      ],
+      "created_case_entries": 32,
+      "started_case_entries": 32,
+      "case_attempt_sum": 32,
+      "case_status_counts": {
+        "succeeded": 32
+      },
+      "logical_calls": 65,
+      "outcomes": {
+        "success": 65
+      },
+      "cost_status_counts": {
+        "priced_reported": 65
+      },
+      "usage_source_counts": {
+        "reported": 65
+      },
+      "provider_cache_status_counts": {
+        "unsupported": 33,
+        "hit": 32
+      },
+      "requests_by_type": {
+        "embedding": 82,
+        "chat": 32
+      },
+      "provider_requests": 114,
+      "prompt_tokens": 133981,
+      "completion_tokens": 888,
+      "embedding_tokens": 109181,
+      "cache_read_tokens": 74368,
+      "cache_miss_tokens": 59613,
+      "estimated_cost_nanos": 194267800
+    }
+  },
+  "totals": {
+    "provider_requests": 21752,
+    "prompt_tokens": 16867263,
+    "completion_tokens": 185442,
+    "embedding_tokens": 4374280,
+    "cache_read_tokens": 2210304,
+    "cache_miss_tokens": 14656959,
+    "estimated_cost_nanos": 45860885400,
+    "logical_calls": 15284,
+    "created_case_entries": 8549,
+    "started_case_entries": 6474,
+    "case_attempt_sum": 6475,
+    "provider_requests_including_probe": 21754,
+    "estimated_cost_nanos_including_probe": 45860930400,
+    "distinct_started_original_questions": 3507,
+    "case_status_counts": {
+      "succeeded": 6354,
+      "pending": 2075,
+      "failed": 118,
+      "running": 2
+    }
+  },
+  "campaign": {
+    "max_cost_nanos": 4176000000000,
+    "allocated_nanos": 1383220000000,
+    "remaining_unallocated_nanos": 2792780000000,
+    "stages": [
+      {
+        "stage": "degradation",
+        "allocations": 10,
+        "allocated_nanos": 134820000000,
+        "ceiling_nanos": 150000000000
+      },
+      {
+        "stage": "embedding-cache",
+        "allocations": 9,
+        "allocated_nanos": 1890000000,
+        "ceiling_nanos": 3000000000
+      },
+      {
+        "stage": "full",
+        "allocations": 3,
+        "allocated_nanos": 754560000000,
+        "ceiling_nanos": 3500000000000
+      },
+      {
+        "stage": "paired",
+        "allocations": 10,
+        "allocated_nanos": 134820000000,
+        "ceiling_nanos": 150000000000
+      },
+      {
+        "stage": "pilot",
+        "allocations": 12,
+        "allocated_nanos": 10920000000,
+        "ceiling_nanos": 12000000000
+      },
+      {
+        "stage": "probe",
+        "allocations": 1,
+        "allocated_nanos": 1000000000,
+        "ceiling_nanos": 1000000000
+      },
+      {
+        "stage": "quick",
+        "allocations": 13,
+        "allocated_nanos": 149730000000,
+        "ceiling_nanos": 150000000000
+      },
+      {
+        "stage": "recovery",
+        "allocations": 1,
+        "allocated_nanos": 7560000000,
+        "ceiling_nanos": 10000000000
+      },
+      {
+        "stage": "rerank",
+        "allocations": 14,
+        "allocated_nanos": 149940000000,
+        "ceiling_nanos": 150000000000
+      },
+      {
+        "stage": "stage2",
+        "allocations": 10,
+        "allocated_nanos": 34020000000,
+        "ceiling_nanos": 40000000000
+      },
+      {
+        "stage": "wiki-cache",
+        "allocations": 1,
+        "allocated_nanos": 3960000000,
+        "ceiling_nanos": 10000000000
+      }
+    ]
+  },
+  "unsettled_written_requests": 1,
+  "unsettled_scope": "Recovery request written before crash, provider acceptance/usage/bill unknown; not included in recorded ledger or estimate",
+  "probe_source": "docs/evalops/real-results-2026-09-06-cloud-pilot.md: 2 requests, CNY0.000045; probe tokens not duplicated into DB totals",
+  "definitions": "Created entries include never-started cases. Started entries count distinct run/case with attempt>0. Attempt sum includes recovery worker attempts, not provider retries. Provider internal retries, cache-write tokens and bill remain unknown."
+}

@@ -50,12 +50,13 @@ const { t, locale } = useI18n()
 const summaryFields = computed(() => {
   const call = props.call
   if (!call) return []
+  const tokens = modelCallTokenTotal(call)
   return [
     { key: 'time', label: t('evalOps.ledger.columns.time'), value: formatDateTime(call.created_at, locale.value) },
     { key: 'model', label: t('evalOps.ledger.columns.model'), value: modelCallDisplayName(call) },
     { key: 'provider', label: t('evalOps.ledger.provider'), value: call.provider || '—' },
     { key: 'purpose', label: t('evalOps.ledger.columns.purpose'), value: call.purpose || '—' },
-    { key: 'tokens', label: t('evalOps.ledger.columns.tokens'), value: new Intl.NumberFormat(locale.value).format(modelCallTokenTotal(call)) },
+    { key: 'tokens', label: t('evalOps.ledger.columns.tokens'), value: tokens === null ? '—' : new Intl.NumberFormat(locale.value).format(tokens) },
     { key: 'cache', label: t('evalOps.ledger.columns.cache'), value: t(`evalOps.cache.${canonicalCacheStatus(call.cache_status)}`) },
     { key: 'cost', label: t('evalOps.ledger.columns.cost'), value: formatMetricValue(call.estimated_cost, call.currency || 'USD', locale.value) },
     { key: 'latency', label: t('evalOps.ledger.columns.latency'), value: formatDuration(call.latency_ms, locale.value) },

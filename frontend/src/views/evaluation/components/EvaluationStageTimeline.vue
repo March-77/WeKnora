@@ -19,9 +19,9 @@
         <details v-if="hasDetails(stage)">
           <summary>{{ t('evalOps.case.showStageDetails') }}</summary>
           <div class="eval-stage__details">
-            <section v-if="stage.input_summary !== undefined || stage.input !== undefined">
+            <section v-if="stage.input_summary !== undefined || stage.input_snapshot !== undefined || stage.input !== undefined">
               <h4>{{ t('evalOps.case.stageInput') }}</h4>
-              <pre>{{ pretty(stage.input_summary ?? stage.input) }}</pre>
+              <pre>{{ pretty(stage.input_snapshot ?? stage.input_summary ?? stage.input) }}</pre>
             </section>
             <section v-if="stage.output_summary !== undefined || stage.output_snapshot !== undefined || stage.output !== undefined">
               <h4>{{ t('evalOps.case.stageOutput') }}</h4>
@@ -69,6 +69,7 @@ function stageIcon(stage: EvaluationStage): string {
 
 function hasDetails(stage: EvaluationStage): boolean {
   return stage.input_summary !== undefined
+    || stage.input_snapshot !== undefined
     || stage.input !== undefined
     || stage.output_summary !== undefined
 		|| stage.output_snapshot !== undefined

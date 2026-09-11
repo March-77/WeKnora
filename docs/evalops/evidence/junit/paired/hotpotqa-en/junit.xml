@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="WeKnora EvalOps" tests="33" failures="0" skipped="1" time="44.587">
+  <testsuite name="paired-hotpotqa-en-quick-v1-public-quality-v2" tests="33" failures="0" skipped="1" time="44.587">
+    <testcase name="5ac4a94a5542996feb3fe92b" classname="weknora.eval.case" time="1.287"></testcase>
+    <testcase name="5a7c220b5542990527d5545c" classname="weknora.eval.case" time="1.715"></testcase>
+    <testcase name="5a8f05b1554299458435d517" classname="weknora.eval.case" time="1.620"></testcase>
+    <testcase name="5adfeab455429942ec259b86" classname="weknora.eval.case" time="1.190"></testcase>
+    <testcase name="5a8e68b15542995085b3742d" classname="weknora.eval.case" time="0.855"></testcase>
+    <testcase name="5adbdc8a55429944faac238e" classname="weknora.eval.case" time="1.191"></testcase>
+    <testcase name="5a78f26055429970f5fffdeb" classname="weknora.eval.case" time="1.363"></testcase>
+    <testcase name="5ab8736455429916710eb058" classname="weknora.eval.case" time="1.554"></testcase>
+    <testcase name="5ab28120554299449642c8cc" classname="weknora.eval.case" time="0.922"></testcase>
+    <testcase name="5ae172c155429920d52343de" classname="weknora.eval.case" time="1.277"></testcase>
+    <testcase name="5abd68b45542993062266c77" classname="weknora.eval.case" time="1.322"></testcase>
+    <testcase name="5ab930c75542996be202043a" classname="weknora.eval.case" time="1.222"></testcase>
+    <testcase name="5ab43179554299233955004d" classname="weknora.eval.case" time="2.111"></testcase>
+    <testcase name="5a8a521d5542992d82986f15" classname="weknora.eval.case" time="1.450"></testcase>
+    <testcase name="5a7af74e55429931da12c9b5" classname="weknora.eval.case" time="1.956"></testcase>
+    <testcase name="5a82accd55429966c78a6a78" classname="weknora.eval.case" time="1.200"></testcase>
+    <testcase name="5adcf83855429947343537e1" classname="weknora.eval.case" time="1.058"></testcase>
+    <testcase name="5ae0ac1c5542993d6555ec07" classname="weknora.eval.case" time="1.833"></testcase>
+    <testcase name="5ab524595542996a3a96a034" classname="weknora.eval.case" time="1.319"></testcase>
+    <testcase name="5a7af8fa55429927d897bf25" classname="weknora.eval.case" time="1.473"></testcase>
+    <testcase name="5ab285d1554299449642c8dd" classname="weknora.eval.case" time="1.174"></testcase>
+    <testcase name="5a756b175542996c70cfaef7" classname="weknora.eval.case" time="1.123"></testcase>
+    <testcase name="5a8836445542997e5c09a5a5" classname="weknora.eval.case" time="1.186"></testcase>
+    <testcase name="5a7da3a95542990b8f5039e6" classname="weknora.eval.case" time="2.015"></testcase>
+    <testcase name="5a8740ee5542994846c1cd35" classname="weknora.eval.case" time="1.413"></testcase>
+    <testcase name="5a83d7d05542992ef85e237a" classname="weknora.eval.case" time="1.263"></testcase>
+    <testcase name="5a737d3c55429908901be2c8" classname="weknora.eval.case" time="1.577"></testcase>
+    <testcase name="5a7f3f7c55429934daa2fd45" classname="weknora.eval.case" time="1.861"></testcase>
+    <testcase name="5a8ef1e35542995a26add57a" classname="weknora.eval.case" time="1.363"></testcase>
+    <testcase name="5ab97c0255429970cfb8eb1f" classname="weknora.eval.case" time="1.250"></testcase>
+    <testcase name="5ae5a4e5554299546bf82f01" classname="weknora.eval.case" time="1.508"></testcase>
+    <testcase name="5a8e3f2d5542995a26add48f" classname="weknora.eval.case" time="0.936"></testcase>
+    <testcase name="quality-gate" classname="weknora.eval.gate" time="">
+      <skipped message="inconclusive"></skipped>
+    </testcase>
+  </testsuite>
+</testsuites>

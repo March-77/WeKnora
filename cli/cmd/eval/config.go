@@ -140,6 +140,15 @@ func applyConfigDefaults(config *sdk.EvaluationBenchmarkConfig) {
 }
 
 func validateConfig(config sdk.EvaluationBenchmarkConfig) error {
+	if config.AnswerScoringVersion != "" && config.AnswerScoringVersion != "v1" && config.AnswerScoringVersion != "v2" {
+		return errors.New("answerScoringVersion must be v1 or v2")
+	}
+	if config.QualityProtocol != "" && config.QualityProtocol != "public-quality-v2" {
+		return errors.New("unsupported qualityProtocol")
+	}
+	if config.QualityProtocol == "public-quality-v2" && (config.AnswerScoringVersion != "v2" || config.Compare == nil) {
+		return errors.New("public-quality-v2 requires answerScoringVersion v2 and compare")
+	}
 	b := config.Budget
 	if b == nil || b.MaxCalls <= 0 || b.MaxCalls > 10_000_000 || b.MaxInputBytes <= 0 || b.MaxInputBytes > 256<<20 || b.MaxOutputTokens <= 0 || b.MaxOutputTokens > 32768 {
 		return errors.New("budget requires finite positive maxCalls, maxInputBytes and maxOutputTokens")

@@ -3,6 +3,7 @@ package client
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"net/url"
@@ -41,6 +42,8 @@ const EvaluationBenchmarkConfigVersion = 1
 
 // EvaluationBenchmarkConfig is the versioned benchmark.yaml contract.
 type EvaluationBenchmarkConfig struct {
+	QualityProtocol         string                         `json:"quality_protocol,omitempty" yaml:"qualityProtocol,omitempty"`
+	AnswerScoringVersion    string                         `json:"answer_scoring_version,omitempty" yaml:"answerScoringVersion,omitempty"`
 	CorpusScope             string                         `json:"corpus_scope,omitempty" yaml:"corpusScope,omitempty"`
 	EmbeddingCacheNamespace string                         `json:"embedding_cache_namespace,omitempty" yaml:"embeddingCacheNamespace,omitempty"`
 	Budget                  *EvaluationBudget              `json:"budget,omitempty" yaml:"budget,omitempty"`
@@ -264,6 +267,7 @@ type EvaluationGateMetric struct {
 }
 
 type EvaluationGate struct {
+	Pairing       map[string]any         `json:"pairing,omitempty"`
 	Status        EvaluationGateStatus   `json:"status"`
 	BaselineRunID string                 `json:"baseline_run_id,omitempty"`
 	Reason        string                 `json:"reason,omitempty"`
@@ -273,9 +277,10 @@ type EvaluationGate struct {
 }
 
 type EvaluationRunDetail struct {
-	Run     EvaluationRun      `json:"run"`
-	Metrics []EvaluationMetric `json:"metrics"`
-	Gate    EvaluationGate     `json:"gate"`
+	BudgetUsage json.RawMessage    `json:"budget_usage,omitempty"`
+	Run         EvaluationRun      `json:"run"`
+	Metrics     []EvaluationMetric `json:"metrics"`
+	Gate        EvaluationGate     `json:"gate"`
 }
 
 // ModelCall contains the safe drill-down fields included in case detail.
@@ -365,6 +370,7 @@ type WikiPromptCacheExperimentCase struct {
 }
 
 type WikiPromptCacheExperimentRequest struct {
+	ExperimentID  string                          `json:"experiment_id,omitempty"`
 	Budget        *EvaluationBudget               `json:"budget,omitempty"`
 	ModelID       string                          `json:"model_id"`
 	SystemRules   string                          `json:"system_rules"`
@@ -378,6 +384,8 @@ type WikiPromptCacheExperimentRequest struct {
 }
 
 type WikiPromptCacheMeasurement struct {
+	GeneratedAnswer    string `json:"generated_answer"`
+	FinishReason       string `json:"finish_reason,omitempty"`
 	CaseKey            string `json:"case_key"`
 	Variant            string `json:"variant"`
 	Repetition         int    `json:"repetition"`

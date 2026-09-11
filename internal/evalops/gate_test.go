@@ -7,6 +7,11 @@ import (
 
 func ptr(value float64) *float64 { return &value }
 
+func TestMissingBaselineHasZeroActualPairs(t *testing.T) {
+	result := EvaluateMetricGate(MetricGate{Metric: "recall", Direction: HigherIsBetter, MaxRelativeRegression: ptr(.05)}, []float64{1, 1}, nil, 2026)
+	if result.Status != GateInconclusive || result.SampleCount != 0 { t.Fatal(result) }
+}
+
 func TestEvaluateMetricGateAbsoluteFailure(t *testing.T) {
 	result := EvaluateMetricGate(MetricGate{
 		Metric:      "answer.faithfulness",

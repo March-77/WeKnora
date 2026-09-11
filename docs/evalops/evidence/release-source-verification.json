@@ -1,0 +1,9 @@
+{
+  "workspace": "C:\\Users\\Zherui\\Desktop\\WeKnora-evalops-cloud-pilot",
+  "non_document_files": 3441,
+  "actual_source_snapshot": "cc38862687453ad8f65d3e0c237dc6c15cc93b80f0066d63ebe0f06a763a1078",
+  "tested_source_snapshot": "cc38862687453ad8f65d3e0c237dc6c15cc93b80f0066d63ebe0f06a763a1078",
+  "matches_tested_source": true,
+  "verification": "All non-document tracked and nonignored untracked bytes still match the final tested source snapshot",
+  "product_source_changed_during_packaging": false
+}

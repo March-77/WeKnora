@@ -19,6 +19,13 @@ func TestBudgetPersistsAcrossRepositoryReopenAndIsolatesTenants(t *testing.T) {
 	b := types.EvaluationBudget{AllowPaid: true, Currency: "USD", MaxCalls: 2, MaxCostNanos: 20, PerCallCostNanos: 10, MaxInputBytes: 1024, MaxOutputTokens: 32}
 	r := &evaluationRepository{db: db}
 	require.NoError(t, r.ReserveEvaluationBudget(context.Background(), 1, "r", b))
+	usage, err := r.GetEvaluationBudgetUsage(context.Background(), 1, "r")
+	require.NoError(t, err)
+	require.Equal(t, int64(1), usage.ReservedCalls)
+	require.Equal(t, int64(10), usage.ReservedCostNanos)
+	other, err := r.GetEvaluationBudgetUsage(context.Background(), 2, "r")
+	require.NoError(t, err)
+	require.Nil(t, other)
 	require.Error(t, r.ReserveEvaluationBudget(context.Background(), 2, "r", b))
 	connection, err := db.DB()
 	require.NoError(t, err)
@@ -50,4 +57,20 @@ func TestFreeCloudReservationStillConsumesPersistentCallBudget(t *testing.T) {
 	require.NoError(t, db.First(&usage, "run_id = ?", "free").Error)
 	require.Equal(t, int64(2), usage.ReservedCalls)
 	require.Equal(t, int64(0), usage.ReservedCostNanos)
+}
+
+func TestExperimentBudgetClaimRejectsReplayAndTenantCollision(t *testing.T) {
+	db, err := gorm.Open(sqlite.Open(filepath.Join(t.TempDir(), "claims.db")), &gorm.Config{})
+	require.NoError(t, err)
+	connection, err := db.DB()
+	require.NoError(t, err)
+	defer connection.Close()
+	require.NoError(t, db.AutoMigrate(&types.EvaluationBudgetUsage{}))
+	r := &evaluationRepository{db: db}
+	require.NoError(t, r.ClaimEvaluationBudget(context.Background(), 1, "experiment"))
+	require.Error(t, r.ClaimEvaluationBudget(context.Background(), 1, "experiment"))
+	require.Error(t, r.ClaimEvaluationBudget(context.Background(), 2, "experiment"))
+	b := types.EvaluationBudget{Currency: "CNY", MaxCalls: 1, MaxCostNanos: 10, PerCallCostNanos: 10, MaxInputBytes: 1024, MaxOutputTokens: 32}
+	require.NoError(t, r.ReserveEvaluationBudget(context.Background(), 1, "experiment", b))
+	require.Error(t, r.ReserveEvaluationBudget(context.Background(), 1, "experiment", b))
 }

@@ -1,0 +1,66 @@
+{
+  "backend": {
+    "all_test_events": {
+      "pass": 67,
+      "skip": 3,
+      "fail": 1
+    },
+    "top_level_tests": {
+      "pass": 54,
+      "skip": 3,
+      "fail": 1
+    },
+    "failed": [
+      "github.com/Tencent/WeKnora/internal/application/service:TestCacheBudgetGuardKeepsSmallWipesBig"
+    ],
+    "skipped": [
+      "github.com/Tencent/WeKnora/internal/application/repository:TestEvaluationRecoveryProcessHelper",
+      "github.com/Tencent/WeKnora/internal/application/service:TestEvaluationWorkerRecoveryWithRedis",
+      "github.com/Tencent/WeKnora/internal/application/service:TestEvaluationWorkerProcessHelper"
+    ],
+    "source": "artifacts\\cloud\\quality-v2-validation-20260910\\budget-detail-tests\\backend.log"
+  },
+  "cli": {
+    "all_test_events": {
+      "pass": 1202,
+      "skip": 1
+    },
+    "top_level_tests": {
+      "pass": 981,
+      "skip": 1
+    },
+    "failed": [],
+    "skipped": [
+      "github.com/Tencent/WeKnora/cli/internal/secrets:TestFileStore_FileMode"
+    ],
+    "source": "artifacts\\cloud\\quality-v2-validation-20260910\\submission-code-tests\\final-checks\\cli-all.log"
+  },
+  "shell_recheck": {
+    "all_test_events": {
+      "pass": 1
+    },
+    "top_level_tests": {
+      "pass": 1
+    },
+    "failed": [],
+    "skipped": [],
+    "source": "artifacts\\cloud\\quality-v2-validation-20260910\\environment-shell-recheck\\backend.log"
+  },
+  "sdk": {
+    "top_level_tests": {
+      "pass": 15
+    },
+    "skipped": [],
+    "source": "final-sdk-tests/client.log"
+  },
+  "latest_frontend": {
+    "pass": 27,
+    "fail": 0,
+    "skip": 0,
+    "type_check_exit": 0,
+    "build_exit": 0,
+    "unit_source": "incomplete-usage-ui-tests/frontend.log",
+    "final_types_build_source": "incomplete-usage-ui-final",
+    "intermediate_failure": "incomplete-usage-ui-tests/frontend-types.log detected nullable token drawer; fixed and types/build rechecked"
+  }
+}

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="WeKnora EvalOps" tests="33" failures="0" skipped="0" time="41.966">
+  <testsuite name="paired-cmrc2018-zh-quick-v1-public-quality-v2" tests="33" failures="0" skipped="0" time="41.966">
+    <testcase name="DEV_525_QUERY_1" classname="weknora.eval.case" time="1.530"></testcase>
+    <testcase name="DEV_402_QUERY_1" classname="weknora.eval.case" time="1.553"></testcase>
+    <testcase name="DEV_237_QUERY_0" classname="weknora.eval.case" time="1.432"></testcase>
+    <testcase name="DEV_1010_QUERY_0" classname="weknora.eval.case" time="1.523"></testcase>
+    <testcase name="DEV_202_QUERY_1" classname="weknora.eval.case" time="1.064"></testcase>
+    <testcase name="DEV_59_QUERY_3" classname="weknora.eval.case" time="1.043"></testcase>
+    <testcase name="DEV_472_QUERY_0" classname="weknora.eval.case" time="1.471"></testcase>
+    <testcase name="DEV_628_QUERY_4" classname="weknora.eval.case" time="2.097"></testcase>
+    <testcase name="DEV_429_QUERY_0" classname="weknora.eval.case" time="0.775"></testcase>
+    <testcase name="DEV_1125_QUERY_3" classname="weknora.eval.case" time="1.510"></testcase>
+    <testcase name="DEV_1692_QUERY_2" classname="weknora.eval.case" time="1.204"></testcase>
+    <testcase name="DEV_566_QUERY_2" classname="weknora.eval.case" time="1.612"></testcase>
+    <testcase name="DEV_227_QUERY_1" classname="weknora.eval.case" time="0.853"></testcase>
+    <testcase name="DEV_167_QUERY_2" classname="weknora.eval.case" time="1.295"></testcase>
+    <testcase name="DEV_483_QUERY_0" classname="weknora.eval.case" time="1.352"></testcase>
+    <testcase name="DEV_488_QUERY_3" classname="weknora.eval.case" time="1.576"></testcase>
+    <testcase name="DEV_133_QUERY_1" classname="weknora.eval.case" time="1.597"></testcase>
+    <testcase name="DEV_1769_QUERY_0" classname="weknora.eval.case" time="1.153"></testcase>
+    <testcase name="DEV_81_QUERY_0" classname="weknora.eval.case" time="1.732"></testcase>
+    <testcase name="DEV_1044_QUERY_3" classname="weknora.eval.case" time="0.865"></testcase>
+    <testcase name="DEV_560_QUERY_0" classname="weknora.eval.case" time="1.527"></testcase>
+    <testcase name="DEV_119_QUERY_2" classname="weknora.eval.case" time="1.328"></testcase>
+    <testcase name="DEV_605_QUERY_3" classname="weknora.eval.case" time="1.142"></testcase>
+    <testcase name="DEV_1087_QUERY_0" classname="weknora.eval.case" time="0.890"></testcase>
+    <testcase name="DEV_1595_QUERY_2" classname="weknora.eval.case" time="1.492"></testcase>
+    <testcase name="DEV_1040_QUERY_1" classname="weknora.eval.case" time="1.413"></testcase>
+    <testcase name="DEV_1831_QUERY_1" classname="weknora.eval.case" time="1.017"></testcase>
+    <testcase name="DEV_293_QUERY_2" classname="weknora.eval.case" time="1.652"></testcase>
+    <testcase name="DEV_41_QUERY_2" classname="weknora.eval.case" time="1.095"></testcase>
+    <testcase name="DEV_1933_QUERY_2" classname="weknora.eval.case" time="1.239"></testcase>
+    <testcase name="DEV_1076_QUERY_2" classname="weknora.eval.case" time="0.936"></testcase>
+    <testcase name="DEV_1131_QUERY_0" classname="weknora.eval.case" time="0.998"></testcase>
+    <testcase name="quality-gate" classname="weknora.eval.gate" time=""></testcase>
+  </testsuite>
+</testsuites>

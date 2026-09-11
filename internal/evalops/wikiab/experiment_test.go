@@ -108,6 +108,9 @@ func TestRunPairedUsesOneStablePrefixAcrossFixedPageSet(t *testing.T) {
 		t.Fatalf("stable prefix evidence=%+v", report.Variants)
 	}
 	for _, measurement := range report.Measurements {
+		if measurement.GeneratedAnswer != "token" {
+			t.Fatalf("raw answer evidence missing: %+v", measurement)
+		}
 		if measurement.CaseKey == "" || len(measurement.PrefixFingerprint) != 16 {
 			t.Fatalf("measurement lacks bounded evidence: %+v", measurement)
 		}

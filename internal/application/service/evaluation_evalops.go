@@ -96,6 +96,9 @@ func (e *EvaluationService) CreateRun(ctx context.Context, request *types.Evalua
 		"accepted_input_sha256": hex.EncodeToString(acceptedHash[:]),
 		"go_version":            runtime.Version(), "go_os": runtime.GOOS, "go_arch": runtime.GOARCH,
 		"code_commit": codeCommit, "image_digest": imageDigest,
+		"source_snapshot_sha256":    os.Getenv("WEKNORA_SOURCE_SNAPSHOT_SHA256"),
+		"working_tree_dirty":        os.Getenv("WEKNORA_WORKING_TREE_DIRTY") == "true",
+		"controlled_retrieval_drop": os.Getenv("WEKNORA_EVALOPS_CONTROLLED_DEGRADATION") == "true" && strings.HasPrefix(request.Config.Name, "evalops-degradation-"),
 	})
 	now := time.Now().UTC()
 	run := &types.EvaluationRun{
@@ -329,11 +332,20 @@ func (e *EvaluationService) GetRunDetail(ctx context.Context, runID string) (*ty
 		return nil, err
 	}
 	gate := decodeEvaluationGate(run.SummarySnapshot, run.GateStatus, run.BaselineRunID)
+	var budgetUsage *types.EvaluationBudgetUsage
+	if reader, ok := e.evaluationRepository.(interface {
+		GetEvaluationBudgetUsage(context.Context, uint64, string) (*types.EvaluationBudgetUsage, error)
+	}); ok {
+		budgetUsage, err = reader.GetEvaluationBudgetUsage(ctx, tenantID, runID)
+		if err != nil {
+			return nil, err
+		}
+	}
 	percent := 0.0
 	if run.TotalCases > 0 {
 		percent = float64(run.CompletedCases+run.FailedCases+run.SkippedCases) * 100 / float64(run.TotalCases)
 	}
-	return &types.EvaluationRunDetail{Run: run, Metrics: aggregateOnly(metrics), Gate: gate, Progress: types.EvaluationProgress{Completed: run.CompletedCases + run.FailedCases + run.SkippedCases, Total: run.TotalCases, Percent: percent}}, nil
+	return &types.EvaluationRunDetail{Run: run, BudgetUsage: budgetUsage, Metrics: aggregateOnly(metrics), Gate: gate, Progress: types.EvaluationProgress{Completed: run.CompletedCases + run.FailedCases + run.SkippedCases, Total: run.TotalCases, Percent: percent}}, nil
 }
 
 func aggregateOnly(metrics []*types.EvaluationMetricValue) []*types.EvaluationMetricValue {
@@ -798,10 +810,19 @@ func (e *EvaluationService) executeEvaluationCase(ctx context.Context, run *type
 	stage := &types.EvaluationStage{TenantID: run.TenantID, RunID: run.ID, CaseID: item.ID, StageName: types.EvaluationStageGeneration, Attempt: max(item.Attempt, 1), Status: types.EvaluationStageStatusRunning, StartedAt: &started, InputSummary: mustEvalJSON(map[string]any{"question_bytes": len(item.Question), "top_k": config.Retrieval.TopK})}
 	_ = e.evaluationRepository.UpsertStage(ctx, run.TenantID, stage)
 	stageDurations := map[types.EvaluationStageName]time.Duration{}
+	var experiment struct {
+		Drop bool `json:"controlled_retrieval_drop"`
+	}
+	_ = json.Unmarshal(run.EnvironmentSnapshot, &experiment)
+	var fault *evaluationRetrievalFault
 	ctx = evalops.WithStageObserver(ctx, func(observation evalops.StageObservation) {
 		name := evaluationStageForEvent(observation.Name)
 		if name != "" {
 			stageDurations[name] += observation.Duration
+		}
+		if experiment.Drop && observation.Err == nil && (observation.Name == string(types.CHUNK_MERGE) ||
+			(inputMetadata.Task == "retrieval" && observation.Name == string(types.CHUNK_RERANK))) {
+			fault = dropEvaluationRetrieval(chatManage, fixtureIndex)
 		}
 	})
 	ctx = modelcall.WithEvalScope(ctx, run.ID, item.ID)
@@ -825,8 +846,9 @@ func (e *EvaluationService) executeEvaluationCase(ctx context.Context, run *type
 		stage.DurationMS = duration.Milliseconds()
 	}
 	stage.OutputSnapshot = mustEvalJSON(evaluationGenerationOutput{
-		RetrievedPassageIDs: evaluationRetrievedFixtureIDs(chatManage, fixtureIndex),
-		GeneratedAnswer:     chatContent(chatManage), MergeResult: chatManage.MergeResult,
+		ControlledDegradation: fault,
+		RetrievedPassageIDs:   evaluationRetrievedFixtureIDs(chatManage, fixtureIndex),
+		GeneratedAnswer:       chatContent(chatManage), MergeResult: chatManage.MergeResult,
 		AnswerBytes: len(chatContent(chatManage)), SearchResults: len(chatManage.SearchResult), RerankResults: len(chatManage.RerankResult),
 	})
 	for _, name := range []types.EvaluationStageName{types.EvaluationStageRetrieval, types.EvaluationStageRerank} {
@@ -870,12 +892,31 @@ var evaluationDeterministicMetricNames = [...]string{
 const evaluationDeterministicMetricCount = len(evaluationDeterministicMetricNames)
 
 type evaluationGenerationOutput struct {
-	RetrievedPassageIDs []string              `json:"retrieved_passage_ids"`
-	GeneratedAnswer     string                `json:"generated_answer"`
-	MergeResult         []*types.SearchResult `json:"merge_result"`
-	AnswerBytes         int                   `json:"answer_bytes"`
-	SearchResults       int                   `json:"search_results"`
-	RerankResults       int                   `json:"rerank_results"`
+	ControlledDegradation *evaluationRetrievalFault `json:"controlled_degradation,omitempty"`
+	RetrievedPassageIDs   []string                  `json:"retrieved_passage_ids"`
+	GeneratedAnswer       string                    `json:"generated_answer"`
+	MergeResult           []*types.SearchResult     `json:"merge_result"`
+	AnswerBytes           int                       `json:"answer_bytes"`
+	SearchResults         int                       `json:"search_results"`
+	RerankResults         int                       `json:"rerank_results"`
+}
+
+type evaluationRetrievalFault struct {
+	Kind             string   `json:"kind"`
+	BeforePassageIDs []string `json:"before_passage_ids"`
+	RemovedSearch    int      `json:"removed_search"`
+	RemovedRerank    int      `json:"removed_rerank"`
+	RemovedMerge     int      `json:"removed_merge"`
+}
+
+// dropEvaluationRetrieval changes real pipeline evidence, never metric values.
+// Generation continues with the original prompt and the now-empty contexts.
+func dropEvaluationRetrieval(managed *types.ChatManage, index evaluationFixtureIndex) *evaluationRetrievalFault {
+	fault := &evaluationRetrievalFault{Kind: "drop_all_retrieval_before_generation",
+		BeforePassageIDs: evaluationRetrievedFixtureIDs(managed, index),
+		RemovedSearch:    len(managed.SearchResult), RemovedRerank: len(managed.RerankResult), RemovedMerge: len(managed.MergeResult)}
+	managed.SearchResult, managed.RerankResult, managed.MergeResult = nil, nil, nil
+	return fault
 }
 
 func evaluationGenerationCheckpoint(
@@ -1130,22 +1171,35 @@ func (e *EvaluationService) persistEvaluationCaseMetrics(ctx context.Context, ru
 		metadata.Answers = []string{item.ExpectedAnswer}
 	}
 	if metadata.Task != "retrieval" {
-		em, f1 := evalops.AnswerScores(chatContent(chat), metadata.Answers, metadata.Language)
+		prediction, version := chatContent(chat), "v1"
+		var scoringConfig types.EvaluationBenchmarkConfig
+		if len(run.ConfigSnapshot) > 0 {
+			if err := json.Unmarshal(run.ConfigSnapshot, &scoringConfig); err != nil {
+				return err
+			}
+		}
+		if scoringConfig.AnswerScoringVersion == "v2" {
+			prediction, version = evalops.AnswerBody(prediction), "v2"
+		}
+		em, f1 := evalops.AnswerScores(prediction, metadata.Answers, metadata.Language)
 		for name, score := range map[string]float64{"answer_em": em, "answer_f1": f1} {
-			if err := e.evaluationRepository.UpsertMetricValue(ctx, run.TenantID, &types.EvaluationMetricValue{TenantID: run.TenantID, RunID: run.ID, CaseID: item.ID, Category: types.EvaluationMetricCategoryAnswer, MetricName: name, MetricVersion: "weknora.answer." + metadata.Language + ".v1", Value: &score, Unit: "ratio", SampleCount: 1, Comparator: types.EvaluationMetricHigherIsBetter}); err != nil {
+			if err := e.evaluationRepository.UpsertMetricValue(ctx, run.TenantID, &types.EvaluationMetricValue{TenantID: run.TenantID, RunID: run.ID, CaseID: item.ID, Category: types.EvaluationMetricCategoryAnswer, MetricName: name, MetricVersion: "weknora.answer." + metadata.Language + "." + version, Value: &score, Unit: "ratio", SampleCount: 1, Comparator: types.EvaluationMetricHigherIsBetter}); err != nil {
 				return err
 			}
 		}
 		if metadata.Task == "robustness" {
 			score := evalops.RGBAnswerCorrect(chatContent(chat), metadata.AnswerGroups, metadata.Language)
+			if version == "v2" {
+				score = evalops.RGBAnswerCorrectV2(prediction, metadata.AnswerGroups, metadata.Language)
+			}
 			if metadata.ExpectedRefusal {
 				score = 0
-				prediction := strings.ToLower(chatContent(chat))
+				prediction := strings.ToLower(prediction)
 				if strings.Contains(prediction, "信息不足") || strings.Contains(prediction, "insufficient information") {
 					score = 1
 				}
 			}
-			if err := e.evaluationRepository.UpsertMetricValue(ctx, run.TenantID, &types.EvaluationMetricValue{TenantID: run.TenantID, RunID: run.ID, CaseID: item.ID, Category: types.EvaluationMetricCategoryAnswer, MetricName: "rgb_answer_accuracy", MetricVersion: "rgb.and-or.v1", Value: &score, Unit: "ratio", SampleCount: 1, Comparator: types.EvaluationMetricHigherIsBetter}); err != nil {
+			if err := e.evaluationRepository.UpsertMetricValue(ctx, run.TenantID, &types.EvaluationMetricValue{TenantID: run.TenantID, RunID: run.ID, CaseID: item.ID, Category: types.EvaluationMetricCategoryAnswer, MetricName: "rgb_answer_accuracy", MetricVersion: "rgb.and-or." + version, Value: &score, Unit: "ratio", SampleCount: 1, Comparator: types.EvaluationMetricHigherIsBetter}); err != nil {
 				return err
 			}
 		}
@@ -1339,6 +1393,7 @@ func (e *EvaluationService) evaluateRunGateAgainst(
 		return types.EvaluationGateResult{}, err
 	}
 	allCandidate := candidate
+	var pairing *types.EvaluationPairingEvidence
 	pairedCandidate, baseline := map[string][]float64{}, map[string][]float64{}
 	baselineRunID := firstNonEmpty(baselineOverride, run.BaselineRunID)
 	if baselineRunID != "" {
@@ -1357,7 +1412,7 @@ func (e *EvaluationService) evaluateRunGateAgainst(
 		if err != nil {
 			return types.EvaluationGateResult{}, err
 		}
-		if !evaluationMetricVersionsMatch(baselineValues) || !evaluationMetricVersionsMatch(candidateValues) {
+		if !evaluationMetricVersionsMatch(baselineValues) || !evaluationMetricVersionsMatch(candidateValues) || !evaluationMetricSchemasEqual(baselineValues, candidateValues) {
 			return types.EvaluationGateResult{Status: types.EvaluationGateStatusInconclusive, BaselineRunID: baselineRunID, Reason: "metric version differs or evidence is empty"}, nil
 		}
 		baselineCases, err := e.evaluationRepository.ListCases(ctx, tenantID, baselineRunID)
@@ -1368,7 +1423,17 @@ func (e *EvaluationService) evaluateRunGateAgainst(
 		if err != nil {
 			return types.EvaluationGateResult{}, err
 		}
-		pairedCandidate, baseline = pairEvaluationMetricSamples(candidateValues, candidateCases, baselineValues, baselineCases)
+		if config.QualityProtocol == "public-quality-v2" {
+			pairedCandidate, baseline, pairing = pairEvaluationQuestionSamples(candidateValues, candidateCases, baselineValues, baselineCases)
+		} else {
+			pairedCandidate, baseline = pairEvaluationMetricSamples(candidateValues, candidateCases, baselineValues, baselineCases)
+		}
+	} else if config.QualityProtocol == "public-quality-v2" {
+		candidateCases, err := e.evaluationRepository.ListCases(ctx, tenantID, runID)
+		if err != nil {
+			return types.EvaluationGateResult{}, err
+		}
+		_, _, pairing = pairEvaluationQuestionSamples(nil, candidateCases, nil, nil)
 	}
 	policies := make([]evalops.MetricGate, 0, len(config.Thresholds))
 	names := make([]string, 0, len(config.Thresholds))
@@ -1398,10 +1463,24 @@ func (e *EvaluationService) evaluateRunGateAgainst(
 		run.CompletedCases, config.Seed,
 	)
 	result := types.EvaluationGateResult{Status: types.EvaluationGateStatus(decision.Status), BaselineRunID: baselineRunID, Rules: make([]types.EvaluationGateRuleResult, 0, len(decision.Metrics))}
+	result.Pairing = pairing
 	for _, metric := range decision.Metrics {
 		rule := types.EvaluationGateRuleResult{Metric: metric.Metric, Status: types.EvaluationGateStatus(metric.Status), Reason: metric.Reason, CandidateMean: metric.CandidateMean, BaselineMean: metric.BaselineMean, Regression: metric.Regression, RegressionLow: metric.RegressionLow, RegressionHigh: metric.RegressionHigh, SampleCount: metric.SampleCount, Confidence: metric.Confidence}
+		if pairing != nil {
+			counts := pairing.Metrics[metric.Metric]
+			rule.Reason += fmt.Sprintf("; sampling unit=original_question: %d paired originals / %d expanded scenarios", counts.PairedOriginals, counts.PairedExpanded)
+			if baselineRunID != "" && len(counts.Excluded) > 0 {
+				rule.Reason += fmt.Sprintf("; incomplete question pairs: %d (see pairing evidence)", len(counts.Excluded))
+				if rule.Status != types.EvaluationGateStatusFail {
+					rule.Status = types.EvaluationGateStatusInconclusive
+				}
+				if result.Status != types.EvaluationGateStatusFail {
+					result.Status = types.EvaluationGateStatusInconclusive
+				}
+			}
+		}
 		result.Rules = append(result.Rules, rule)
-		result.Reasons = append(result.Reasons, metric.Reason)
+		result.Reasons = append(result.Reasons, rule.Reason)
 	}
 	result.Metrics = append([]types.EvaluationGateRuleResult(nil), result.Rules...)
 	if len(result.Reasons) > 0 {
@@ -1747,18 +1826,25 @@ func evaluationWorstCases(
 		}
 	}
 	sort.Slice(result, func(i, j int) bool {
-		if result[i].Regression != result[j].Regression {
-			return result[i].Regression > result[j].Regression
-		}
 		if result[i].MetricName != result[j].MetricName {
 			return result[i].MetricName < result[j].MetricName
 		}
+		if result[i].Regression != result[j].Regression {
+			return result[i].Regression > result[j].Regression
+		}
 		return result[i].CaseKey < result[j].CaseKey
 	})
-	if len(result) > 20 {
-		result = result[:20]
+	// Deltas with different units cannot be ranked against one another. Keep
+	// bounded worst examples per metric so latency cannot hide answer failures.
+	counts := map[string]int{}
+	bounded := make([]types.EvaluationWorstCase, 0)
+	for _, item := range result {
+		if counts[item.MetricName] < 5 {
+			bounded = append(bounded, item)
+			counts[item.MetricName]++
+		}
 	}
-	return result
+	return bounded
 }
 
 func evaluationSnapshotDifferences(baseline, candidate *types.EvaluationRun) []types.EvaluationSnapshotDifference {

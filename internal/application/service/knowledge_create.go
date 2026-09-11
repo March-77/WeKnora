@@ -9,17 +9,25 @@ import (
 	"path"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	werrors "github.com/Tencent/WeKnora/internal/errors"
 	"github.com/Tencent/WeKnora/internal/infrastructure/chunker"
 	"github.com/Tencent/WeKnora/internal/infrastructure/docparser"
 	"github.com/Tencent/WeKnora/internal/logger"
+	"github.com/Tencent/WeKnora/internal/models/modelcall"
 	"github.com/Tencent/WeKnora/internal/tracing/langfuse"
 	"github.com/Tencent/WeKnora/internal/types"
 	secutils "github.com/Tencent/WeKnora/internal/utils"
 	"github.com/google/uuid"
 	"github.com/hibiken/asynq"
 )
+
+// PostgreSQL text cannot represent NUL; invalid UTF-8 is not a reproducible
+// text corpus. Other characters remain literal data, never executable HTML.
+func validEvaluationLiteralPassage(value string) bool {
+	return utf8.ValidString(value) && !strings.ContainsRune(value, 0)
+}
 
 // CreateKnowledgeFromFile creates a knowledge entry from an uploaded file
 func (s *knowledgeService) CreateKnowledgeFromFile(ctx context.Context,
@@ -863,11 +871,27 @@ func (s *knowledgeService) createKnowledgeFromPassageInternal(ctx context.Contex
 		logger.Info(ctx, "Start creating knowledge from passage")
 	}
 	logger.Infof(ctx, "Knowledge base ID: %s, passage count: %d", kbID, len(passage))
+	// Locked benchmark passages are literal text, including source control
+	// characters and quoted HTML. Only the internal synchronous evaluation
+	// scope and its own temporary KB may use the lossless ingestion path.
+	literal := syncMode && channel == "evalops" && modelcall.EvalScopeFromContext(ctx).RunID != ""
+	if literal {
+		kb, err := s.kbService.GetKnowledgeBaseByID(ctx, kbID)
+		if err != nil {
+			return nil, err
+		}
+		if kb == nil || !kb.IsTemporary || kb.Name != "evalops-"+modelcall.EvalScopeFromContext(ctx).RunID {
+			return nil, werrors.NewValidationError("literal evaluation passages require the run's temporary knowledge base")
+		}
+	}
 
 	// 验证段落内容安全性
 	safePassages := make([]string, 0, len(passage))
 	for i, p := range passage {
 		safePassage, isValid := secutils.ValidateInput(p)
+		if literal {
+			safePassage, isValid = p, validEvaluationLiteralPassage(p)
+		}
 		if !isValid {
 			logger.Errorf(ctx, "Invalid passage content at index %d", i)
 			return nil, werrors.NewValidationError(fmt.Sprintf("段落 %d 包含非法内容", i+1))

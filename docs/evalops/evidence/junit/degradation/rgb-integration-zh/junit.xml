@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="WeKnora EvalOps" tests="33" failures="1" skipped="0" time="38.924">
+  <testsuite name="evalops-degradation-rgb-integration-zh-quick-v1-public-quality-v2" tests="33" failures="1" skipped="0" time="38.924">
+    <testcase name="integration:86:noise=0" classname="weknora.eval.case" time="1.603"></testcase>
+    <testcase name="integration:50:noise=0" classname="weknora.eval.case" time="1.064"></testcase>
+    <testcase name="integration:5:noise=0" classname="weknora.eval.case" time="1.027"></testcase>
+    <testcase name="integration:89:noise=0" classname="weknora.eval.case" time="1.424"></testcase>
+    <testcase name="integration:21:noise=0" classname="weknora.eval.case" time="1.250"></testcase>
+    <testcase name="integration:34:noise=0" classname="weknora.eval.case" time="1.289"></testcase>
+    <testcase name="integration:10:noise=0" classname="weknora.eval.case" time="1.091"></testcase>
+    <testcase name="integration:18:noise=0" classname="weknora.eval.case" time="1.212"></testcase>
+    <testcase name="integration:96:noise=0" classname="weknora.eval.case" time="0.995"></testcase>
+    <testcase name="integration:15:noise=0" classname="weknora.eval.case" time="1.322"></testcase>
+    <testcase name="integration:75:noise=0" classname="weknora.eval.case" time="1.205"></testcase>
+    <testcase name="integration:54:noise=0" classname="weknora.eval.case" time="1.424"></testcase>
+    <testcase name="integration:27:noise=0" classname="weknora.eval.case" time="1.176"></testcase>
+    <testcase name="integration:42:noise=0" classname="weknora.eval.case" time="1.138"></testcase>
+    <testcase name="integration:38:noise=0" classname="weknora.eval.case" time="1.342"></testcase>
+    <testcase name="integration:92:noise=0" classname="weknora.eval.case" time="0.991"></testcase>
+    <testcase name="integration:22:noise=0" classname="weknora.eval.case" time="1.397"></testcase>
+    <testcase name="integration:9:noise=0" classname="weknora.eval.case" time="1.200"></testcase>
+    <testcase name="integration:78:noise=0" classname="weknora.eval.case" time="1.265"></testcase>
+    <testcase name="integration:20:noise=0" classname="weknora.eval.case" time="0.947"></testcase>
+    <testcase name="integration:67:noise=0" classname="weknora.eval.case" time="1.067"></testcase>
+    <testcase name="integration:0:noise=0" classname="weknora.eval.case" time="1.168"></testcase>
+    <testcase name="integration:14:noise=0" classname="weknora.eval.case" time="1.310"></testcase>
+    <testcase name="integration:98:noise=0" classname="weknora.eval.case" time="1.080"></testcase>
+    <testcase name="integration:60:noise=0" classname="weknora.eval.case" time="1.204"></testcase>
+    <testcase name="integration:51:noise=0" classname="weknora.eval.case" time="1.497"></testcase>
+    <testcase name="integration:33:noise=0" classname="weknora.eval.case" time="1.303"></testcase>
+    <testcase name="integration:55:noise=0" classname="weknora.eval.case" time="1.079"></testcase>
+    <testcase name="integration:72:noise=0" classname="weknora.eval.case" time="1.426"></testcase>
+    <testcase name="integration:64:noise=0" classname="weknora.eval.case" time="1.191"></testcase>
+    <testcase name="integration:48:noise=0" classname="weknora.eval.case" time="1.184"></testcase>
+    <testcase name="integration:63:noise=0" classname="weknora.eval.case" time="1.052"></testcase>
+    <testcase name="quality-gate" classname="weknora.eval.gate" time="">
+      <failure message="quality gate failed" type="quality_gate">mrr: absolute (32 candidate): absolute thresholds satisfied; regression (32 paired): 95% CI [0.677083, 0.867187] confirms relative regression above 0.0386719; sampling unit=original_question: 32 paired originals / 32 expanded scenarios; recall: absolute (32 candidate): absolute thresholds satisfied; regression (32 paired): 95% CI [0.126418, 0.187156] confirms relative regression above 0.00779058; sampling unit=original_question: 32 paired originals / 32 expanded scenarios; rgb_answer_accuracy: absolute (32 candidate): absolute thresholds satisfied; regression (32 paired): 95% CI [0.25, 0.65625] confirms relative regression above 0.034375; sampling unit=original_question: 32 paired originals / 32 expanded scenarios</failure>
+    </testcase>
+  </testsuite>
+</testsuites>

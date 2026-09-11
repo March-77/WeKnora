@@ -5,12 +5,41 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from datasets import cmrc, hotpot, rgb, rgb_scenarios, retrieval, sample, fetch_file, verify, canonical, digest
+from datasets import cmrc, hotpot, rgb, rgb_scenarios, retrieval, sample, fetch_file, verify, canonical, digest, prepare
 from official_export import export
 from suite import config_for
 
 
 class AdapterTests(unittest.TestCase):
+    def test_quality_protocol_adds_answer_gates_without_changing_legacy(self):
+        root = Path(__file__).resolve().parents[2]
+        profile = json.loads((root / "benchmarks/public/quick.json").read_text())
+        for adapter, metric in [("cmrc", "answer_f1"), ("rgb", "rgb_answer_accuracy"), ("retrieval", None)]:
+            manifest = {"source_lock": {"adapter": adapter}, "dataset": "sample", "sha256": {"dataset.jsonl": "d", "fixtures.jsonl": "f"}}
+            legacy = config_for(manifest, profile, "embedding", "generation")
+            config = config_for(manifest, profile, "embedding", "generation", quality_protocol="public-quality-v2")
+            self.assertEqual(set(legacy["thresholds"]), {"recall", "mrr"})
+            self.assertEqual(set(config["thresholds"]), {"recall", "mrr"} | ({metric} if metric else set()))
+            self.assertEqual(config["retrieval"], legacy["retrieval"])
+            self.assertEqual(config["generation"], legacy["generation"])
+            self.assertEqual(config["compare"]["minPairedCases"], 24)
+
+    def test_reviewed_source_issue_policy_retains_gold_and_default_rejects(self):
+        from unittest.mock import patch
+        source = {"data": [{"paragraphs": [{"context": "北京大学", "qas": [{"id": "q", "question": "哪里", "answers": [{"text": "北京大学", "answer_start": 1}]}]}]}]}
+        entry = {"id": "cmrc-test", "adapter": "cmrc", "language": "zh", "license": {"status": "declared"}, "official_protocol": {}, "files": [{"role": "data"}]}
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp); src = p / "source.json"; src.write_bytes(canonical(source))
+            with patch("datasets.fetch_file", return_value=src):
+                with self.assertRaisesRegex(ValueError, "invalid source evidence"):
+                    prepare(entry, p, p / "strict", 0, 2026, 0)
+                manifest = prepare(entry, p, p / "reviewed", 0, 2026, 0, source_issue_policy="retain-e2e-v2")
+            case = json.loads((p / "reviewed/dataset.jsonl").read_text(encoding="utf-8"))
+            self.assertEqual(case["metadata"]["answer_spans"], source["data"][0]["paragraphs"][0]["qas"][0]["answers"])
+            self.assertEqual(manifest["selected_source_issue_ids"], ["q"])
+            self.assertFalse(manifest["selected_evidence_validated"])
+            self.assertFalse(manifest["source_labels_modified"])
+
     def test_sampling_independent_of_source_order(self):
         data = [{"case_key": str(i)} for i in range(100)]
         self.assertEqual(sample(data, 10, 2026), sample(list(reversed(data)), 10, 2026))

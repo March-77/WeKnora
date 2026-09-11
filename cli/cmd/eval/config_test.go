@@ -69,6 +69,47 @@ func TestLoadBenchmarkBundle(t *testing.T) {
 	}
 }
 
+func TestAnswerScoringVersionRoundTrip(t *testing.T) {
+	dir := t.TempDir()
+	dataset := `{"case_key":"q1","question":"q","expected_answer":"10","relevant_passage_ids":["p1"]}` + "\n"
+	writeTestFile(t, filepath.Join(dir, "dataset.jsonl"), dataset)
+	writeTestFile(t, filepath.Join(dir, "fixtures.jsonl"), `{"id":"p1","content":"10"}`+"\n")
+	path := filepath.Join(dir, "benchmark.yaml")
+	writeTestFile(t, path, validConfig(sha256Hex([]byte(dataset)))+"\nanswerScoringVersion: v2\n")
+	bundle, err := loadBenchmarkBundle(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if bundle.Config.AnswerScoringVersion != "v2" {
+		t.Fatal("scoring version lost")
+	}
+	writeTestFile(t, path, validConfig(sha256Hex([]byte(dataset)))+"\nanswerScoringVersion: v9\n")
+	if _, err := loadBenchmarkBundle(path); err == nil {
+		t.Fatal("unknown scoring version accepted")
+	}
+}
+
+func TestQualityProtocolBundleRoundTrip(t *testing.T) {
+	dir := t.TempDir()
+	dataset := `{"case_key":"q","question":"q","relevant_passage_ids":["p"]}` + "\n"
+	writeTestFile(t, filepath.Join(dir, "dataset.jsonl"), dataset)
+	writeTestFile(t, filepath.Join(dir, "fixtures.jsonl"), `{"id":"p","content":"evidence"}`+"\n")
+	path := filepath.Join(dir, "benchmark.yaml")
+	config := validConfig(sha256Hex([]byte(dataset))) + "\nqualityProtocol: public-quality-v2\nanswerScoringVersion: v2\ncompare:\n  minPairedCases: 24\n"
+	writeTestFile(t, path, config)
+	bundle, err := loadBenchmarkBundle(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if bundle.Config.QualityProtocol != "public-quality-v2" {
+		t.Fatal("quality protocol lost in bundle")
+	}
+	writeTestFile(t, path, strings.Replace(config, "answerScoringVersion: v2", "answerScoringVersion: v1", 1))
+	if _, err := loadBenchmarkBundle(path); err == nil {
+		t.Fatal("legacy score version accepted under new protocol")
+	}
+}
+
 func TestApplyConfigDefaultsNormalizesJudgeRepeats(t *testing.T) {
 	config := validConfigForValidationTest()
 	config.Judge = &sdk.EvaluationJudgeConfig{ModelRef: "judge", PromptVersion: "v1"}

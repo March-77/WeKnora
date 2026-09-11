@@ -51,13 +51,17 @@
 
         <section class="eval-panel eval-compare-section">
           <header><h3>{{ t('evalOps.compare.worstCases') }}</h3><span>{{ t('evalOps.compare.worstCasesHint') }}</span></header>
+          <t-select v-if="worstMetrics.length" v-model="selectedWorstMetric" :aria-label="t('evalOps.compare.columns.metric')" style="max-width: 320px; margin-bottom: 16px">
+            <t-option v-for="metric in worstMetrics" :key="metric" :value="metric" :label="metric" />
+          </t-select>
           <t-empty v-if="worstCases.length === 0" :description="t('evalOps.compare.noWorstCases')" />
           <div v-else class="eval-table-shell">
-            <t-table row-key="id" :data="worstCases" :columns="caseColumns" hover size="medium" @row-click="openCase">
+            <t-table row-key="comparisonKey" :data="worstCases" :columns="caseColumns" hover size="medium" @row-click="openCase">
               <template #question="{ row }"><div class="eval-case-question">{{ caseQuestion(row) }}</div></template>
-              <template #classification="{ row }"><t-tag theme="danger" variant="light" size="small">{{ row.classification || row.status || '—' }}</t-tag></template>
-              <template #cost="{ row }">{{ formatMetricValue(row.estimated_cost, 'USD', locale) }}</template>
-              <template #latency="{ row }">{{ formatDuration(row.total_latency_ms, locale) }}</template>
+              <template #metric_name="{ row }">{{ row.metric_name || '—' }}</template>
+              <template #baseline_value="{ row }">{{ formatMetricValue(row.baseline_value, metricDisplayUnit({name: row.metric_name || ''}), locale) }}</template>
+              <template #candidate_value="{ row }">{{ formatMetricValue(row.candidate_value, metricDisplayUnit({name: row.metric_name || ''}), locale) }}</template>
+              <template #regression="{ row }">{{ formatMetricValue(row.regression, metricDisplayUnit({name: row.metric_name || ''}), locale) }}</template>
             </t-table>
           </div>
         </section>
@@ -81,7 +85,7 @@ import {
 } from '@/api/evaluation'
 import EvaluationGatePanel from './components/EvaluationGatePanel.vue'
 import EvaluationMetricGrid from './components/EvaluationMetricGrid.vue'
-import { caseQuestion, formatDuration, formatMetricValue, runTitle } from './evaluationViewModel'
+import { caseQuestion, formatMetricValue, metricDisplayUnit, runTitle } from './evaluationViewModel'
 
 const route = useRoute()
 const router = useRouter()
@@ -92,13 +96,15 @@ const candidateId = ref(typeof route.query.candidate === 'string' ? route.query.
 const comparison = ref<EvaluationComparison | null>(null)
 const loading = ref(false)
 const error = ref('')
+const selectedWorstMetric = ref('')
 
 const canCompare = computed(() => Boolean(baselineId.value && candidateId.value && baselineId.value !== candidateId.value))
 const baselineRun = computed(() => comparison.value?.baseline_run || runs.value.find((run) => run.id === baselineId.value))
 const candidateRun = computed(() => comparison.value?.candidate_run || runs.value.find((run) => run.id === candidateId.value))
 const comparisonGate = computed<EvaluationGate>(() => comparison.value?.gate || { status: comparison.value?.status || 'unknown' })
 const fingerprintDifferences = computed(() => comparison.value?.fingerprint_differences || [])
-const worstCases = computed(() => comparison.value?.worst_cases || [])
+const worstMetrics = computed(() => [...new Set((comparison.value?.worst_cases || []).map(row => row.metric_name).filter((name): name is string => Boolean(name)))])
+const worstCases = computed(() => (comparison.value?.worst_cases || []).filter(row => row.metric_name === selectedWorstMetric.value).map(row => ({...row, comparisonKey: `${row.id}:${row.metric_name}`})))
 
 const fingerprintColumns = computed(() => [
   { colKey: 'key', title: t('evalOps.compare.columns.field'), width: 180 },
@@ -107,9 +113,10 @@ const fingerprintColumns = computed(() => [
 ])
 const caseColumns = computed(() => [
   { colKey: 'question', title: t('evalOps.runDetail.caseColumns.question'), minWidth: 360 },
-  { colKey: 'classification', title: t('evalOps.runDetail.caseColumns.classification'), width: 130 },
-  { colKey: 'cost', title: t('evalOps.runDetail.caseColumns.cost'), width: 100, align: 'right' as const },
-  { colKey: 'latency', title: t('evalOps.runDetail.caseColumns.latency'), width: 100, align: 'right' as const },
+  { colKey: 'metric_name', title: t('evalOps.compare.columns.metric'), width: 170 },
+  { colKey: 'baseline_value', title: t('evalOps.compare.baseline'), width: 100, align: 'right' as const },
+  { colKey: 'candidate_value', title: t('evalOps.compare.candidate'), width: 100, align: 'right' as const },
+  { colKey: 'regression', title: t('evalOps.compare.columns.regression'), width: 100, align: 'right' as const },
 ])
 
 async function loadRuns() {
@@ -123,6 +130,7 @@ async function runComparison() {
   comparison.value = null
   try {
     comparison.value = await compareEvaluationRuns(baselineId.value, candidateId.value)
+    selectedWorstMetric.value = ['answer_f1', 'rgb_answer_accuracy', 'recall'].find(metric => worstMetrics.value.includes(metric)) || worstMetrics.value[0] || ''
     await router.replace({ path: route.path, query: { baseline: baselineId.value, candidate: candidateId.value } })
   } catch (cause: any) {
     error.value = cause?.message || t('evalOps.errors.compare')

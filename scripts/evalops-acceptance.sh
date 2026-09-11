@@ -35,12 +35,8 @@ if [ "${EVALOPS_BUILD_STACK:-0}" = "1" ]; then
 fi
 
 TEMP_CONFIG=$(mktemp "$BENCHMARK_DIR/.evalops-acceptance.XXXXXX.yaml")
-TEMP_WIKI_REQUEST=""
 cleanup() {
   rm -f -- "$TEMP_CONFIG"
-  if [ -n "$TEMP_WIKI_REQUEST" ]; then
-    rm -f -- "$TEMP_WIKI_REQUEST"
-  fi
 }
 trap cleanup EXIT INT TERM
 
@@ -49,12 +45,18 @@ sed \
   -e "s/REPLACE_WITH_CHAT_MODEL_ID/$EVALOPS_CHAT_MODEL_ID/g" \
   "$BENCHMARK_DIR/$SOURCE_CONFIG" >"$TEMP_CONFIG"
 
-cd "$REPO_ROOT/cli"
-RUN_ARGS=(eval run --config "$TEMP_CONFIG" --wait --output "$ARTIFACT_DIR" --format json)
+cd "$REPO_ROOT"
+RUN_ARGS=(scripts/evalops/guarded_run.py --config "$TEMP_CONFIG" --output "$ARTIFACT_DIR")
 if [ -n "${EVALOPS_BASELINE_RUN_ID:-}" ]; then
   RUN_ARGS+=(--baseline "$EVALOPS_BASELINE_RUN_ID")
 fi
-go run . "${RUN_ARGS[@]}"
+if [ "${EVALOPS_ALLOW_PAID:-0}" = "1" ]; then
+  require_env EVALOPS_BUDGET
+  require_env EVALOPS_CAMPAIGN
+  require_env EVALOPS_STAGE
+  RUN_ARGS+=(--allow-paid --budget "$EVALOPS_BUDGET" --campaign "$EVALOPS_CAMPAIGN" --stage "$EVALOPS_STAGE")
+fi
+python "${RUN_ARGS[@]}"
 
 # For the budgeted production embedding/Wiki experiment, use
 # scripts/evalops/cache_experiment.py with --execute and a reviewed budget.

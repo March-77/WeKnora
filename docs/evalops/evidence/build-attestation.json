@@ -1,0 +1,84 @@
+{
+  "at": "2026-09-09T19:34:42.925597+00:00",
+  "current_source_snapshot_sha256": "cc38862687453ad8f65d3e0c237dc6c15cc93b80f0066d63ebe0f06a763a1078",
+  "full_and_clean_launch_snapshot_sha256": "6b3b6cbae5b369c93106c109213b44d3b984a922f728c0801e42797f42b252de",
+  "changed_files": {
+    "frontend/src/i18n/locales/en-US.ts": {
+      "old": "7d1b426b5e2c71e9ddf0408fe3e4a612df134851d7d457f414715101ac38fae7",
+      "new": "cb4c68d61ba8a98cef2dd263f84a9ca0e2764a3010dd7492021a84f755e15b3d"
+    },
+    "frontend/src/i18n/locales/ko-KR.ts": {
+      "old": "f1eacc8b85eacc335c2a0822ef23015be16e4fa9ca6361e57debb4410b4f44d3",
+      "new": "0caa5b495c71129ce2582478f219e283c5423ba00e5c30a69b499cb43e7b108e"
+    },
+    "frontend/src/i18n/locales/ru-RU.ts": {
+      "old": "f7f2eefdeda5eb12749ba210170a4bec28188c9ea78cb68d3c6c642e69b3c525",
+      "new": "5482e767b58314e210bdc6f65e2e6811885245f53ab42924c7c14771ca45cb4f"
+    },
+    "frontend/src/i18n/locales/zh-CN.ts": {
+      "old": "b698ddd9b080bf35128fabb7306807e4d7afc256eef8b82f120fe6721c3b1099",
+      "new": "f1b4911e74c9a62720407d45ea124d5e359735b687dfee652a5490f2218c71e6"
+    },
+    "frontend/src/views/evaluation/EvaluationCaseDetail.vue": {
+      "old": "27ce04eb7a858dd873fb509b0a6be6667cd87df009abf6e763c08f4bcc3413aa",
+      "new": "4ae2f19419181fb5ab387aa1d05565eecbf6d6018ea65bd9f4e44bca13b6d99e"
+    },
+    "frontend/src/views/evaluation/EvaluationRunDetail.vue": {
+      "old": "05b19dc80cf4580e8aebc85a81afe011d4617182070107dfc3ae70e6763c68f4",
+      "new": "b142bde56b2642ae0a8eaee41e974bff30d06298be3a6c5c4e55078b19ca1406"
+    },
+    "frontend/src/views/evaluation/EvaluationRuns.vue": {
+      "old": "9fd6156e72840def7533363033fc22d204d5665f5f92a9f9b49d24cdfb242ab7",
+      "new": "a6599efc74f05fa76f6cf0bbe43fed8bc70a6cfef27a7c394e8ed85f5972c87a"
+    },
+    "frontend/src/views/evaluation/components/EvaluationStatusTag.vue": {
+      "old": "2ac410b1890766e09424c7ff7c3deb7496cf8163b93067fea8aef0fc02e72ed2",
+      "new": "599cb406a418fd4a51ec17edca55a4ec95d384796eaec84947f7de016b87518e"
+    },
+    "frontend/src/views/evaluation/evaluationViewModel.test.ts": {
+      "old": "72c1ec8d0609239592512f5fa99c4526b3773eda3005dd09065d09f504d47183",
+      "new": "268e2c5b31f4b50dc106b8c83d07d1492f3dfaa65551816a3e06791adbb051cc"
+    },
+    "frontend/src/views/evaluation/evaluationViewModel.ts": {
+      "old": "f507246ef164d0eb811601f5be509835dc6bea962c8e168f0e8f26ce311441ce",
+      "new": "8d5592e4df41d73a89c8adc61d1e3b77723d998b9a963b34bd37545bd5536962"
+    },
+    "frontend/src/views/settings/model/ModelCallDrawer.vue": {
+      "old": "97997dacbd4574dff30498c33effce5134eeac7b79b955cce3dcdd9fbd0cf865",
+      "new": "c1ad301d55b7efbf723b9e59825aa3d6033107365f79c356c6fff5a80f291d93"
+    },
+    "frontend/src/views/settings/model/ModelUsageDashboard.vue": {
+      "old": "4640790b9dc3f6ddecb5fef1315de49ddef0bc32bdbe5c0b7e272ccff0b80af2",
+      "new": "61cbff7902f1466222ec7cd4e2ce15fa340106a1554b4afd39e156eb2308452d"
+    },
+    "frontend/src/views/settings/model/modelUsageState.test.ts": {
+      "old": "c8b1174779ade01ed3a53bb38a7b10b87d9bcded17cd37918e6e6f91869701b3",
+      "new": "b1a7aa3d0f249c96ea4969c9ede1a4fa7d988d225df92c9de6af2983abb0cf20"
+    },
+    "frontend/src/views/settings/model/modelUsageState.ts": {
+      "old": "b466692470bd0d1b933603d530d4c78059b5f5a340c7699a8101e2c633f95823",
+      "new": "cc5d8edf7658e6f9968f92898f7c8a25ce06bea47923ba3349d97ffb74b25a21"
+    },
+    "scripts/evalops/audit_submission.py": {
+      "old": "45500c99e1f3c912787b250cbdc3e1c91d2fd1b7144cd4169ef2cc884c0e844c",
+      "new": "617a9714c4c89f9cc26879055eee62a26c889532c21ece5906b9219a11d543d9"
+    }
+  },
+  "live_processes": [
+    {
+      "pid": 24528,
+      "path": "C:\\Users\\Zherui\\Desktop\\WeKnora-evalops-cloud-pilot\\artifacts\\cloud\\runtime\\weknora-server.exe",
+      "started_at": "2026-09-09T18:08:51.2294406Z",
+      "binary_sha256": "2b35a236ea80c09542ebf3395349f543609c8f2ff969d006a00e9a15c85ac234"
+    },
+    {
+      "pid": 17172,
+      "path": "C:\\Users\\Zherui\\Desktop\\WeKnora-evalops-cloud-pilot\\artifacts\\cloud\\clean-reproduction-quality-v2-002\\runtime\\weknora-server.exe",
+      "started_at": "2026-09-09T18:09:04.1154863Z",
+      "binary_sha256": "2b35a236ea80c09542ebf3395349f543609c8f2ff969d006a00e9a15c85ac234"
+    }
+  ],
+  "backend_and_cli_bit_identical": true,
+  "full_worker_restarted": false,
+  "validation": "Rebuilt final source after incomplete-run and unknown-token UI corrections. Backend and CLI bytes remain identical to actual primary/clean processes. Original build/launch receipts are preserved."
+}

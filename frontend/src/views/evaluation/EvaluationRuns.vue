@@ -34,6 +34,10 @@
       </t-alert>
 
       <section v-if="runs.length >= 2" class="eval-insight-grid">
+        <div style="grid-column: 1 / -1">
+          <label>{{ t('evalOps.runs.chartScope') }}</label>
+          <t-select v-model="chartRunId" :options="runs.map(r => ({value:r.id, label:runTitle(r)}))" />
+        </div>
         <article class="eval-panel">
           <header><h3>{{ t('evalOps.runs.qualityTrend') }}</h3><span>{{ primaryQualityLabel }}</span></header>
           <LightLineChart
@@ -65,7 +69,7 @@
             <t-option value="" :label="t('evalOps.runs.allStatuses')" />
             <t-option value="queued" :label="t('evalOps.status.pending')" />
             <t-option value="running" :label="t('evalOps.status.running')" />
-            <t-option value="succeeded" :label="t('evalOps.status.success')" />
+            <t-option value="succeeded" :label="t('evalOps.status.finished')" />
             <t-option value="failed" :label="t('evalOps.status.failed')" />
             <t-option value="cancelled" :label="t('evalOps.status.cancelled')" />
           </t-select>
@@ -88,13 +92,13 @@
             </template>
             <template #status="{ row }">
               <div class="eval-status-cell">
-                <EvaluationStatusTag :value="String(row.status || '')" />
+                <EvaluationStatusTag :value="String(row.status || '')" :run="row" />
                 <t-progress v-if="isActiveRun(row)" :percentage="runProgress(row)" :label="false" size="small" />
               </div>
             </template>
             <template #gate="{ row }"><EvaluationStatusTag :value="gateStatus(row)" kind="gate" /></template>
             <template #quality="{ row }">{{ formatValue(qualityValue(row)) }}</template>
-            <template #cost="{ row }">{{ formatCost(costValue(row)) }}</template>
+            <template #cost="{ row }"><span class="eval-cost-value">{{ formatRunCost(row) }}</span></template>
             <template #latency="{ row }">{{ formatLatency(latencyValue(row)) }}</template>
             <template #started_at="{ row }">{{ formatDateTime(runStartedAt(row), locale) }}</template>
           </t-table>
@@ -114,6 +118,8 @@ import QualityCostParetoChart, { type QualityCostPoint } from '@/components/char
 import EvaluationStatusTag from './components/EvaluationStatusTag.vue'
 import {
   canonicalGateStatus,
+  comparableChartRuns,
+  runMonetaryMetrics,
   formatDateTime,
   formatDuration,
   formatMetricValue,
@@ -133,6 +139,8 @@ const error = ref('')
 const search = ref('')
 const statusFilter = ref('')
 const selectedRunIds = ref<string[]>([])
+const chartRunId = ref('')
+const chartRuns = computed(() => comparableChartRuns(runs.value, runs.value.find(r => r.id === chartRunId.value)))
 let pollTimer: ReturnType<typeof setInterval> | null = null
 let requestRevision = 0
 
@@ -142,7 +150,7 @@ const columns = computed(() => [
   { colKey: 'status', title: t('evalOps.runs.columns.status'), width: 150 },
   { colKey: 'gate', title: t('evalOps.runs.columns.gate'), width: 120 },
   { colKey: 'quality', title: t('evalOps.runs.columns.quality'), width: 100, align: 'right' as const },
-  { colKey: 'cost', title: t('evalOps.runs.columns.cost'), width: 100, align: 'right' as const },
+  { colKey: 'cost', title: t('evalOps.runs.columns.cost'), width: 130, align: 'right' as const },
   { colKey: 'latency', title: t('evalOps.runs.columns.latency'), width: 100, align: 'right' as const },
   { colKey: 'started_at', title: t('evalOps.runs.columns.startedAt'), width: 175 },
 ])
@@ -160,7 +168,7 @@ const passedCount = computed(() => runs.value.filter((run) => canonicalGateStatu
 const failedGateCount = computed(() => runs.value.filter((run) => canonicalGateStatus(gateStatus(run)) === 'fail').length)
 
 const primaryQualityLabel = computed(() => t('evalOps.metrics.names.mrr'))
-const qualityRuns = computed(() => [...runs.value]
+const qualityRuns = computed(() => [...chartRuns.value]
   .filter((run) => qualityValue(run) !== null && runStartedAt(run))
   .sort((a, b) => new Date(runStartedAt(a)).getTime() - new Date(runStartedAt(b)).getTime()))
 const qualitySeries = computed(() => [{
@@ -168,9 +176,12 @@ const qualitySeries = computed(() => [{
   label: primaryQualityLabel.value,
   points: qualityRuns.value.map((run) => ({ timestamp: runStartedAt(run), value: qualityValue(run)! })),
 }])
-const paretoPoints = computed<QualityCostPoint[]>(() => runs.value.flatMap((run) => {
+const paretoPoints = computed<QualityCostPoint[]>(() => chartRuns.value.flatMap((run) => {
   const quality = qualityValue(run)
-  const cost = costValue(run)
+  const amounts = runMonetaryMetrics(run)
+  const anchor = runs.value.find(r => r.id === chartRunId.value)
+  const currency = anchor ? runMonetaryMetrics(anchor) : []
+  const cost = amounts.length === 1 && currency.length === 1 && amounts[0]!.currency === currency[0]!.currency ? amounts[0]!.value : null
   return quality === null || cost === null ? [] : [{ id: run.id, label: runTitle(run), quality, cost }]
 }))
 
@@ -183,14 +194,13 @@ function gateStatus(run: EvaluationRun): string {
 function qualityValue(run: EvaluationRun) {
   return metricValueFromRun(run, ['mrr', 'faithfulness', 'ndcg10', 'recall'])
 }
-function costValue(run: EvaluationRun) {
-  return metricValueFromRun(run, ['estimated_cost', 'total_cost', 'cost'])
+function formatRunCost(run: EvaluationRun) {
+  return runMonetaryMetrics(run).map(m => formatMetricValue(m.value, m.currency, locale.value)).join(' + ') || '—'
 }
 function latencyValue(run: EvaluationRun) {
   return metricValueFromRun(run, ['p95_latency_ms', 'total_latency_ms', 'latency_ms'])
 }
 function formatValue(value: number | null) { return formatMetricValue(value, '', locale.value) }
-function formatCost(value: number | null) { return formatMetricValue(value, 'USD', locale.value) }
 function formatLatency(value: number | null) { return formatDuration(value, locale.value) }
 function shortId(value: string) { return value.length > 12 ? value.slice(0, 12) : value }
 
@@ -216,6 +226,7 @@ async function loadRuns(force = false) {
     const result = await listEvaluationRuns({ limit: 100, status: statusFilter.value || undefined })
     if (revision !== requestRevision) return
     runs.value = result.items
+    if (!runs.value.some(r => r.id === chartRunId.value)) chartRunId.value = runs.value[0]?.id || ''
     total.value = result.total
     selectedRunIds.value = selectedRunIds.value.filter((id) => result.items.some((run) => run.id === id))
   } catch (cause: any) {
@@ -242,6 +253,7 @@ onUnmounted(() => { requestRevision += 1; stopPolling(); document.removeEventLis
 <style scoped lang="less">
 @import './eval-page.less';
 .eval-runs-table-panel { overflow: hidden; }
+.eval-cost-value { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .eval-run-cell { min-width: 0; display: grid; gap: 4px; }
 .eval-run-cell strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--td-text-color-primary); }
 .eval-run-cell span { color: var(--td-text-color-placeholder); font-size: 11px; }

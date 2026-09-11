@@ -9,7 +9,6 @@ import json
 import os
 from pathlib import Path
 import subprocess
-import urllib.parse
 import urllib.request
 import uuid
 
@@ -26,17 +25,6 @@ def api(path):
     return payload.get("data", payload)
 
 
-def ledger(run_id):
-    rows, offset = [], 0
-    while True:
-        result = api("model-calls?" + urllib.parse.urlencode({"run_id": run_id, "call_type": "embedding", "limit": 200, "offset": offset}))
-        page = result if isinstance(result, list) else result.get("items", [])
-        rows.extend(page)
-        if len(page) < 200:
-            return rows
-        offset += len(page)
-
-
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--config", type=Path, required=True, help="Prepared JSON-compatible benchmark.yaml")
@@ -44,6 +32,8 @@ def main():
     p.add_argument("--execute", action="store_true")
     p.add_argument("--allow-paid", action="store_true")
     p.add_argument("--budget", type=Path)
+    p.add_argument("--campaign", type=Path)
+    p.add_argument("--wiki-budget", type=Path, help="Separate reviewed Wiki ceiling, including its output token limit")
     p.add_argument("--wiki", action="store_true")
     args = p.parse_args()
     if not args.execute:
@@ -55,8 +45,10 @@ def main():
         p.error('index rebuild A/B requires a pooled corpus; use CMRC, Hotpot or retrieval bundles')
     budget = read(args.budget) if args.budget else config["budget"]
     budget["allowPaid"] = args.allow_paid
-    if args.allow_paid and not args.budget:
-        p.error("paid calls require an explicitly reviewed --budget")
+    if args.allow_paid and (not args.budget or not args.campaign):
+        p.error("remote calls require an explicitly reviewed --budget and existing --campaign")
+    if args.allow_paid and args.wiki and not args.wiki_budget:
+        p.error("Wiki requires a separate --wiki-budget")
     cli = binary()
     args.output.mkdir(parents=True)
     namespace = "ab-" + str(uuid.uuid4())
@@ -64,16 +56,20 @@ def main():
     for arm in ["disabled", "cold", "warm"]:
         # No result fixtures: every value is obtained from the live API.
         config.update(budget=budget, embeddingCacheNamespace=namespace, embeddingCacheBypass=(arm == "disabled"))
-        config["thresholds"] = {"recall": {"min": 0, "comparator": "higher_is_better"}}
-        config.pop("compare", None)
         target = args.config.parent / f"benchmark.{namespace}.{arm}.yaml"
         target.write_bytes(canonical(config))
         out = args.output / arm
+        if args.allow_paid:
+            from campaign import reserve
+            allocation = reserve(args.campaign, "embedding-cache", str(out.resolve()), budget)
+            (args.output / f"{arm}.allocation.json").write_bytes(canonical(allocation))
         code = command([cli, "eval", "run", "--config", target, "--wait", "--output", out], log=args.output / f"{arm}.log")
-        if code:
+        detail = read(out / "run.json") if (out / "run.json").exists() else {}
+        if code not in (0, 1) or detail.get("run", {}).get("status") != "succeeded":
             raise RuntimeError(f"{arm} failed; partial artifacts retained")
-        detail = read(out / "run.json")
-        rows = ledger(detail["run"]["id"])
+        from collect import collect
+        collect(detail["run"]["id"], out / "evidence")
+        rows = [json.loads(line) for line in (out / "evidence/model-call-ledger.jsonl").read_text(encoding="utf-8").splitlines()]
         # Rebuild measurement excludes question embedding; indexing calls have no case_id.
         rows = [r for r in rows if not r.get("case_id")]
         (out / "embedding-ledger.json").write_bytes(canonical(rows))
@@ -94,15 +90,31 @@ def main():
     (args.output / "embedding-ab.json").write_bytes(canonical(report))
     if args.wiki:
         # Renderer uses frozen legacy and production stable templates.
-        rendered = subprocess.check_output(["go", "run", "./evaldata/wiki-prompt-cache", "--model", config["generation"]["modelRef"]], cwd=ROOT)
+        rendered = subprocess.check_output([os.environ.get("WEKNORA_GO_BIN", "go"), "run", "./evaldata/wiki-prompt-cache", "--model", config["generation"]["modelRef"]], cwd=ROOT)
         request = json.loads(rendered)
+        request["experiment_id"] = str(uuid.uuid4())
         mapping = {"allowPaid": "allow_paid", "maxCalls": "max_calls", "maxCostNanos": "max_cost_nanos",
                    "perCallCostNanos": "per_call_cost_nanos", "maxInputBytes": "max_input_bytes",
                    "maxOutputTokens": "max_output_tokens", "currency": "currency"}
-        request["budget"] = {mapping[k]: v for k, v in budget.items()}
+        wiki_budget = read(args.wiki_budget) if args.wiki_budget else dict(budget)
+        wiki_budget["allowPaid"] = args.allow_paid
+        if wiki_budget["maxOutputTokens"] < request["max_tokens"]:
+            raise ValueError("Wiki output limit exceeds its reviewed budget")
+        request["budget"] = {mapping[k]: v for k, v in wiki_budget.items()}
         path = args.output / "wiki-request.json"
         path.write_bytes(canonical(request))
-        return command([cli, "eval", "wiki-cache-ab", "--request", path, "--output", args.output / "wiki-ab.json"], log=args.output / "wiki.log")
+        if args.allow_paid:
+            from campaign import reserve
+            allocation = reserve(args.campaign, "wiki-cache", str(path.resolve()), wiki_budget)
+            (args.output / "wiki.allocation.json").write_bytes(canonical(allocation))
+        code = command([cli, "eval", "wiki-cache-ab", "--request", path, "--output", args.output / "wiki-ab.json"], log=args.output / "wiki.log")
+        # The pre-recorded ID also locates usage after an HTTP failure; never
+        # repeat an ambiguous experiment or refund its campaign allocation.
+        from collect import collect_ledger
+        evidence = args.output / "wiki-evidence"
+        evidence.mkdir()
+        collect_ledger(request["experiment_id"], evidence)
+        return code
     return 0
 
 

@@ -190,6 +190,7 @@ func (s *modelCallQueryService) Summary(
 		agg.summary.PromptTokens = saturatingAdd(agg.summary.PromptTokens, row.PromptTokens)
 		agg.summary.CompletionTokens = saturatingAdd(agg.summary.CompletionTokens, row.CompletionTokens)
 		agg.summary.TotalTokens = saturatingAdd(agg.summary.TotalTokens, row.TotalTokens)
+		agg.summary.EmbeddingTokens = saturatingAdd(agg.summary.EmbeddingTokens, row.EmbeddingTokens)
 		agg.summary.EstimatedCostNanos = saturatingAdd(agg.summary.EstimatedCostNanos, row.EstimatedCostNanos)
 		agg.durations = append(agg.durations, maxInt64(0, row.DurationMS))
 	}

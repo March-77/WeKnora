@@ -21,6 +21,42 @@ func validEvaluationConfigForTest() EvaluationBenchmarkConfig {
 	}
 }
 
+func TestEvaluationAnswerScoringVersionIsExplicit(t *testing.T) {
+	c := validEvaluationConfigForTest()
+	c.ApplyDefaults()
+	if c.AnswerScoringVersion != "" {
+		t.Fatal("legacy default silently changed")
+	}
+	for _, version := range []string{"", "v1", "v2"} {
+		c.AnswerScoringVersion = version
+		if err := c.Validate(); err != nil {
+			t.Fatal(err)
+		}
+	}
+	c.AnswerScoringVersion = "future"
+	if c.Validate() == nil {
+		t.Fatal("unknown scorer accepted")
+	}
+}
+
+func TestEvaluationQualityProtocolValidation(t *testing.T) {
+	c := validEvaluationConfigForTest()
+	c.QualityProtocol = "public-quality-v2"
+	c.AnswerScoringVersion = "v1"
+	if c.Validate() == nil {
+		t.Fatal("quality protocol accepted legacy answer scores")
+	}
+	c.AnswerScoringVersion = "v2"
+	c.Compare = &EvaluationCompareConfig{BootstrapSamples: 10000, ConfidenceLevel: .95, MinPairedCases: 24}
+	if err := c.Validate(); err != nil {
+		t.Fatal(err)
+	}
+	c.QualityProtocol = "unknown"
+	if c.Validate() == nil {
+		t.Fatal("unknown quality protocol accepted")
+	}
+}
+
 func TestEvaluationBenchmarkConfigDefaultsJudgeRepeats(t *testing.T) {
 	config := validEvaluationConfigForTest()
 	config.Judge = &EvaluationJudgeConfig{ModelRef: "judge", PromptVersion: "v1"}

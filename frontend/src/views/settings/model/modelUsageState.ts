@@ -55,13 +55,23 @@ export function summaryErrorRate(summary: ModelCallSummary | null | undefined): 
   return total > 0 ? failed / total : null
 }
 
-export function modelCallTokenTotal(row: ModelCallLedgerRow): number {
+export function modelCallTokenTotal(row: ModelCallLedgerRow): number | null {
+  if (row.usage_source === 'unknown') return null
+	if (row.call_type === 'embedding' && typeof row.embedding_tokens === 'number') return row.embedding_tokens
   if (typeof row.total_tokens === 'number') return row.total_tokens
+  if (typeof row.prompt_tokens !== 'number' && typeof row.completion_tokens !== 'number') return null
   return Number(row.prompt_tokens || 0) + Number(row.completion_tokens || 0)
 }
 
 export function modelCallDisplayName(row: ModelCallLedgerRow): string {
   return String(row.model_name || row.model || row.model_id || '—')
+}
+
+export function observedModelFilters(rows: ModelCallLedgerRow[]): Array<{ value: string; label: string }> {
+  // The HTTP model filter matches model_id, not the display name or provider alias.
+  return [...new Map(rows.filter((row) => row.model_id).map((row) => [String(row.model_id), {
+    value: String(row.model_id), label: modelCallDisplayName(row),
+  }])).values()]
 }
 
 export function uniqueFilterValues<T extends Record<string, unknown>>(
@@ -77,23 +87,42 @@ export function groupTimeSeries(
   valueKey: keyof ModelCallTimeSeriesPoint,
   groupKey?: keyof ModelCallTimeSeriesPoint,
 ): Array<{ key: string; label: string; points: Array<{ timestamp: string; value: number }> }> {
-  const groups = new Map<string, Array<{ timestamp: string; value: number }>>()
+  const groups = new Map<string, Map<string, ModelCallTimeSeriesPoint[]>>()
   for (const point of points) {
     const timestamp = String(point.timestamp || point.bucket_start || '')
-    const raw = point[valueKey]
-    if (raw === null || raw === undefined) continue
-    const value = typeof raw === 'number' ? raw : Number(raw)
-    if (!timestamp || !Number.isFinite(value)) continue
+    if (!timestamp) continue
     const key = groupKey ? String(point[groupKey] || 'all') : 'all'
-    const bucket = groups.get(key) || []
-    bucket.push({ timestamp, value })
-    groups.set(key, bucket)
+    const buckets = groups.get(key) || new Map<string, ModelCallTimeSeriesPoint[]>()
+    buckets.set(timestamp, [...(buckets.get(timestamp) || []), point])
+    groups.set(key, buckets)
   }
-  return [...groups.entries()].map(([key, values]) => ({
+  const aggregate = (rows: ModelCallTimeSeriesPoint[]): number | null => {
+    const number = (row: ModelCallTimeSeriesPoint, field: keyof ModelCallTimeSeriesPoint): number | null => {
+      const raw = row[field]
+      return raw !== null && raw !== undefined && Number.isFinite(Number(raw)) ? Number(raw) : null
+    }
+    if (rows.length > 1 && (valueKey === 'cache_hit_rate' || valueKey === 'error_rate')) {
+      const numerator = valueKey === 'cache_hit_rate' ? 'provider_cache_hits' : 'errors'
+      const denominator = valueKey === 'cache_hit_rate' ? 'provider_cache_known' : 'calls'
+      if (rows.some((row) => number(row, numerator) === null || number(row, denominator) === null)) return null
+      const total = rows.reduce((sum, row) => sum + number(row, denominator)!, 0)
+      return total > 0 ? rows.reduce((sum, row) => sum + number(row, numerator)!, 0) / total : null
+    }
+    const values = rows.map((row) => number(row, valueKey))
+    // Never draw a partial bucket's known costs as the bucket's complete cost.
+    if (values.some((value) => value === null)) return null
+    const known = values as number[]
+    if (valueKey === 'p95_latency_ms' || valueKey === 'duration_p95_ms') return Math.max(...known)
+    return known.reduce((sum, value) => sum + value, 0)
+  }
+  return [...groups.entries()].map(([key, buckets]) => ({
     key,
     label: key,
-    points: values.sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()),
-  }))
+    points: [...buckets.entries()].flatMap(([timestamp, rows]) => {
+      const value = aggregate(rows)
+      return value === null ? [] : [{ timestamp, value }]
+    }).sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()),
+  })).filter((group) => group.points.length > 0)
 }
 
 export function cacheStatusCounts(rows: ModelCallLedgerRow[]) {

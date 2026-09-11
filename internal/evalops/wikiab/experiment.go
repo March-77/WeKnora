@@ -7,6 +7,7 @@ import (
 	"context"
 	"errors"
 	"sort"
+	"strings"
 	"time"
 
 	"github.com/Tencent/WeKnora/internal/models/chat"
@@ -140,6 +141,7 @@ func measure(
 	var usage *types.TokenUsage
 	var first time.Duration
 	streamFailed := false
+	var answer strings.Builder
 	for response := range stream {
 		if response.ResponseType == types.ResponseTypeError {
 			streamFailed = true
@@ -150,7 +152,12 @@ func measure(
 		if response.Usage != nil {
 			usage = response.Usage
 		}
+		answer.WriteString(response.Content)
+		if response.FinishReason != "" {
+			measurement.FinishReason = response.FinishReason
+		}
 	}
+	measurement.GeneratedAnswer = answer.String()
 	if streamFailed {
 		return Measurement{}, errors.New("wiki A/B model stream reported an error")
 	}

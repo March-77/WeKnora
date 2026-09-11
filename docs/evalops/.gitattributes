@@ -1,0 +1,6 @@
+# Preserve archived evidence bytes so the published SHA256 manifest is portable.
+** -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+*.pdf binary
+*.png binary
+# Historical machine exports are byte-preserved evidence, not source diffs.
+evidence/** -diff

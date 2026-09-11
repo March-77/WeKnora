@@ -1,0 +1,180 @@
+{
+  "at": "2026-09-09T19:34:43.037950+00:00",
+  "status": "review_screenshots_full_still_running",
+  "scope": "Actual isolated app pages and source-backed cache report. No generated UI or placeholder figures. These captures exclude secrets/login; visual inspection performed during capture.",
+  "video_recorded": false,
+  "screenshots": [
+    {
+      "file": "artifacts/cloud/quality-v2-validation-20260910/screenshots/24-wiki-observed-no-overall-gain.png",
+      "url": "http://127.0.0.1:18089/cache-report.html",
+      "description": "真实Wiki结论：两臂均7/9命中，stable TTFT更高，无整体收益",
+      "captured_file_time": "2026-09-09T19:09:51.316566+00:00",
+      "size": 70905,
+      "sha256": "b7bb8343d7f69bd976526056ea070a4d5d85ca6ce495e7684fcb47cb0f0a2709",
+      "unaltered_browser_capture": true
+    },
+    {
+      "file": "artifacts/cloud/quality-v2-validation-20260910/screenshots/26-full-cmrc-incomplete-evidence.png",
+      "url": "http://127.0.0.1:18087/platform/evaluations/4e854a14-782c-4bf8-9957-e52fe7ce505a",
+      "description": "CMRC3134成功/85失败，运行标签明确案例不完整，质量仍需复核",
+      "captured_file_time": "2026-09-09T19:26:19.859787+00:00",
+      "size": 113229,
+      "sha256": "fd1e082fd663e0380e74fe952d45210f9d78fded482585383e12908801698537",
+      "unaltered_browser_capture": true
+    },
+    {
+      "file": "artifacts/cloud/quality-v2-validation-20260910/screenshots/27-full-cmrc-provider-balance-error.png",
+      "url": "http://127.0.0.1:18087/platform/evaluations/4e854a14-782c-4bf8-9957-e52fe7ce505a/cases/f7628240-d9d6-46ed-a4b5-b07a9a00678e",
+      "description": "实际HTTP402余额不足、无答案，原错误完整保留",
+      "captured_file_time": "2026-09-09T19:28:47.776044+00:00",
+      "size": 52957,
+      "sha256": "147bd8b10c81b98b5fdb2590de2bb82d4d390eac4dc5ff85b32e9c141c7599f4",
+      "unaltered_browser_capture": true
+    },
+    {
+      "file": "artifacts/cloud/quality-v2-validation-20260910/screenshots/28-full-failed-call-unknown-usage.png",
+      "url": "http://127.0.0.1:18087/platform/evaluations/4e854a14-782c-4bf8-9957-e52fe7ce505a/cases/f7628240-d9d6-46ed-a4b5-b07a9a00678e",
+      "description": "失败生成的token和费用未知；同题Embedding仍报告12token且免费",
+      "captured_file_time": "2026-09-09T19:29:08.268334+00:00",
+      "size": 57678,
+      "sha256": "acd5f7dbff4389e3b75e80877634921f8b05590631291e972b46d367a7943f67",
+      "unaltered_browser_capture": true
+    },
+    {
+      "file": "artifacts/cloud/quality-v2-validation-20260910/screenshots/01-paired-cmrc-gate.png",
+      "url": "http://127.0.0.1:18087/platform/evaluations/f74aa980-d3ad-44cf-8b9d-975091733536",
+      "description": "CMRC相同配置配对门禁；不代表整套质量通过",
+      "captured_file_time": "2026-09-09T16:52:07.971545+00:00",
+      "size": 62403,
+      "sha256": "d772568f5568289e869dcde1983cdc1d9fd443296c1cb287af7fc21c5d95dd51",
+      "unaltered_browser_capture": true
+    },
+    {
+      "file": "artifacts/cloud/quality-v2-validation-20260910/screenshots/02-real-degradation-gate.png",
+      "url": "http://127.0.0.1:18087/platform/evaluations/compare?baseline=17ca9cfd-f660-41ee-80ae-63320ad2e588&candidate=c93902ba-c1d7-4ad6-85d5-7e03eae955d0",
+      "description": "真实退化未通过和置信区间",
+      "captured_file_time": "2026-09-09T17:03:10.293487+00:00",
+      "size": 48103,
+      "sha256": "a9bcdc2989b3c9bc39f85c45da28c3c88052ccfd23c00b00ce2e020add4064fc",
+      "unaltered_browser_capture": true
+    },
+    {
+      "file": "artifacts/cloud/quality-v2-validation-20260910/screenshots/04-cache-source-data.png",
+      "url": "http://127.0.0.1:18089/cache-report.html",
+      "description": "实际报告的数据来源弹窗，9臂结果可追溯",
+      "captured_file_time": "2026-09-09T17:52:09.982856+00:00",
+      "size": 46388,
+      "sha256": "d65127dc411e3a2422495be0add14c83ec7e532973c4fa4d38cee014cf236f0a",
+      "unaltered_browser_capture": true
+    },
+    {
+      "file": "artifacts/cloud/quality-v2-validation-20260910/screenshots/06-embedding-cache-chart.png",
+      "url": "http://127.0.0.1:18089/cache-report.html",
+      "description": "Embedding真实索引子批请求9臂；主三臂140/140/0",
+      "captured_file_time": "2026-09-09T17:52:19.871282+00:00",
+      "size": 40872,
+      "sha256": "62e4ee0dc75fb712d64b1377a10f3a2ce15137e0f4feecee3d3b511c4547b400",
+      "unaltered_browser_capture": true
+    },
+    {
+      "file": "artifacts/cloud/quality-v2-validation-20260910/screenshots/09-recovery-reservations.png",
+      "url": "http://127.0.0.1:18087/platform/evaluations/02716ade-74bf-40be-acf3-29a9212d821c?tab=fingerprint",
+      "description": "恢复后同run、attempt2、32完成；113预留调用、6.93 CNY预留",
+      "captured_file_time": "2026-09-09T18:13:18.061519+00:00",
+      "size": 51145,
+      "sha256": "428bf2888c475b39848995be58af5a9f7d8aab8f07b6a42200838d4ae18f5f53",
+      "unaltered_browser_capture": true
+    },
+    {
+      "file": "artifacts/cloud/quality-v2-validation-20260910/screenshots/10-wiki-request-page2.png",
+      "url": "http://127.0.0.1:18089/cache-report.html",
+      "description": "18条Wiki表的第2页，最后3条真实请求及小样本限制",
+      "captured_file_time": "2026-09-09T18:22:08.813708+00:00",
+      "size": 68327,
+      "sha256": "a29a142445e1ca899e6925ec8710bb75d242c293d38c6ecca21e75b893c5633b",
+      "unaltered_browser_capture": true
+    },
+    {
+      "file": "artifacts/cloud/quality-v2-validation-20260910/screenshots/11-real-degradation-worst-cases.png",
+      "url": "http://127.0.0.1:18087/platform/evaluations/compare?baseline=17ca9cfd-f660-41ee-80ae-63320ad2e588&candidate=c93902ba-c1d7-4ad6-85d5-7e03eae955d0",
+      "description": "按answer_f1排序的5个最差案例；数值和问题均来自实际比较API",
+      "captured_file_time": "2026-09-09T18:22:41.225038+00:00",
+      "size": 64991,
+      "sha256": "3dba88d52352f523d1ca882d62f297f3154fe3103fee8866a24a8223cacc7d6a",
+      "unaltered_browser_capture": true
+    },
+    {
+      "file": "artifacts/cloud/quality-v2-validation-20260910/screenshots/12-degraded-answer-no-context.png",
+      "url": "http://127.0.0.1:18087/platform/evaluations/c93902ba-c1d7-4ad6-85d5-7e03eae955d0/cases/24cf3d29-67d8-4644-a537-752f5a265988",
+      "description": "同题退化后回答证据不足，实际生成上下文为空",
+      "captured_file_time": "2026-09-09T18:22:54.211164+00:00",
+      "size": 52223,
+      "sha256": "eea15c74360e6352fac0a05518fe8d185e53d19579328555bb58b77bbb6f168c",
+      "unaltered_browser_capture": true
+    },
+    {
+      "file": "artifacts/cloud/quality-v2-validation-20260910/screenshots/15-controlled-drop-output.png",
+      "url": "http://127.0.0.1:18087/platform/evaluations/c93902ba-c1d7-4ad6-85d5-7e03eae955d0/cases/24cf3d29-67d8-4644-a537-752f5a265988",
+      "description": "生成检查点明确drop_all_retrieval_before_generation、移除9条合并和10条检索结果",
+      "captured_file_time": "2026-09-09T18:23:25.404764+00:00",
+      "size": 67672,
+      "sha256": "df26350fc0858ea8c2279c4cabb132bef0ff51e8c68b2f950996e287eecc98a1",
+      "unaltered_browser_capture": true
+    },
+    {
+      "file": "artifacts/cloud/quality-v2-validation-20260910/screenshots/29-model-usage-with-real-failures.png",
+      "url": "http://127.0.0.1:18087/platform/dev/evalops-model-usage",
+      "description": "未筛选主租户7日账本；0.5876%错误率，748条未完整定价，含实际402；不是完整campaign最终总额",
+      "captured_file_time": "2026-09-09T19:33:40.818389+00:00",
+      "size": 52537,
+      "sha256": "3614c392f311b4dfc58c808b84790b096bb6dafa5ae86ec1f7b1b34fbd2c4531",
+      "unaltered_browser_capture": true
+    },
+    {
+      "file": "artifacts/cloud/quality-v2-validation-20260910/screenshots/19-model-cost-buckets-fixed.png",
+      "url": "http://127.0.0.1:18087/platform/dev/evalops-model-usage",
+      "description": "限定DeepSeek＋成功请求；4256逻辑调用、26.93 CNY，按同一时间桶合并；不是全campaign总额",
+      "captured_file_time": "2026-09-09T18:44:26.752025+00:00",
+      "size": 50541,
+      "sha256": "29086e5206c7232fc3d5d7dd43cee837cbb8026dcdc9972b26ab157a79954239",
+      "unaltered_browser_capture": true
+    },
+    {
+      "file": "artifacts/cloud/quality-v2-validation-20260910/screenshots/20-real-request-drilldown.png",
+      "url": "http://127.0.0.1:18087/platform/dev/evalops-model-usage",
+      "description": "实际full调用账本8feeacc7…：4256 token、0.0122416 CNY、run/case及价格版本",
+      "captured_file_time": "2026-09-09T18:44:54.718524+00:00",
+      "size": 55916,
+      "sha256": "58fb23f9d3b2952c61f8ee71205169041a7caf7ec2d5e80f5ce4e6e2889867d8",
+      "unaltered_browser_capture": true
+    },
+    {
+      "file": "artifacts/cloud/quality-v2-validation-20260910/screenshots/21-baseline-answer-citations.png",
+      "url": "http://127.0.0.1:18087/platform/evaluations/17ca9cfd-f660-41ee-80ae-63320ad2e588/cases/376fe367-eadf-4dc4-b086-e87cac21cfe7",
+      "description": "对应最差案例的基线正文、原始引用及9条检索结果",
+      "captured_file_time": "2026-09-09T18:45:03.639385+00:00",
+      "size": 84316,
+      "sha256": "52bc29a0f06cc5f5bdeb27f487d7b3e4da2e72e5fc57ca214b7236645beb1900",
+      "unaltered_browser_capture": true
+    },
+    {
+      "file": "artifacts/cloud/quality-v2-validation-20260910/screenshots/22-baseline-retrieved-passage.png",
+      "url": "http://127.0.0.1:18087/platform/evaluations/17ca9cfd-f660-41ee-80ae-63320ad2e588/cases/376fe367-eadf-4dc4-b086-e87cac21cfe7",
+      "description": "展开生成时实际检索片段，包含原参考答案证据",
+      "captured_file_time": "2026-09-09T18:45:10.420867+00:00",
+      "size": 147317,
+      "sha256": "3b61ab9e96c050d6b0687975b54b94db40f4ef796231239371ae77b62eb14f23",
+      "unaltered_browser_capture": true
+    },
+    {
+      "file": "artifacts/cloud/quality-v2-validation-20260910/screenshots/23-evaluation-list-full-running.png",
+      "url": "http://127.0.0.1:18087/platform/evaluations",
+      "description": "采集时主租户76个run、1运行中、6门禁pass、8fail；full未完成，不是最终总数",
+      "captured_file_time": "2026-09-09T18:45:46.971113+00:00",
+      "size": 48822,
+      "sha256": "784b01b35f90bf70e3800a984b7725d4c33efef86cbe040226f808d00d87d2aa",
+      "unaltered_browser_capture": true
+    }
+  ],
+  "non_final_captures": "Other PNGs are intermediate framing or pre-fix evidence; not part of the selected presentation set."
+}

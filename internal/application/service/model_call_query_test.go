@@ -47,3 +47,15 @@ func TestModelCallQueryRejectsUnboundedRange(t *testing.T) {
 		t.Fatal("expected oversized range error")
 	}
 }
+
+func TestModelCallSummaryRetainsEmbeddingTokens(t *testing.T) {
+	now := time.Now()
+	repo := &fakeModelCallRepository{summaryRows: []*types.ModelCallLedger{
+		{CallType: "embedding", EmbeddingTokens: 9, CreatedAt: now},
+		{CallType: "embedding", EmbeddingTokens: 16, CreatedAt: now},
+	}}
+	rows, err := NewModelCallQueryService(repo).Summary(context.Background(), 7, types.ModelCallFilter{}, types.ModelCallSummaryNone)
+	if err != nil || len(rows) != 1 || rows[0].EmbeddingTokens != 25 || rows[0].TotalTokens != 0 {
+		t.Fatalf("embedding usage lost or mixed into chat total: %+v, %v", rows, err)
+	}
+}

@@ -64,6 +64,18 @@ func (e *EvaluationService) RunWikiPromptCacheExperiment(
 		return nil, errors.New("durable budget repository unavailable")
 	}
 	runID := uuid.NewString()
+	if request.ExperimentID != "" {
+		runID = request.ExperimentID
+		claimer, ok := e.evaluationRepository.(interface {
+			ClaimEvaluationBudget(context.Context, uint64, string) error
+		})
+		if !ok {
+			return nil, errors.New("experiment identity claims unavailable")
+		}
+		if err := claimer.ClaimEvaluationBudget(ctx, types.MustTenantIDFromContext(ctx), runID); err != nil {
+			return nil, errors.New("experiment identity already claimed or unavailable; inspect existing evidence")
+		}
+	}
 	price, priced := modelcall.PriceSnapshotForContext(ctx, request.ModelID)
 	prices := map[string]modelcall.PriceSnapshot{}
 	if priced {
@@ -113,6 +125,11 @@ func (e *EvaluationService) RunWikiPromptCacheExperiment(
 func validateWikiPromptCacheExperiment(request *types.WikiPromptCacheExperimentRequest) error {
 	if request == nil {
 		return errors.New("wiki A/B request is required")
+	}
+	if request.ExperimentID != "" {
+		if _, err := uuid.Parse(request.ExperimentID); err != nil {
+			return errors.New("experiment_id must be a UUID")
+		}
 	}
 	if modelID := strings.TrimSpace(request.ModelID); modelID == "" || len(modelID) > 64 {
 		return errors.New("model_id is required and must be at most 64 bytes")

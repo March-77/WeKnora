@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="WeKnora EvalOps" tests="33" failures="0" skipped="1" time="10.257">
+  <testsuite name="scifact-en-quick-v1-public-quality-v2" tests="33" failures="0" skipped="1" time="10.257">
+    <testcase name="1089" classname="weknora.eval.case" time="0.486"></testcase>
+    <testcase name="133" classname="weknora.eval.case" time="0.405"></testcase>
+    <testcase name="1100" classname="weknora.eval.case" time="0.325"></testcase>
+    <testcase name="1200" classname="weknora.eval.case" time="0.318"></testcase>
+    <testcase name="1280" classname="weknora.eval.case" time="0.321"></testcase>
+    <testcase name="911" classname="weknora.eval.case" time="0.314"></testcase>
+    <testcase name="298" classname="weknora.eval.case" time="0.359"></testcase>
+    <testcase name="921" classname="weknora.eval.case" time="0.453"></testcase>
+    <testcase name="536" classname="weknora.eval.case" time="0.404"></testcase>
+    <testcase name="975" classname="weknora.eval.case" time="0.336"></testcase>
+    <testcase name="1221" classname="weknora.eval.case" time="0.324"></testcase>
+    <testcase name="1191" classname="weknora.eval.case" time="0.319"></testcase>
+    <testcase name="1272" classname="weknora.eval.case" time="0.338"></testcase>
+    <testcase name="1266" classname="weknora.eval.case" time="0.424"></testcase>
+    <testcase name="411" classname="weknora.eval.case" time="0.331"></testcase>
+    <testcase name="1320" classname="weknora.eval.case" time="0.318"></testcase>
+    <testcase name="1379" classname="weknora.eval.case" time="0.330"></testcase>
+    <testcase name="1319" classname="weknora.eval.case" time="0.341"></testcase>
+    <testcase name="50" classname="weknora.eval.case" time="0.349"></testcase>
+    <testcase name="1041" classname="weknora.eval.case" time="0.331"></testcase>
+    <testcase name="236" classname="weknora.eval.case" time="0.247"></testcase>
+    <testcase name="354" classname="weknora.eval.case" time="0.248"></testcase>
+    <testcase name="1196" classname="weknora.eval.case" time="0.261"></testcase>
+    <testcase name="75" classname="weknora.eval.case" time="0.241"></testcase>
+    <testcase name="380" classname="weknora.eval.case" time="0.260"></testcase>
+    <testcase name="587" classname="weknora.eval.case" time="0.266"></testcase>
+    <testcase name="887" classname="weknora.eval.case" time="0.256"></testcase>
+    <testcase name="279" classname="weknora.eval.case" time="0.260"></testcase>
+    <testcase name="839" classname="weknora.eval.case" time="0.258"></testcase>
+    <testcase name="1062" classname="weknora.eval.case" time="0.248"></testcase>
+    <testcase name="218" classname="weknora.eval.case" time="0.237"></testcase>
+    <testcase name="269" classname="weknora.eval.case" time="0.348"></testcase>
+    <testcase name="quality-gate" classname="weknora.eval.gate" time="">
+      <skipped message="inconclusive"></skipped>
+    </testcase>
+  </testsuite>
+</testsuites>

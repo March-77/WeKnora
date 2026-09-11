@@ -49,6 +49,14 @@ func TestModelCallRepositoryScopesAndFilters(t *testing.T) {
 	if !errors.Is(err, interfaces.ErrModelCallSummaryTooLarge) {
 		t.Fatalf("summary limit err=%v", err)
 	}
+	embedding := &types.ModelCallLedger{ID: uuid.NewString(), TenantID: 99, CallType: "embedding", EmbeddingTokens: 25, CreatedAt: now}
+	if err := repo.CreateBatch(ctx, []*types.ModelCallLedger{embedding}); err != nil {
+		t.Fatal(err)
+	}
+	summary, err := repo.ListForSummary(ctx, 99, types.ModelCallFilter{}, 10)
+	if err != nil || len(summary) != 1 || summary[0].EmbeddingTokens != 25 {
+		t.Fatalf("summary projection lost embedding tokens: %+v, %v", summary, err)
+	}
 }
 
 func TestModelCallRepositoryResolvesImmutablePriceVersion(t *testing.T) {
