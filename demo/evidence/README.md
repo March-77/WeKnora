@@ -1,6 +1,6 @@
 # 证据目录说明
 
-此目录随Git提交。入口为 [演示导览](../TOUR.md) 与 [完整运行记录](../FINAL_RUN.md)，文件清单与SHA256见 [index.json](index.json)。9月6日浏览器验证代码3a9f4013d2fe6f32cd35ba45610fdc08a8918e5b；最新精简代码68a66e50f6fec1b533a44f49ec8a85a3e6186910；脚本/运行版本差异在各运行JSON和FINAL_RUN明确记录。
+此目录随Git提交。入口为 [最终报告](../../submission/课题4_张哲瑞_知识网络与引导式学习最终报告.md) 与 [完整运行记录](../FINAL_RUN.md)，文件清单与SHA256见 [index.json](index.json)。9月6日浏览器验证代码3a9f4013d2fe6f32cd35ba45610fdc08a8918e5b；最新精简代码68a66e50f6fec1b533a44f49ec8a85a3e6186910；脚本/运行版本差异在各运行JSON和FINAL_RUN明确记录。
 
 - `cleanup-20260909/`：干净68a66e50完整verify、普通对话/记忆额外回归与新版镜像重启读回；模型提示词2项跳过单独记录，日志保留全部事件。
 - `final/verification/`：此前3a9f4013完整verify事件与结果，运行开始/结束同一干净代码SHA。日志仅去除宿主用户名路径，原日志hash与处理说明在redaction.json；没有移除测试事件或失败。
@@ -18,10 +18,10 @@
 
 教材与其派生内容遵守《Hello算法》作者署名、出处及CC BY-NC-SA 4.0；许可与完整固定来源位于 [textbook](../textbook/manifest.json)。本包不得将来源教材许可改为仓库代码MIT。官方文本为此前用户提供的存档，仅作为要求追溯，不声称公开网络上存在该版本。
 
-附件准备命令（在仓库根目录，授权公开发布前只留本地）：
+附件准备命令（在仓库根目录，补充附件，不代替公开仓库）：
 
 ```powershell
-git archive --format=zip --output=.local/learning-graph/delivery/topic4-evidence.zip HEAD SUBMISSION.md submission.yaml demo docs/learning-graph.md docs/learning-graph-handoff.md docs/acceptance-matrix.md docs/official benchmarks/learning-graph/study/results benchmarks/learning-graph/study/RESULTS.md benchmarks/learning-graph/study/DATA.md benchmarks/learning-graph/study/PUBLIC_PROTOCOL.md
+git archive --format=zip --output=.local/learning-graph/delivery/topic4-evidence.zip HEAD SUBMISSION.md submission.yaml submission demo docs/learning-graph.md docs/acceptance-matrix.md docs/official benchmarks/learning-graph/study/results benchmarks/learning-graph/study/RESULTS.md benchmarks/learning-graph/study/DATA.md benchmarks/learning-graph/study/PUBLIC_PROTOCOL.md
 ```
 
 压缩包是补充附件，不是官方要求的公开代码仓库的替代品。归档不包含.local、登录文件、数据库转储或构建二进制。

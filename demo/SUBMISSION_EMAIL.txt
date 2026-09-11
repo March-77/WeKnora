@@ -1,15 +1,36 @@
 收件人：wxg_prc_cpg@tencent.com
-状态：本地草稿，未发送。待真实身份/公开地址/实际Tag补全后方可发送。
-标题：【犀牛鸟实战提交】【4】【REPLACE_WITH_NAME / REPLACE_WITH_GITHUB_ID】
+标题：【犀牛鸟实战提交】【4】【张哲瑞 / March-77】
 
-姓名：REPLACE_WITH_NAME
-GitHub ID：REPLACE_WITH_GITHUB_ID
+评委老师好：
+
+我是张哲瑞，提交腾讯犀牛鸟开源实战课题四的最终成果。
+
+姓名：张哲瑞
+GitHub ID：March-77
 选题编号和题目：4 知识网络与引导式学习
 成果类型：代码
-成果链接：REPLACE_WITH_PUBLIC_RESULT_URL
-代码版本：拟用 rhino-2026-final-4（尚未创建）；Commit 68a66e50f6fec1b533a44f49ec8a85a3e6186910
-运行或阅读说明：仓库根SUBMISSION.md为统一入口，demo/REPLAY.md含启动、验证、新空库复演和故障排查，demo/TOUR.md为截图导览。附submission.yaml与课题四证据包；不能仅用zip代替公开仓库。
-完成情况：实现租户/用户隔离的Wiki学习画像、记忆关联/拒识、形成性练习、状态与推荐、导出/删除。真实Hello算法三节上传解析生成及确定性Wiki后台清空验收通过；完整verify通过，详细计数和完整日志见仓库。
-已知问题：公开离线结果未建立整体算法优势；无中文独立标签或因果学习增益，移动端/压力未验证；模型生成内容需来源审核。形成性题目不充当独立有效性标签。
+成果入口：https://github.com/March-77/WeKnora/blob/codex/rhino-learning-graph/SUBMISSION.md
+代码仓库：https://github.com/March-77/WeKnora
+提交分支：codex/rhino-learning-graph
+最终代码 Tag：rhino-2026-final-4
+完整 Commit SHA：68a66e50f6fec1b533a44f49ec8a85a3e6186910
 
-发送期限：2026-09-13 00:00北京时间之前；按官方建议至少提前半天。代码与材料公开链接核对后再发送，保留已发送邮件。
+阅读说明：成果入口链接至完整Markdown报告，包含设计、实验方法与结果、工程验收、真实截图和复现步骤。demo/REPLAY.md提供详细运行说明，demo/evidence/保留原始证据及版本信息。最终Tag固定已验收的代码；分支随后追加报告和提交信息，未改变功能代码。
+
+运行及验证命令（仓库根目录）：
+python scripts/learning-graph.py prepare
+python scripts/learning-graph.py up
+python scripts/learning-graph.py verify
+
+完成情况：实现Wiki上的个人学习画像、记忆关联与拒识、来源可追溯的形成性练习、掌握状态及推荐、租户与用户隔离、导出与删除。已完成真实教材闭环、权限和删除边界验收，以及N3、EdNet公开标签离线评估。主验收Go 1,687、前端608、国际化11、Python12通过；额外对话与记忆回归257通过、2项需模型配置的评估跳过，均在报告中说明。
+
+已知限制：离线评估未建立整体算法优势；映射召回提高但精度下降，掌握度预测未优于合理基线，下一交互排序弱于热门技能基线。尚无中文独立标签和因果学习增益验证，未完成移动端与大画像压力验证。真实教材演示与独立有效性评估已明确区分。
+
+附件：submission.yaml；课题4_张哲瑞_最终提交材料.zip（Markdown报告、截图及必要证据，公开仓库仍为代码成果入口）。
+
+感谢老师审阅。
+
+张哲瑞
+
+——以下为发送前提示，请勿复制进正文——
+本文件仅准备正文，尚未发送。请在2026年9月13日00:00北京时间前发送，建议9月12日白天完成；发送时添加上述附件，并保留已发送邮件。

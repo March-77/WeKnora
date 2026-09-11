@@ -8,10 +8,10 @@
 | 可运行原型，可只做部分开放方向 | 专属Docker原型，../../demo/REPLAY.md | 已实际运行 |
 | 一种有效性验证方式 | N3/EdNet真实公开标签离线评估及负结果 | 已执行，无整体优势结论 |
 | 租户隔离、查看、导出、删除 | 真实浏览器、撤权、事务与Wiki并发证据 | 已验收 |
-| 仓库链接、最终Tag、完整SHA | 代码SHA已冻结，Tag名与远端已列为候选 | 待授权公开发布/Tag |
+| 仓库链接、最终Tag、完整SHA | 最终代码Tag rhino-2026-final-4及完整SHA见SUBMISSION | 版本固定，材料提交在代码Tag之后 |
 | README、运行/测试命令 | 根README入口、SUBMISSION、REPLAY | 已备 |
-| submission.yaml version1 | 字段与完整代码SHA已备 | 姓名/GitHub/成果URL/实际Tag待确认 |
-| 邮件标题、正文、收件邮箱、期限 | ../../demo/SUBMISSION_EMAIL.txt | 草稿已备，未发送 |
+| submission.yaml version1 | 字段与完整代码SHA已备 | 已填写张哲瑞 / March-77及最终版本 |
+| 邮件标题、正文、收件邮箱、期限 | ../../demo/SUBMISSION_EMAIL.txt | 正文已备，由本人发送 |
 
 官方代码提交允许最终代码Tag之后追加YAML材料提交，明确禁止移动/删除/覆盖最终Tag。不能用代码zip作唯一提交物。截止2026-09-13 00:00北京时间；收件wxg_prc_cpg@tencent.com。两题应分邮件，本材料只含课题四。
 

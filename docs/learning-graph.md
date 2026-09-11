@@ -56,7 +56,7 @@ clear删除证据、状态、推荐、会话，保留最小generation屏障和�
 
 ## 实现与验证入口
 
-- [当前交接与启动命令](learning-graph-handoff.md)
+- [当前交接与启动命令](../submission/课题4_张哲瑞_知识网络与引导式学习最终报告.md)
 - [API](api/learning-graph.md)
 - [验收矩阵](acceptance-matrix.md)
 - [无模型演示流程](../demo/runbook.md)

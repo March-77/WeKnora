@@ -1,18 +1,16 @@
-# 官方version1待身份与发布授权；代码已冻结，尚未正式提交。
-# 实际证据见 docs/acceptance-matrix.md 和 benchmarks/learning-graph/study/RESULTS.md。
-# Tag/完整 SHA 应指向最终代码提交，随后提交 YAML 的材料提交可在其后。
+# Final code tag is immutable. Later commits contain submission materials only.
 version: 1
 student:
-  name: "REPLACE_WITH_NAME"
-  github_id: "REPLACE_WITH_GITHUB_ID"
+  name: "张哲瑞"
+  github_id: "March-77"
 topic:
   id: "4"
   title: "知识网络与引导式学习"
 result:
   type: code
-  url: "REPLACE_WITH_PUBLIC_RESULT_URL"
+  url: "https://github.com/March-77/WeKnora/blob/codex/rhino-learning-graph/SUBMISSION.md"
 repository:
   url: "https://github.com/March-77/WeKnora"
   branch: "codex/rhino-learning-graph"
   commit: "68a66e50f6fec1b533a44f49ec8a85a3e6186910"
-  tag: "REPLACE_AFTER_FINAL_FREEZE_TAG"
+  tag: "rhino-2026-final-4"

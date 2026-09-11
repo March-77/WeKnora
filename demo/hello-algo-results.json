@@ -96,6 +96,5 @@
     "status": "passed"
   },
   "recording_data": "demo/recording-data.json",
-  "recording_script": "demo/RECORDING_SCRIPT.md",
   "verification_log": "demo/evidence/cleanup-20260909/acceptance.log"
 }

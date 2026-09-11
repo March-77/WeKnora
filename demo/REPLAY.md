@@ -1,6 +1,6 @@
 # 新空库复演：Hello 算法三节
 
-录屏按 [RECORDING_SCRIPT](RECORDING_SCRIPT.md) 操作；上传文件及可执行答案核验清单已整理为 [recording-data.json](recording-data.json)。本文保留完整环境与边界验收命令。
+上传文件及可执行答案核验清单见 [recording-data.json](recording-data.json)。本文提供完整环境与边界验收命令。
 
 本流程需要 Docker Desktop（Linux 容器）、Git、Node/npm（本次24.14.1）、Python（本次3.13.11）、网络及一个自行配置的小规模聊天模型。Go由专属1.26检查镜像提供，不要求系统Go。所有命令在此仓库根目录执行；配置、依赖、缓存留在本目录。API固定回环18084，UI18085，勿改成生产服务。
 

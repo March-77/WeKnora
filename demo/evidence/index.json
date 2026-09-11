@@ -6,8 +6,8 @@
   "files": [
     {
       "path": "README.md",
-      "bytes": 3651,
-      "sha256": "9be948f10067d4bd57c98283ee45f110c9c271d0e8e0e0ea27f2c1f46d9c2f54"
+      "bytes": 3704,
+      "sha256": "358e8d79d5152b5c1cf3cfe9c456f9d13ae0c32fa6c65c364bf62e2734fe649d"
     },
     {
       "path": "cleanup-20260909/acceptance.log",
@@ -735,5 +735,7 @@
       "sha256": "63dc3fc2a4f132d89553ceba8db7a6514228d0df328229348990b8b61b23e42a"
     }
   ],
-  "total_bytes": 5024413
+  "total_bytes": 7165917,
+  "packaging_updated_on": "2026-09-11",
+  "packaging_note": "README links refreshed after report consolidation; raw evidence bytes unchanged."
 }
