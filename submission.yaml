@@ -1,16 +1,15 @@
-# Official student-guide schema. Fill after validation and final code tagging.
 version: 1
 student:
-  name: "<姓名>"
-  github_id: "<GitHub ID>"
+  name: "张哲瑞"
+  github_id: "March-77"
 topic:
   id: "3"
   title: "质量评测基线与成本可观测"
 result:
   type: code
-  url: "<可公开访问的成果链接>"
+  url: "https://github.com/March-77/WeKnora/tree/rhino-2026-final-3/docs/evalops"
 repository:
   url: "https://github.com/March-77/WeKnora"
-  branch: "codex/rhino-evalops"
-  commit: "<最终代码 Tag 指向的完整 40 位 Commit SHA>"
-  tag: "<验证完成后由作者创建的最终 Tag>"
+  branch: "codex/rhino-evalops-cloud-pilot"
+  commit: "f430dd5bafdfdf8ef2ed66dc971cc772d344d745"
+  tag: "rhino-2026-final-3"
